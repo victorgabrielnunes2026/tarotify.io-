@@ -1,33 +1,33 @@
-import { dateKey } from "@/lib/platform";
-import { notFound } from "next/navigation";
-import { configured, db } from "@/lib/supabase/server";
-import { SetupNotice } from "@/components/setup-notice";
-import { BookingCalendar } from "@/components/booking-calendar";
-export const metadata = {
-  title: "Agendar minha consulta",
-  robots: { index: false, follow: false },
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FAQ } from "@/components/faq";
+import { Button } from "@/components/ui/button";
+export const metadata: Metadata = {
+  title: "Perguntas frequentes",
+  description:
+    "Tire suas dúvidas sobre leituras de Tarot, atendimento online e a proposta da Tarotify.",
+  alternates: { canonical: "/perguntas-frequentes" },
 };
-export default async function Schedule({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  if (!configured()) return <SetupNotice />;
-  const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const client = await db();
-  const { data } = await client.auth.getUser();
+export default function Questions() {
   return (
     <div className="container content-page">
-      <span className="eyebrow">SEU MOMENTO, COM TEMPO RESERVADO</span>
+      <span className="eyebrow">ESPAÇO PARA SUAS DÚVIDAS</span>
       <h1>
-        Agende sua <em>consulta.</em>
+        Antes de <em>começar.</em>
       </h1>
-      <BookingCalendar
-        order={id}
-        authenticated={Boolean(data.user)}
-        today={dateKey(new Date().toISOString())}
-      />
+      <p className="lead">
+        Algumas respostas para você se sentir à vontade na sua primeira leitura.
+      </p>
+      <FAQ />
+      <div className="contact-card">
+        <h2>Ficou alguma pergunta?</h2>
+        <p>Vamos conversar sobre ela por e-mail ou redes sociais.</p>
+        <div className="detail-actions">
+          <Button asChild>
+            <Link href="/contato">Entre em contato</Link>
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

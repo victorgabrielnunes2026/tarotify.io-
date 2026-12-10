@@ -1,7 +1,7 @@
-node_modules/
-.next/
-.env*
-!.env.example
-*.tsbuildinfo
-test-results/
-playwright-report/
+node_modules
+.next
+package-lock.json
+test-results
+playwright-report
+AGENTS.md
+next-env.d.ts

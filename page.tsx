@@ -1,117 +1,90 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-export const dynamicParams = false;
-const pages: Record<
-  string,
-  { title: string; intro: string; sections: { title: string; text: string }[] }
-> = {
-  "termos-de-uso": {
-    title: "Termos de uso",
-    intro: "Informações sobre a proposta e o uso deste site.",
-    sections: [
-      {
-        title: "Sobre este site",
-        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e Pix. A administração confere o crédito no banco antes de liberar um link individual para agendamento. O envio de comprovante não confirma o pagamento.",
-      },
-      {
-        title: "Natureza das leituras",
-        text: "As leituras têm caráter simbólico, reflexivo e de autoconhecimento. Não garantem acontecimentos, resultados ou decisões sobre terceiros e não substituem aconselhamento médico, psicológico, jurídico ou financeiro.",
-      },
-      {
-        title: "Valores e atendimento",
-        text: "O pedido preserva o preço e a duração do serviço no momento da contratação. A duração corresponde ao tempo reservado para produzir a leitura por áudio e foto. Horários, intervalos e regras de reagendamento dependem da disponibilidade cadastrada. Não há atendimento por chamada de vídeo.",
-      },
-      {
-        title: "Uso responsável",
-        text: "Utilize o conteúdo como convite à reflexão. Você mantém a responsabilidade e a liberdade sobre suas decisões. Não envie dados pessoais desnecessários ou informações sensíveis para um primeiro contato.",
-      },
-    ],
-  },
-  "politica-de-privacidade": {
-    title: "Política de privacidade",
-    intro: "Como esta versão do site lida com informações.",
-    sections: [
-      {
-        title: "Navegação no catálogo",
-        text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do Pix, agendamento e arquivos da consulta. Informe apenas dados necessários. O sistema não coleta dados de cartão de crédito nem usa ferramentas de análise de audiência.",
-      },
-      {
-        title: "Dados técnicos",
-        text: "Supabase fornece autenticação, banco de dados e armazenamento privado. A hospedagem pode processar endereço IP e registros técnicos para funcionamento e segurança. Cookies de sessão são utilizados para manter a autenticação. Acesso a pedidos e arquivos é restrito ao cliente titular e aos administradores autorizados.",
-      },
-      {
-        title: "Contato e links externos",
-        text: "Ao acessar o Instagram, você passa a utilizar uma plataforma externa, sujeita às próprias regras e política de privacidade. As mensagens enviadas naquele canal são tratadas na plataforma em que a conversa ocorre.",
-      },
-      {
-        title: "Solicitações de privacidade",
-        text: "Solicite acesso, correção ou exclusão pela área do cliente ou pelo e-mail tarotify7@gmail.com. As solicitações são avaliadas considerando a finalidade do atendimento e eventuais obrigações de conservação de registros. A identificação legal do responsável, as bases aplicáveis e os prazos definitivos de retenção devem ser revisados antes da operação comercial.",
-      },
-    ],
-  },
-  cancelamento: {
-    title: "Cancelamento e reembolso",
-    intro: "Converse sobre as condições antes de contratar.",
-    sections: [
-      {
-        title: "Contratação pelo canal de atendimento",
-        text: "O pagamento é realizado por Pix no banco do cliente. A confirmação do crédito e qualquer devolução são feitas manualmente pela administração. Cancelar o pedido no sistema libera o horário, mas não executa uma transferência de reembolso no banco.",
-      },
-      {
-        title: "Como solicitar atendimento",
-        text: "Para solicitar cancelamento ou reagendamento, envie o número do pedido para tarotify7@gmail.com, fale pelas redes sociais ou registre uma solicitação na área do cliente. Os reagendamentos dependem dos limites administrativos e dos horários disponíveis.",
-      },
-      {
-        title: "Condições a definir",
-        text: "Este modelo não estabelece multas, prazos de arrependimento ou restrições de reembolso. A política final deverá ser revisada para refletir o serviço efetivamente oferecido e os direitos aplicáveis ao consumidor.",
-      },
-    ],
-  },
-};
-export function generateStaticParams() {
-  return Object.keys(pages).map((page) => ({ page }));
-}
-export async function generateMetadata({
+import { admin } from "@/lib/supabase/server";
+import {
+  orderStatus,
+  paymentStatus,
+  localDate,
+  type Order,
+} from "@/lib/platform";
+import { money } from "@/lib/utils";
+import {
+  PaymentReview,
+  OrderAdminActions,
+  DeliveryEditor,
+} from "@/components/admin-forms";
+export default async function AdminOrder({
   params,
 }: {
-  params: Promise<{ page: string }>;
-}): Promise<Metadata> {
-  const { page } = await params;
-  return {
-    title: pages[page]?.title || "Página não encontrada",
-    robots: { index: false, follow: true },
-  };
-}
-export default async function Institutional({
-  params,
-}: {
-  params: Promise<{ page: string }>;
+  params: Promise<{ id: string }>;
 }) {
-  const { page } = await params;
-  const content = pages[page];
-  if (!content) notFound();
+  const { id } = await params;
+  const { client } = await admin();
+  const { data, error } = await client
+    .from("orders")
+    .select("*")
+    .eq("id", id)
+    .single();
+  if (error || !data) notFound();
+  const o = data as Order;
+  const [{ data: payment }, { data: appointments }, { data: files }] =
+    await Promise.all([
+      client.from("payments").select("*").eq("order_id", id).single(),
+      client
+        .from("appointments")
+        .select("*")
+        .eq("order_id", id)
+        .order("created_at", { ascending: false }),
+      client.from("consultation_files").select("*").eq("order_id", id),
+    ]);
   return (
-    <article className="container content-page">
-      <span className="eyebrow">INFORMAÇÕES INSTITUCIONAIS</span>
-      <h1>{content.title}</h1>
-      <p className="lead">{content.intro}</p>
-      <aside className="info-box">
-        <strong>Modelo sujeito à revisão.</strong> Este texto é uma base
-        editorial e precisa de revisão antes da publicação comercial.
-      </aside>
-      <div className="prose">
-        {content.sections.map((s) => (
-          <section key={s.title}>
-            <h2>{s.title}</h2>
-            <p>{s.text}</p>
-          </section>
-        ))}
+    <>
+      <span className="eyebrow">PEDIDO #{o.number}</span>
+      <h1>{o.service_name}</h1>
+      <div className="info-box">
+        <strong>{money(o.amount_cents)}</strong> · {o.duration_minutes} min ·{" "}
+        {orderStatus[o.status]}
+        <p>Pagamento: {paymentStatus[payment?.status || "pending"]}</p>
         <p>
-          Para conversar com a Tarotify, consulte nossa{" "}
-          <Link href="/contato">página de contato</Link>.
+          {o.name} · {o.email} · {o.contact}
         </p>
+        <p>Criado em {localDate(o.created_at)}</p>
+        <code className="break-word">{o.id}</code>
       </div>
-    </article>
+      <section className="platform-form">
+        <h2>Perguntas e contexto privados</h2>
+        {o.questions.map((q, i) => (
+          <p className="preserve-lines" key={i}>
+            <strong>Pergunta {i + 1}: </strong>
+            {q}
+          </p>
+        ))}
+        <p className="preserve-lines">
+          {o.context || "Nenhum contexto adicional informado."}
+        </p>
+      </section>
+      {o.status === "pending" && <PaymentReview order={o} />}
+      <OrderAdminActions order={o} />
+      {appointments?.map((a) => (
+        <div className="info-box" key={a.id}>
+          {localDate(a.starts_at)} até {localDate(a.ends_at)} · {a.status}
+        </div>
+      ))}
+      {["paid", "scheduled"].includes(o.status) && <DeliveryEditor order={o} />}
+      <section className="platform-form">
+        <h2>Arquivos enviados</h2>
+        {!files?.length && <p>Nenhum áudio ou foto enviado.</p>}
+        {files?.map((f) => (
+          <a
+            className="button button-outline"
+            key={f.id}
+            href={`/api/files/${f.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {f.kind} · {f.name}
+          </a>
+        ))}
+      </section>
+    </>
   );
 }
