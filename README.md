@@ -1,18 +1,19 @@
-# Tarotify — plataforma de consultas
+# Tarotify
 
-Sistema Next.js + Supabase para catálogo, contratação, Pix com aprovação manual, agendamento e administração. Consultas somente por áudio e foto. Contato por tarotify7@gmail.com ou redes sociais (@tarotify__). Identidade roxa, preta e dourada preservada.
+O sistema completo está em **app/**: Next.js, Supabase, Pix com aprovação manual, agenda e administração. Consultas exclusivamente por áudio e foto; contato por tarotify7@gmail.com ou redes sociais (@tarotify__). Sem carta do dia.
 
-Leia o [guia completo de configuração e publicação](docs/CONFIGURACAO.md) e o [relatório de validação](docs/VALIDACAO.md).
+Leia [configuração e publicação](app/docs/CONFIGURACAO.md) e [validação](app/docs/VALIDACAO.md).
 
-```sh
-npm ci
-npm run dev
-```
+## Publicar o sistema
 
-Sem Supabase e códigos Pix reais, o catálogo funciona e a contratação permanece bloqueada. Copie `.env.example` para `.env.local` e siga o guia para habilitar o sistema. Nunca use service_role no frontend.
+Importe este repositório numa hospedagem Next.js/Node com **Root Directory: app**. Configure o Supabase e as variáveis de app/.env.example. Execute migrations e seed conforme o guia; cadastre administrador, Pix reais e disponibilidade. Não use service_role no frontend. Teste em homologação antes de direcionar tarotify.site ao provedor.
 
-Inclui código-fonte, migrations SQL, RLS, armazenamento privado, testes e configuração de ambiente. No repositório completo, a aplicação está em `app/`; as páginas HTML da raiz são uma vitrine estática independente. Para publicar o sistema, use hospedagem Next.js/Node e preserve o domínio tarotify.site conforme o guia.
+## Páginas HTML
+
+Os 16 arquivos HTML da raiz e da pasta consultas preservam a vitrine estática, atualizada com e-mail, redes sociais e áudio/foto. São independentes da aplicação e podem ser abertos por index.html. **GitHub Pages executa apenas essa vitrine**, não o sistema de contratação. O CNAME original tarotify.site foi preservado. Não remova a hospedagem antiga antes de confirmar o novo domínio/HTTPS.
+
+Esta branch entrega código/configuração; não aplica migrations remotas, não altera DNS e não fornece dados bancários fictícios.
 
 ## Cloudflare Workers
 
-Veja [o guia de publicação Cloudflare](docs/CLOUDFLARE.md). Configuração candidata, dependências do adaptador e execução ainda não validadas.
+Veja [app/docs/CLOUDFLARE.md](app/docs/CLOUDFLARE.md) para preparar e testar a publicação.
