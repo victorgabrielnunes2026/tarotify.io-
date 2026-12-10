@@ -1,0 +1,360 @@
+.platform-page {
+  padding-block: 55px 90px;
+}
+.platform-page h1 {
+  font-size: 2.6rem;
+  margin-bottom: 28px;
+}
+.platform-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.platform-form {
+  background: #191222;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 30px;
+  margin-block: 25px;
+  display: grid;
+  gap: 20px;
+}
+.platform-form h2 {
+  font-size: 1.7rem;
+}
+.platform-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.platform-form label,
+.report-filter label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #d6cbe1;
+}
+.platform-form input,
+.platform-form textarea,
+.platform-form select,
+.report-filter input,
+.report-filter select,
+.calendar-heading select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #b996df45;
+  border-radius: 5px;
+  background: #100b19;
+  color: var(--text);
+  min-width: 0;
+  font: inherit;
+}
+.platform-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.platform-form input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+}
+.platform-form .checkbox-row {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+.platform-form p {
+  font-size: 0.95rem;
+}
+.platform-form small {
+  color: var(--muted);
+}
+.platform-form .button {
+  justify-self: start;
+  white-space: normal;
+}
+.platform-form a:not(.button) {
+  color: var(--gold);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.form-error {
+  border-left: 3px solid #e59494;
+  padding: 12px;
+  background: #6a303020;
+  color: #ffd3d3 !important;
+}
+.order-summary {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.order-summary strong {
+  font-size: 1.8rem;
+  color: var(--gold);
+}
+.order-summary p {
+  margin-top: 10px;
+}
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #191222;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 22px;
+  margin-block: 15px;
+}
+.order-row h2 {
+  font-size: 1.3rem;
+  margin: 5px 0 10px;
+}
+.order-row > strong {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.order-row small {
+  color: var(--muted);
+}
+.status-pill {
+  display: inline-block;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  background: #d5b77b12;
+  color: var(--gold);
+  border: 1px solid #d5b77b30;
+  border-radius: 6px;
+}
+.break-word {
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+.preserve-lines {
+  white-space: pre-wrap;
+}
+.pix-qr {
+  margin: auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: white;
+}
+.calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.calendar-heading h2 {
+  font-size: 1.35rem;
+  text-transform: capitalize;
+}
+.calendar-heading select {
+  max-width: 200px;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.calendar-grid .weekday {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+}
+.calendar-grid button {
+  background: #261b32;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 12px 4px;
+  color: var(--text);
+  min-height: 45px;
+}
+.calendar-grid button small {
+  display: block;
+  font-size: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.calendar-grid button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.calendar-grid button.selected,
+.time-slots button.selected {
+  background: var(--gold);
+  color: #190d2d;
+  border-color: var(--gold);
+}
+.time-slots {
+  display: flex !important;
+  gap: 10px !important;
+  flex-wrap: wrap;
+}
+.time-slots legend {
+  margin-bottom: 15px;
+}
+.time-slots button {
+  border: 1px solid var(--line);
+  background: #261b32;
+  color: var(--text);
+  padding: 12px 18px;
+  border-radius: 5px;
+}
+.admin-nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+  margin-bottom: 35px;
+}
+.admin-nav a {
+  padding: 9px 12px;
+  font-size: 0.85rem;
+  color: var(--gold);
+  background: #25192e;
+  border-radius: 4px;
+}
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.metric {
+  padding: 25px;
+  background: #191222;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.metric span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.metric strong {
+  display: block;
+  color: var(--gold);
+  font-size: 1.7rem;
+  margin-top: 10px;
+}
+.report-filter {
+  display: flex;
+  gap: 15px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-block: 25px;
+}
+.revenue-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 120px;
+  gap: 15px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.revenue-track {
+  height: 14px;
+  background: #35233e;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.revenue-track > div {
+  height: 100%;
+  background: var(--gold);
+}
+.admin-disclosure {
+  margin-block: 15px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.admin-disclosure > summary {
+  padding: 20px;
+  cursor: pointer;
+}
+.admin-disclosure > .platform-form {
+  border: 0;
+  margin: 0;
+}
+.table-scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 15px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--gold);
+}
+@media (max-width: 650px) {
+  .platform-form {
+    padding: 20px;
+  }
+  .platform-page h1 {
+    font-size: 2rem;
+  }
+  .form-grid,
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .calendar-grid {
+    gap: 4px;
+  }
+  .calendar-grid button {
+    padding: 10px 2px;
+  }
+  .calendar-heading h2 {
+    font-size: 1.1rem;
+  }
+  .calendar-heading .button {
+    padding: 9px;
+  }
+  .calendar-heading select {
+    max-width: 140px;
+    font-size: 0.8rem;
+  }
+  .order-row {
+    align-items: start;
+    flex-direction: column;
+  }
+  .report-filter {
+    align-items: stretch;
+  }
+  .report-filter label {
+    width: 100%;
+  }
+  .revenue-row {
+    grid-template-columns: 80px 1fr 90px;
+    font-size: 0.75rem;
+  }
+  .platform-heading {
+    align-items: start;
+  }
+  .platform-heading > div {
+    min-width: 0;
+  }
+  .platform-heading p {
+    overflow-wrap: anywhere;
+  }
+}
+
+.service-content > .service-format {
+  min-height: 0;
+  margin-top: 12px;
+  color: var(--gold);
+  font-size: 0.85rem;
+}

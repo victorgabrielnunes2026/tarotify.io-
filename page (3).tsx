@@ -1,0 +1,90 @@
+import { notFound } from "next/navigation";
+import { admin } from "@/lib/supabase/server";
+import {
+  orderStatus,
+  paymentStatus,
+  localDate,
+  type Order,
+} from "@/lib/platform";
+import { money } from "@/lib/utils";
+import {
+  PaymentReview,
+  OrderAdminActions,
+  DeliveryEditor,
+} from "@/components/admin-forms";
+export default async function AdminOrder({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const { client } = await admin();
+  const { data, error } = await client
+    .from("orders")
+    .select("*")
+    .eq("id", id)
+    .single();
+  if (error || !data) notFound();
+  const o = data as Order;
+  const [{ data: payment }, { data: appointments }, { data: files }] =
+    await Promise.all([
+      client.from("payments").select("*").eq("order_id", id).single(),
+      client
+        .from("appointments")
+        .select("*")
+        .eq("order_id", id)
+        .order("created_at", { ascending: false }),
+      client.from("consultation_files").select("*").eq("order_id", id),
+    ]);
+  return (
+    <>
+      <span className="eyebrow">PEDIDO #{o.number}</span>
+      <h1>{o.service_name}</h1>
+      <div className="info-box">
+        <strong>{money(o.amount_cents)}</strong> · {o.duration_minutes} min ·{" "}
+        {orderStatus[o.status]}
+        <p>Pagamento: {paymentStatus[payment?.status || "pending"]}</p>
+        <p>
+          {o.name} · {o.email} · {o.contact}
+        </p>
+        <p>Criado em {localDate(o.created_at)}</p>
+        <code className="break-word">{o.id}</code>
+      </div>
+      <section className="platform-form">
+        <h2>Perguntas e contexto privados</h2>
+        {o.questions.map((q, i) => (
+          <p className="preserve-lines" key={i}>
+            <strong>Pergunta {i + 1}: </strong>
+            {q}
+          </p>
+        ))}
+        <p className="preserve-lines">
+          {o.context || "Nenhum contexto adicional informado."}
+        </p>
+      </section>
+      {o.status === "pending" && <PaymentReview order={o} />}
+      <OrderAdminActions order={o} />
+      {appointments?.map((a) => (
+        <div className="info-box" key={a.id}>
+          {localDate(a.starts_at)} até {localDate(a.ends_at)} · {a.status}
+        </div>
+      ))}
+      {["paid", "scheduled"].includes(o.status) && <DeliveryEditor order={o} />}
+      <section className="platform-form">
+        <h2>Arquivos enviados</h2>
+        {!files?.length && <p>Nenhum áudio ou foto enviado.</p>}
+        {files?.map((f) => (
+          <a
+            className="button button-outline"
+            key={f.id}
+            href={`/api/files/${f.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {f.kind} · {f.name}
+          </a>
+        ))}
+      </section>
+    </>
+  );
+}

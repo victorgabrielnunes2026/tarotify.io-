@@ -1,15 +1,14 @@
-# Tarotify
+# Tarotify — plataforma de consultas
 
-O sistema completo está em **app/**: Next.js, Supabase, Pix com aprovação manual, agenda e administração. Consultas exclusivamente por áudio e foto; contato por tarotify7@gmail.com ou redes sociais (@tarotify__). Sem carta do dia.
+Sistema Next.js + Supabase para catálogo, contratação, Pix com aprovação manual, agendamento e administração. Consultas somente por áudio e foto. Contato por tarotify7@gmail.com ou redes sociais (@tarotify__). Identidade roxa, preta e dourada preservada.
 
-Leia [configuração e publicação](app/docs/CONFIGURACAO.md) e [validação](app/docs/VALIDACAO.md).
+Leia o [guia completo de configuração e publicação](docs/CONFIGURACAO.md) e o [relatório de validação](docs/VALIDACAO.md).
 
-## Publicar o sistema
+```sh
+npm ci
+npm run dev
+```
 
-Importe este repositório numa hospedagem Next.js/Node com **Root Directory: app**. Configure o Supabase e as variáveis de app/.env.example. Execute migrations e seed conforme o guia; cadastre administrador, Pix reais e disponibilidade. Não use service_role no frontend. Teste em homologação antes de direcionar tarotify.site ao provedor.
+Sem Supabase e códigos Pix reais, o catálogo funciona e a contratação permanece bloqueada. Copie `.env.example` para `.env.local` e siga o guia para habilitar o sistema. Nunca use service_role no frontend.
 
-## Páginas HTML
-
-Os 16 arquivos HTML da raiz e da pasta consultas preservam a vitrine estática, atualizada com e-mail, redes sociais e áudio/foto. São independentes da aplicação e podem ser abertos por index.html. **GitHub Pages executa apenas essa vitrine**, não o sistema de contratação. O CNAME original tarotify.site foi preservado. Não remova a hospedagem antiga antes de confirmar o novo domínio/HTTPS.
-
-Esta branch entrega código/configuração; não aplica migrations remotas, não altera DNS e não fornece dados bancários fictícios.
+Inclui código-fonte, migrations SQL, RLS, armazenamento privado, testes e configuração de ambiente. No repositório completo, a aplicação está em `app/`; as páginas HTML da raiz são uma vitrine estática independente. Para publicar o sistema, use hospedagem Next.js/Node e preserve o domínio tarotify.site conforme o guia.
