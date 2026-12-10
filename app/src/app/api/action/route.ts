@@ -1,0 +1,179 @@
+import { NextResponse } from "next/server";
+import { session, admin } from "@/lib/supabase/server";
+import { actionSchema } from "@/lib/validation";
+import { checkOrigin, hashToken, newToken } from "@/lib/security";
+import { revalidatePath } from "next/cache";
+export async function POST(request: Request) {
+  try {
+    checkOrigin(request);
+    if (Number(request.headers.get("content-length") || 0) > 30000)
+      throw new Error("Solicitação muito grande.");
+    const raw = await request.text();
+    if (raw.length > 30000) throw new Error("Solicitação muito grande.");
+    const parsed = actionSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success)
+      return NextResponse.json(
+        { error: "Revise os campos informados." },
+        { status: 400 },
+      );
+    const a = parsed.data;
+    const customerActions = ["order", "receipt", "slots", "book", "privacy"];
+    const { client } = await (customerActions.includes(a.action)
+      ? session()
+      : admin());
+    let rpc = "";
+    let args: Record<string, unknown> = {};
+    let token = "";
+    switch (a.action) {
+      case "order":
+        rpc = "place_order";
+        args = {
+          p_service: a.service,
+          p_name: a.name,
+          p_contact: a.contact,
+          p_questions: a.questions,
+          p_context: a.context,
+          p_key: a.key,
+          p_accepted: a.accepted,
+        };
+        break;
+      case "receipt":
+        rpc = "notify_receipt";
+        args = { p_order: a.order };
+        break;
+      case "review":
+        rpc = "review_payment";
+        args = {
+          p_order: a.order,
+          p_approve: a.approve,
+          p_reference: a.reference,
+          p_note: a.note,
+        };
+        break;
+      case "link":
+        token = newToken();
+        rpc = "issue_booking_token";
+        args = { p_order: a.order, p_hash: hashToken(token) };
+        break;
+      case "slots":
+        rpc = "available_slots";
+        args = {
+          p_order: a.order,
+          p_hash: hashToken(a.token),
+          p_month: a.month,
+        };
+        break;
+      case "book":
+        rpc = "book_appointment";
+        args = {
+          p_order: a.order,
+          p_hash: hashToken(a.token),
+          p_start: a.start,
+        };
+        break;
+      case "reschedule":
+        rpc = "admin_reschedule";
+        args = { p_order: a.order, p_start: a.start };
+        break;
+      case "cancel":
+        rpc = "cancel_order";
+        args = { p_order: a.order, p_note: a.note };
+        break;
+      case "complete":
+        rpc = "complete_order";
+        args = { p_order: a.order };
+        break;
+      case "service":
+        rpc = "save_service";
+        args = {
+          p_id: a.id,
+          p_slug: a.slug,
+          p_name: a.name,
+          p_description: a.description,
+          p_price: a.price,
+          p_duration: a.duration,
+          p_questions: a.questions,
+          p_active: a.active,
+          p_pix: a.pix,
+          p_beneficiary: a.beneficiary,
+        };
+        break;
+      case "availability":
+        rpc = "save_availability";
+        args = {
+          p_id: a.id,
+          p_weekday: a.weekday,
+          p_start: a.start,
+          p_end: a.end,
+          p_active: a.active,
+        };
+        break;
+      case "settings":
+        rpc = "save_settings";
+        args = {
+          p_buffer: a.buffer,
+          p_step: a.step,
+          p_lead: a.lead,
+          p_horizon: a.horizon,
+          p_reschedule: a.reschedule,
+          p_max: a.max,
+        };
+        break;
+      case "block":
+        rpc = "add_block";
+        args = { p_start: a.start, p_end: a.end, p_reason: a.reason };
+        break;
+      case "unblock":
+        rpc = "remove_block";
+        args = { p_id: a.id };
+        break;
+      case "privacy":
+        rpc = "request_privacy";
+        args = { p_kind: a.kind, p_message: a.message };
+        break;
+      case "resolve":
+        rpc = "resolve_privacy";
+        args = { p_id: a.id };
+        break;
+    }
+    const { data, error } = await client.rpc(rpc, args);
+    if (error) {
+      const safe = /^(P0001|23505|23P01)$/.test(error.code);
+      return NextResponse.json(
+        {
+          error:
+            error.code === "23505"
+              ? "Registro já utilizado. Confira a referência ou os dados."
+              : error.code === "23P01"
+                ? "Este horário acabou de ser reservado. Escolha outro."
+                : safe
+                  ? error.message
+                  : "Não foi possível concluir. Confira os dados e tente novamente.",
+        },
+        { status: 400 },
+      );
+    }
+    if (a.action === "service") {
+      revalidatePath("/", "layout");
+    } else if (a.action !== "slots") {
+      revalidatePath("/conta");
+      revalidatePath("/admin");
+    }
+    return NextResponse.json(
+      {
+        data,
+        ...(a.action === "link"
+          ? {
+              url: `${process.env.NEXT_PUBLIC_APP_URL || "https://tarotify.site"}/agendar/${a.order}#${token}`,
+            }
+          : {}),
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Não foi possível concluir." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}
