@@ -1,7 +1,13 @@
 import { test, expect } from "@playwright/test";
 
 test("requisições externas não alteram dados", async ({ request }) => {
-  for (const route of ["/api/action", "/api/auth", "/api/upload"]) {
+  for (const route of [
+    "/api/action",
+    "/api/auth",
+    "/api/upload",
+    "/api/manage",
+    "/api/payment-files",
+  ]) {
     const r = await request.post(route, {
       headers: { origin: "https://example.invalid" },
       data: { action: "review" },
@@ -14,6 +20,7 @@ test("requisições externas não alteram dados", async ({ request }) => {
 test("relatórios e arquivos não são públicos", async ({ request }) => {
   for (const route of [
     "/api/report",
+    "/api/payment-files?kind=receipt&id=00000000-0000-4000-8000-000000000001",
     "/api/files/00000000-0000-4000-8000-000000000001",
   ]) {
     const r = await request.get(route);

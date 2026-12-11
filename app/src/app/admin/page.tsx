@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { localDate } from "@/lib/platform";
+import { ExportReport } from "@/components/export-report";
 import { admin } from "@/lib/supabase/server";
 import { money } from "@/lib/utils";
 import { dateKey } from "@/lib/platform";
@@ -15,16 +18,31 @@ export default async function Dashboard({
       : today.slice(0, 7) + "-01";
   const to = q.to && /^\d{4}-\d{2}-\d{2}$/.test(q.to) ? q.to : today;
   const upper = new Date(to + "T23:59:59.999-03:00");
-  const { data, error } = await client.rpc("admin_metrics", {
+  const { data, error } = await client.rpc("finance_overview", {
     p_from: from + "T00:00:00-03:00",
     p_to: upper.toISOString(),
   });
   if (error) throw new Error("Não foi possível carregar os indicadores.");
+  const { data: upcoming, error: agendaError } = await client
+    .from("appointments")
+    .select("id,order_id,starts_at,orders(name,service_name)")
+    .eq("status", "scheduled")
+    .gte("starts_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(8);
+  if (agendaError)
+    throw new Error("Não foi possível carregar os próximos atendimentos.");
+  const top = data.top_services as {
+    service_name: string;
+    count: number;
+    total: number;
+  }[];
+  const salesMax = Math.max(1, ...top.map((d) => d.count));
   const daily = data.daily as { day: string; total: number }[];
   const max = Math.max(1, ...daily.map((d) => d.total));
   return (
     <>
-      <h1>Painel financeiro</h1>
+      <h1>Visão geral e financeiro</h1>
       <form className="report-filter">
         <label>
           De
@@ -35,16 +53,23 @@ export default async function Dashboard({
           <input type="date" name="to" defaultValue={to} />
         </label>
         <button className="button button-outline">Filtrar período</button>
-        <a
-          className="button button-outline"
-          href={`/api/report?from=${from}&to=${to}`}
-        >
-          Exportar CSV de pedidos
-        </a>
+        <ExportReport from={from} to={to} />
       </form>
       <div className="metrics-grid">
         {[
-          ["Pix confirmados", money(data.confirmed_cents)],
+          ["Recebido hoje", money(data.today_cents)],
+          ["Recebido neste mês", money(data.month_cents)],
+          ["Recebido neste ano", money(data.year_cents)],
+          ["Receita bruta no período", money(data.gross_cents)],
+          ["Reembolsos no período", money(data.refund_cents)],
+          [
+            "Saldo de recebimentos e devoluções no período",
+            money(data.gross_cents - data.refund_cents),
+          ],
+          ["Ticket médio no período", money(data.average_cents)],
+          ["Pagamentos confirmados no período", data.approved_count],
+          ["Pedidos aguardando aprovação", data.pending_count],
+          ["Consultas canceladas", data.cancelled_count],
           ["Valores pendentes", money(data.pending_cents)],
           ["Clientes cadastrados", data.customers],
           ["Consultas agendadas", data.scheduled],
@@ -73,7 +98,56 @@ export default async function Dashboard({
           </div>
         ))}
       </section>
+      <section className="platform-form">
+        <h2>Vendas por serviço</h2>
+        {!top.length && <p>Nenhuma venda confirmada no período.</p>}
+        {top.map((t) => (
+          <div className="revenue-row" key={t.service_name}>
+            <span>{t.service_name}</span>
+            <div className="revenue-track">
+              <div style={{ width: `${(t.count / salesMax) * 100}%` }} />
+            </div>
+            <strong>
+              {t.count} · {money(t.total)}
+            </strong>
+          </div>
+        ))}
+      </section>
+      <section className="platform-form">
+        <h2>Próximos atendimentos</h2>
+        {!upcoming?.length && <p>Nenhum atendimento futuro confirmado.</p>}
+        {upcoming?.map((a) => (
+          <Link
+            className="order-row"
+            href={`/admin/pedidos/${a.order_id}`}
+            key={a.id}
+          >
+            <div>
+              <strong>{localDate(a.starts_at)}</strong>
+              <p>
+                {
+                  (
+                    a.orders as unknown as {
+                      name: string;
+                      service_name: string;
+                    }
+                  ).name
+                }{" "}
+                ·{" "}
+                {(a.orders as unknown as { service_name: string }).service_name}
+              </p>
+            </div>
+            <span>Abrir pedido</span>
+          </Link>
+        ))}
+      </section>
       <div className="info-box">
+        Receitas brutas incluem pagamentos confirmados, inclusive quando
+        posteriormente reembolsados. Devoluções são subtraídas pela data de
+        registro. Pedidos pendentes não são receita. Os indicadores de hoje, mês
+        e ano usam o calendário de São Paulo; os demais seguem o filtro
+        indicado.
+        <br />
         Cancelar um pedido não executa um reembolso no Nubank. Confira
         obrigações de atendimento e trate qualquer devolução diretamente no
         banco. Nenhuma aprovação é automática.

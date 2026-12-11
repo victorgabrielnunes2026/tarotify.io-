@@ -12,7 +12,7 @@ const pages: Record<
     sections: [
       {
         title: "Sobre este site",
-        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e Pix. A administração confere o crédito no banco antes de liberar um link individual para agendamento. O envio de comprovante não confirma o pagamento.",
+        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e Pix. A administração confere o crédito no banco antes de liberar o agendamento pela plataforma, na conta do cliente. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
       },
       {
         title: "Natureza das leituras",

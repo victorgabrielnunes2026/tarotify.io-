@@ -1,128 +1,120 @@
-# Instalação e operação da Tarotify
+# Atualização e operação da Tarotify
 
-Aplicação Next.js com Supabase Auth, PostgreSQL e Storage privado. Consultas exclusivamente por áudio e foto. Contato: **tarotify7@gmail.com** ou **redes sociais** (@tarotify__). Nenhuma carta do dia ou chamada de vídeo.
+Esta entrega amplia a aplicação existente em `app/`, preservando Next.js, Supabase, Cloudflare Workers e `https://tarotify.site`. Não é necessário recriar o banco. Não foram executadas migrations nem alterações na produção durante a preparação do código.
 
-## Estado da entrega
+## 1. Atualizar o Supabase existente
 
-Código e migrations implementados e testados localmente. É necessário conectar um projeto Supabase, cadastrar administrador, códigos Pix reais e disponibilidade, e configurar hospedagem. Não foram criados clientes, transferências ou consultas fictícias em produção. Sem configuração, o catálogo funciona e a contratação fica bloqueada. O código não altera DNS nem publica automaticamente o site.
+Confirme primeiro, no seu projeto correto, quais migrations já foram aplicadas. As migrations `202612090001_platform.sql` e `202612090002_storage.sql` permanecem inalteradas em relação à branch principal. Não execute essas duas novamente em um banco existente. Não execute `supabase db reset` em produção.
 
-## Executar
+1. Exporte uma cópia protegida do banco e dos arquivos relevantes antes da atualização. Não coloque dados reais no GitHub. Verifique a restauração em ambiente separado.
+2. Aplique e homologue a atualização primeiro em um projeto separado com a estrutura atual, sem copiar dados pessoais desnecessários.
+3. No **SQL Editor do Supabase**, execute os arquivos completos, em ordem:
+   - `supabase/migrations/202612100003_platform_enhancements.sql`
+   - `supabase/migrations/202612100004_new_readings.sql`
+   - `supabase/migrations/202612100005_private_payment_files.sql`
+4. Execute uma vez cada arquivo. Registre a versão aplicada. Se já usa Supabase CLI e histórico de migrations, mantenha o histórico existente sincronizado; não misture execução manual e `db push` sem conferir o estado. O guia usa SQL Editor para não assumir o histórico da sua conta.
+5. A migration 003 acrescenta colunas e tabelas, preserva preços de pedidos antigos, cria regras de emergência, notificações, capacidade diária, disponibilidade excepcional, reembolsos e funções protegidas. Revoga a RPC antiga `place_order` e habilita `place_order_v2`.
+6. A 004 acrescenta as sete novas tiragens com 30 minutos iniciais. Conflitos são ignorados: serviços, preços e IDs existentes não são sobrescritos.
+7. A 005 cria/configura buckets **privados** `receipts` (10 MB) e `pix-qr` (5 MB), políticas e registro dos arquivos. O bucket anterior `consultations` continua privado, com limite de 20 MB.
+8. Coordene a migration 003 com a publicação do novo código em uma janela de manutenção: o frontend anterior chama a RPC revogada e não cria novos pedidos após a migration. O código novo exige as novas colunas. Pedidos e reservas existentes permanecem no banco. Não reverta o banco com DROP; se houver falha, mantenha as contratações suspensas e corrija com outra migration incremental.
 
-Requisitos: Node.js 22.12+ e npm. Na pasta que contém package.json:
+Em instalação nova: aplique 001, 002 e o `seed.sql` original; depois 003, 004 e 005. O seed contém somente os sete serviços iniciais. Nenhum usuário, Pix, transferência ou horário fictício é inserido. Não rode fixtures dos testes no Supabase real.
 
-```sh
-npm ci
-cp .env.example .env.local
-npm run dev
-```
+## 2. Ambiente e autenticação
 
-No PowerShell, use `Copy-Item .env.example .env.local`. Acesse `http://127.0.0.1:3000`. Para autenticação local, configure `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000`. Reinicie após mudar o ambiente.
+Copie `.env.example` para `.env.local` apenas no computador. Em desenvolvimento, use `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000`. Na Cloudflare, configure as variáveis de build e execução descritas no [guia de publicação](CLOUDFLARE.md).
 
-```sh
-npm run build
-npm run start
-```
+Use a URL do projeto e a chave **publishable**; a aplicação também aceita chave legada `anon` válida. Nunca use `service_role`, chave `sb_secret`, senha do banco ou token administrativo. As chamadas ao Supabase usam a sessão do usuário e políticas RLS. As funções de backend são RPCs PostgreSQL e Route Handlers do Next.js; não há servidor adicional nem Edge Function obrigatória.
 
-## Supabase
+No Supabase Auth, habilite e-mail/senha e confirmação do e-mail. Configure **Site URL** como `https://tarotify.site`. Autorize `https://tarotify.site/auth/callback` e o callback de recuperação `https://tarotify.site/auth/callback?next=/entrar?recuperar=1`; inclua origens equivalentes de desenvolvimento/homologação apenas quando usadas. Configure SMTP adequado para usuários reais e limites de Auth. O serviço de e-mail padrão é restrito e não substitui SMTP de produção. [Documentação SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
-1. Crie um **projeto novo dedicado**. As migrations são iniciais, não atualizações genéricas de bancos existentes. Não execute novamente sobre tabelas já criadas.
-2. No SQL Editor, execute nesta ordem: `supabase/migrations/202612090001_platform.sql`, `supabase/migrations/202612090002_storage.sql` e `supabase/seed.sql`.
-3. Copie a URL do projeto e a chave **publishable** para `.env.local`, conforme `.env.example`. A aplicação usa a sessão do usuário e RLS. **Não precisa de service_role, chave secreta nem senha do banco. Nunca coloque essas credenciais no frontend, em NEXT_PUBLIC ou no Git.**
-4. Habilite e-mail/senha e confirmação de e-mail. Configure SMTP de produção e limites/proteção contra abuso do provedor.
-5. Site URL: `https://tarotify.site`. Autorize redirecionamentos `https://tarotify.site/auth/callback` e `https://tarotify.site/auth/callback?next=/entrar?recuperar=1`. Adicione equivalentes `http://127.0.0.1:3000` somente para desenvolvimento e o domínio exato necessário para homologação.
-6. O bucket `consultations` deve permanecer **privado**, com limite de 20 MB. A segunda migration cria suas políticas. Não adicione políticas públicas.
+O erro “Origem da solicitação inválida” é tratado por uma lista explícita em `src/lib/trusted-origins.ts`: domínio oficial, `NEXT_PUBLIC_APP_URL` e origens adicionais em `TRUSTED_ORIGINS`, separadas por vírgula. São aceitas origens HTTPS exatas, sem caminho, credenciais, query ou curingas. HTTP localhost é permitido somente em desenvolvimento. Cabeçalhos Host e X-Forwarded-Host não ampliam a lista. Não desative a verificação nem adicione `*`. A origem do frontend e os redirects do Supabase são configurações diferentes e ambas devem estar corretas.
 
-Referências: [SSR Auth](https://supabase.com/docs/guides/auth/server-side/nextjs), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [upload assinado](https://supabase.com/docs/reference/javascript/storage-from-createsigneduploadurl).
+## 3. Administrador
 
-## Conta administrativa
-
-Cadastre a conta pelo site e confirme seu e-mail. No SQL Editor, autenticado como proprietário do projeto, substitua o endereço abaixo pelo e-mail confirmado do responsável:
+Cadastre a conta pelo site e confirme o e-mail. No SQL Editor, como proprietário do projeto, substitua o marcador pelo endereço confirmado do administrador:
 
 ```sql
 insert into public.admin_profiles(user_id)
 select id from auth.users
-where email = 'EMAIL_CONFIRMADO_DO_ADMIN' and email_confirmed_at is not null
+where email = 'EMAIL_CONFIRMADO_DO_ADMIN'
+  and email_confirmed_at is not null
 on conflict do nothing;
 ```
 
-Verifique que a conta correta foi inserida. Acesse `/admin`. Para revogar, remova a linha correspondente de admin_profiles no SQL Editor. O e-mail de contato da marca não recebe privilégios automaticamente. Nunca autorize o navegador a inserir administradores. Use senha forte exclusiva e proteja também Supabase, GitHub e hospedagem.
+Confira o usuário inserido e entre em `/admin`. O endereço público tarotify7@gmail.com não ganha permissão automaticamente. Clientes não podem inserir administradores, aprovar pagamentos, alterar preços/status, consultar auditoria ou acessar dados de outra conta. Para revogar acesso, o proprietário remove apenas a autorização correspondente em `admin_profiles`.
 
-## Serviços e Pix Nubank
+## 4. Serviços e modalidades
 
-| Serviço | Preço inicial | Duração |
-|---|---:|---:|
-| 1 pergunta | R$ 7,00 | 10 min |
-| 2 perguntas | R$ 15,00 | 15 min |
-| 3 perguntas | R$ 30,00 | 20 min |
-| Consulta completa | R$ 80,00 | 60 min |
-| Templo de Afrodite | R$ 75,00 | 45 min |
-| Mandala Anual | R$ 150,00 | 90 min |
-| Mandala Mensal | R$ 70,00 | 45 min |
+| Serviço | Normal | Emergência (+50%) | Duração inicial |
+|---|---:|---:|---:|
+| 1 pergunta | R$ 7,00 | R$ 10,50 | 10 min |
+| 2 perguntas | R$ 15,00 | R$ 22,50 | 15 min |
+| 3 perguntas | R$ 30,00 | R$ 45,00 | 20 min |
+| Consulta completa | R$ 80,00 | R$ 120,00 | 60 min |
+| Templo de Afrodite | R$ 75,00 | R$ 112,50 | 45 min |
+| Mandala Anual | R$ 150,00 | R$ 225,00 | 90 min |
+| Mandala Mensal | R$ 70,00 | R$ 105,00 | 45 min |
+| A Chave dos Caminhos | R$ 35,00 | R$ 52,50 | 30 min* |
+| Além do Silêncio | R$ 40,00 | R$ 60,00 | 30 min* |
+| Entre Dois Caminhos | R$ 35,00 | R$ 52,50 | 30 min* |
+| Quebra de Ciclos | R$ 45,00 | R$ 67,50 | 30 min* |
+| Espelho da Alma | R$ 50,00 | R$ 75,00 | 30 min* |
+| Destino Profissional | R$ 40,00 | R$ 60,00 | 30 min* |
+| Portal das Estrelas | R$ 55,00 | R$ 82,50 | 30 min* |
 
-Em `/admin/servicos`, edite preço, duração, descrição, perguntas e ativação. Obtenha no Nubank o **Pix Copia e Cola original, estático e com valor fixo** de cada serviço. Cole o conteúdo inteiro e informe o favorecido. O QR é renderizado a partir desse mesmo conteúdo, sem modificar dados bancários. Códigos dinâmicos, sem valor, inválidos ou de valor diferente são recusados. A verificação de estrutura/CRC não comprova banco ou titularidade: confira origem e favorecido no aplicativo bancário.
+*As sete durações novas não foram informadas; 30 minutos é uma configuração inicial editável. Revise antes de ativar a contratação. Todos os preços e durações são editados em `/admin/servicos`, sem deploy. Valores são inteiros em centavos. O preço do pedido é calculado no banco e preservado, junto com a duração e o Pix, mesmo após edição do serviço. A duração reserva tempo para produzir a leitura; não representa chamada ao vivo ou duração garantida dos arquivos.
 
-Ao alterar preço, gere outro código do mesmo valor. Pix vazio bloqueia novas contratações daquele serviço. Pedidos existentes preservam preço, duração e Pix originais. Antes da abertura, leia cada QR e Copia e Cola no banco e confira favorecido e valor; não é necessário transferir só para conferir a leitura.
+## 5. Cadastrar Pix e imagens
 
-## Fluxo de atendimento
+1. Abra `/admin/pix`. Salve a chave Pix, instruções gerais e ativação. A chave de referência fica restrita à administração; o cliente paga pelo código do pedido.
+2. Para cada serviço, gere no Nubank o **Pix Copia e Cola estático com valor fixo**. Copie integralmente, informe o favorecido e ative o Pix desse serviço. Códigos dinâmicos, sem valor, corrompidos ou com valor diferente são recusados. O CRC valida integridade, não prova titularidade: confira favorecido e conta no banco.
+3. Salve primeiro o código. Depois envie a imagem correspondente do QR Code (JPG, PNG ou WEBP, até 5 MB). Abra o arquivo cadastrado e confira no app bancário se imagem e Copia e Cola apontam ao mesmo favorecido e valor. A aplicação também desenha um QR fiel ao payload e oferece a imagem original para acesso privado.
+4. Ao trocar o código, a associação da imagem é limpa para novos pedidos. Ao alterar preço, configure novo Pix; a modalidade de emergência é desabilitada até cadastrar seu código atualizado. Pedidos anteriores preservam suas instruções e imagens.
+5. Para emergência, cadastre um **segundo Pix**, com exatamente o preço normal +50%, e ative a modalidade. Antes de o cliente contratar, confira a disponibilidade e autorize sua conta para o serviço em `/admin/pix`. A autorização vale por 24 horas, para um único pedido. Ela não bloqueia um horário nem aprova pagamento. O agendamento posterior continua respeitando a disponibilidade real.
 
-1. Cliente confirma e-mail, escolhe serviço e informa nome, contato, perguntas e contexto. O banco cria UUID e número sequencial, calcula o valor pelo serviço e mantém pedido/pagamento pendentes.
-2. Cliente paga no banco. O botão de comprovante abre WhatsApp se `RECEIPT_WHATSAPP` contiver DDI+DDD+número, somente dígitos. O comprovante deve ser anexado manualmente no aplicativo. Sem número configurado, oferecemos e-mail. Informar envio **não confirma pagamento**.
-3. Administrador confere crédito real no extrato, valor e pagador. Aprova com identificador da transferência ou rejeita com motivo. Uma referência bancária não aprova dois pedidos.
-4. Administrador gera link individual e encaminha por e-mail ou redes sociais. O botão de e-mail prepara a mensagem, não envia automaticamente. Link expira em 48 horas, exige conta titular e só admite uma reserva bem-sucedida. Novo link revoga o anterior. Segredo fica no fragmento da URL; banco guarda somente hash.
-5. Cliente escolhe dia/horário disponíveis. A duração é o tempo reservado à produção da leitura, não duração garantida do arquivo nem chamada ao vivo.
-6. Administrador envia áudio(s) e foto(s), até 20 MB por arquivo, e conclui. O upload vai direto ao Storage privado por URL assinada; o servidor valida formato antes de registrar. Cliente só acessa após conclusão. Links de leitura duram 5 minutos; não os compartilhe.
+Desativar Pix global ou por serviço impede novos pedidos, mas não modifica cobranças já criadas. O botão opcional de WhatsApp só aparece se `RECEIPT_WHATSAPP` tiver o número real com DDI e DDD. Contatos padrão: e-mail e redes sociais.
 
-## Agenda e reagendamento
+## 6. Pedido, comprovante e atendimento
 
-Agenda de **um profissional**, em `America/Sao_Paulo`. Cadastre faixas semanais em `/admin/agenda`; nenhuma disponibilidade fictícia é criada. Padrões editáveis: intervalo 10 min, inícios a cada 15 min, antecedência 24 h, horizonte 60 dias, até 2 reagendamentos com antecedência de 24 h.
+O cliente cria conta, escolhe o serviço e cria o pedido com identificador único. Paga o Pix e anexa comprovante privado em imagem ou PDF (até 10 MB). O pedido permanece pendente. Há alternativas de envio pelo e-mail e, se configurado, WhatsApp; informar envio externo também não aprova pagamento.
 
-Cadastre feriados manualmente: 00:00 do dia até 00:00 do dia seguinte. Também são aceitos intervalos específicos. Não há importação automática de feriados. Bloqueios que conflitem com reserva existente são recusados; reagende ou cancele antes.
+Em Pedidos ou Pagamentos, abra o pedido e o comprovante. Confira o **crédito efetivo no Nubank**, valor e pagador. Aprove informando o identificador real da transferência, ou rejeite com motivo. Uma referência bancária não pode aprovar dois pedidos. O histórico registra decisão, responsável, data e motivo. Depois da rejeição o pedido continua pendente, permitindo nova comprovação e revisão.
 
-Cliente solicita reagendamento pelo contato/área da conta. Administrador gera novo link quando permitido. A troca é transacional: se o novo horário falhar, o anterior permanece. A administração pode ultrapassar o limite de reagendamentos do cliente, mas respeita disponibilidade e conflitos. Mudar faixas/regras não cancela reservas existentes.
+Após aprovação, o cliente recebe notificação interna e pode clicar **Agendar minha consulta** na sua conta. A plataforma cria um link individual, vinculado à conta, de uso único e válido por 48 horas. Novo link revoga o anterior; o banco guarda somente hash. O administrador também pode gerar um link para encaminhar, mas não é necessário enviar e-mail para liberar a agenda.
 
-Cancelamento libera horário e revoga links; **não executa reembolso bancário**. Devoluções são feitas e documentadas manualmente. O dashboard mostra créditos aprovados, não saldo líquido bancário nem contabilidade de reembolsos.
+Após escolher um horário, a consulta é confirmada. A administração envia foto e áudio privados (até 20 MB por arquivo). Concluir exige ao menos um de cada formato. Só então o cliente acessa os arquivos; URLs assinadas de entrega valem cinco minutos. Comprovantes e QR têm links de um minuto. Uploads passam diretamente ao Supabase Storage; o Worker valida cabeçalho e tamanho sem carregar todo o arquivo na memória.
 
-## Administração
+## 7. Agenda e disponibilidade
 
-Dashboard com totais e série diária; pedidos com filtros/paginação; agenda diária/semanal/mensal; serviços/Pix; clientes/histórico; privacidade e auditoria. CSV com período e proteção contra fórmulas. Datas em São Paulo. Conta exibe os 100 pedidos recentes; agenda administrativa consulta até 1.000 registros, auditoria mostra 50 recentes. Histórico adicional pode ser consultado/exportado pelo ambiente administrativo do banco, conforme a necessidade.
+Agenda de **um profissional**, com horários exibidos em `America/Sao_Paulo` e instantes armazenados como `timestamptz`. Em `/admin/disponibilidade`, configure faixas semanais, intervalo após consulta, passo dos inícios, antecedência, horizonte e regras de remarcação. Para almoço use duas faixas, sem incluir o intervalo. Duração individual fica em Serviços.
 
-## Segurança e LGPD
+Padrões: intervalo 10 min, passo 15 min, antecedência normal 24 h, horizonte 60 dias, até duas remarcações com antecedência de 24 h, limite de 20 consultas por dia e antecedência de emergência de uma hora. Tudo editável. O limite diário conta consultas agendadas e concluídas. Ajustar regras não cancela compromissos existentes.
 
-Preços/status não são aceitos do navegador. Escritas diretas são revogadas; RPCs verificam identidade/permissões. Todas as tabelas da aplicação têm RLS. Reservas usam trava transacional, consumo atômico de token, índice único por pedido e exclusão GiST de intervalos. Arquivos são privados e mutações HTTP verificam origem/sessão. A limitação SQL por conta não substitui proteção de rede/autenticação contra abuso.
+Bloqueie feriados, folgas, férias e horários específicos manualmente. Um dia inteiro vai de 00:00 até 00:00 do dia seguinte. Bloqueios conflitantes com reserva ativa são recusados; resolva o compromisso antes. Disponibilidade excepcional abre uma faixa em uma data, com início e fim no mesmo dia. Bloqueios têm prioridade.
 
-Há política de privacidade e solicitações de acesso, correção/exclusão. **Adequação operacional à LGPD não se resume ao código.** Antes da operação comercial, revise identificação legal do controlador, bases aplicáveis, retenção, transferências internacionais, fornecedores e cancelamento com orientação apropriada. Não há analytics ou cookies publicitários implementados. Oriente clientes a não enviar informações sensíveis desnecessárias ou dados de terceiros.
+A agenda oferece dia, sete dias, mês e lista de próximos atendimentos, com filtros de cliente, serviço, período e estados. Carrega até 1.000 registros no período; reduza o intervalo para volumes maiores. Cada item inclui pedido, nome, serviço, duração, valor, pagamento e observações administrativas. As notas são inacessíveis ao cliente.
 
-Defina prazos reais de retenção antes da abertura. Marcar solicitação como resolvida não apaga dados automaticamente. Verifique identidade/deveres de conservação, atenda pelo ambiente administrativo, registre a providência e remova arquivos quando aplicável. Não apague usuários sem avaliar vínculos e registros necessários. Restrinja backups/exports e teste restauração. Analise e remova uploads abandonados sem metadados; nunca apague arquivos usados por consultas.
+O cliente pode remarcar dentro das regras, ou solicitar remarcação pelo formulário de suporte. A troca é transacional: falha no novo horário preserva o anterior. O administrador pode criar reserva manual para um pedido pago ou remarcar pelo pedido, sempre respeitando disponibilidade, duração e conflitos. **Não há exceção para agendar pedido sem pagamento**. Aprovações e reservas não podem ser forçadas pelo frontend.
 
-## Hospedagem e domínio
+## 8. Financeiro, notificações e relatórios
 
-É necessária hospedagem **Next.js/Node com SSR e Route Handlers**. GitHub Pages e hospedagem exclusiva de HTML não executam o sistema. Ao importar o repositório completo, configure **Root Directory `app`**. Para o pacote somente da aplicação, use a pasta de package.json.
+Dashboard: recebido hoje, mês e ano; receita bruta, devoluções e saldo do período; ticket médio; pagamentos; clientes; agendadas, concluídas e canceladas; gráficos diários e por serviço; próximos atendimentos. Pedidos pendentes não entram como receita. Indicadores de hoje/mês/ano são brutos pelo calendário de São Paulo; o saldo filtrado subtrai reembolsos pela data de registro. Não é o saldo bancário nem contabilidade fiscal.
 
-Configure as variáveis antes do build. Use `npm ci`, `npm run build`. Em Node dedicado, execute `npm run start -- --hostname 0.0.0.0` com HTTPS/reverse proxy do provedor. Teste em homologação e projeto Supabase separado. A hospedagem deve suportar download interno de 20 MB e tempo de execução da validação dos arquivos; os bytes de upload não passam pelo corpo da requisição Next.
+Em Financeiro/Pagamentos filtre período, cliente, serviço e situação. O período pode usar criação ou aprovação. Reembolso é registrado no pedido **depois de executar a devolução no banco**, com valor, identificador e motivo. O sistema não movimenta dinheiro. Valores não podem exceder o recebido; a devolução integral cancela reserva ativa e revoga links, preservando o histórico.
 
-Adicione `tarotify.site` ao novo provedor e aplique **os registros DNS fornecidos por ele**, somente depois da validação. Preserve registros MX de e-mail. O CNAME original permanece na raiz do repositório como referência da versão HTML; não configura sozinho uma hospedagem Node. Rotas `.html` antigas redirecionam às novas. Só desative a hospedagem antiga após validar domínio, HTTPS, autenticação e contratação.
+CSV usa lotes autenticados de 500 pedidos por requisição, montados no navegador, com período de criação do pedido, pagamentos, agendamentos e reembolsos. Há proteção contra fórmulas. O corte fixa quais pedidos foram criados até o início da exportação; atualizações de estado durante a exportação não constituem um snapshot transacional único.
 
-## Testes
+Notificações internas acompanham pedido, comprovante, aprovação/liberação, rejeição, confirmação, remarcação, cancelamento, conclusão e reembolso. A conta mostra as 30 mais recentes e permite marcar como lidas. Eventos e IDs podem servir à futura integração de mensagens com idempotência e controle de entrega; não há envio automático externo nem fornecedor pago obrigatório nesta versão.
 
-```sh
-npm run lint
-npm run build
-npm run typecheck
-npm run test
-npm run test:integration
-npx playwright install chromium
-npm run test:e2e
-```
+## 9. Segurança, privacidade e manutenção
 
-Build gera os tipos de rotas usados no typecheck. Integração inicia PostgreSQL real isolado, porta 55439, encerrado ao final. Personalize `TEST_DATABASE_PORT`/`TEST_DATABASE_DIR` se necessário. Diretório padrão: `../../work/`, apenas dados de teste. Auth/Storage e auth.uid são reproduzidos localmente para testar migrations. Isso não testa serviços remotos nem e-mail. Pix sintético existe só no teste isolado; nunca leve fixtures à produção. Consulte `VALIDACAO.md`.
+RLS está habilitada em todas as tabelas da aplicação. Escritas diretas são revogadas; RPCs validam usuário e administrador. Reservas combinam trava transacional, token consumido atomicamente, índice único e exclusão GiST. Novas tabelas: `payment_settings`, `emergency_authorizations`, `availability_exceptions`, `payment_receipts`, `notifications`, `payment_events`, `refunds`, `order_admin_notes`. As tabelas existentes foram reutilizadas.
 
-## Estrutura
+Não torne buckets públicos. Mantenha as restrições de tamanho/MIME; assinaturas de upload expiram e não devem ser compartilhadas. Validação de cabeçalho não é antivírus. PDFs são entregues como download, não incorporados como HTML. Trate anexos com as precauções usuais. Limpeza de uploads abandonados deve preservar arquivos referenciados por pedidos e entregas.
 
-- `src/app`: páginas públicas/cliente/admin e rotas de servidor.
-- `src/components`: formulários, calendários, identidade visual.
-- `supabase/migrations`: tabelas, funções, RLS e Storage.
-- `supabase/seed.sql`: somente os sete serviços reais.
-- `.env.example`: configuração sem segredos.
-- `tests`: navegação, acesso e integridade.
+Solicitações de acesso, correção e exclusão ficam em Suporte e privacidade. Marcar “atendida” não apaga registros automaticamente: o responsável verifica identidade, deveres de conservação e executa o procedimento adequado. Defina identificação legal do controlador, retenção e canais de atendimento antes da operação. A política é uma base operacional que requer revisão conforme o negócio; código sozinho não comprova conformidade integral. Não envie dados de clientes, recibos ou exports reais ao GitHub.
 
-O pacote HTML é a vitrine independente anterior, atualizada. Login, pagamento e agenda pertencem à aplicação Next.js.
+## 10. Verificação antes de publicar
+
+Siga [VALIDACAO.md](VALIDACAO.md) e o [guia Cloudflare](CLOUDFLARE.md). Teste em homologação cadastro, confirmação de e-mail, login/logout, Pix original, upload, aprovação/rejeição, dois clientes disputando horário, privacidade de arquivos, remarcação, emergência e reembolso. Os testes locais não substituem a integração na sua conta hospedada. Publique somente com autorização do responsável.

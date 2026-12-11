@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local Wrangler preview only. Never commit .dev.vars.
+NEXT_PUBLIC_APP_URL=http://127.0.0.1:8787
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+RECEIPT_WHATSAPP=
+TRUSTED_ORIGINS=

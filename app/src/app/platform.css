@@ -358,3 +358,100 @@ th {
   color: var(--gold);
   font-size: 0.85rem;
 }
+
+.history-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid #ffffff1f;
+  overflow-wrap: anywhere;
+}
+.calendar-legend,
+.calendar-dots {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.calendar-dots {
+  justify-content: center;
+  margin-top: 0.3rem;
+}
+.calendar-dots i {
+  height: 7px;
+  width: 7px;
+  border-radius: 100%;
+}
+.status-scheduled {
+  background: #523479;
+  color: #f1e4ff;
+}
+.status-completed {
+  background: #214a3d;
+  color: #b6f1d4;
+}
+.status-cancelled {
+  background: #5b2836;
+  color: #ffd6dc;
+}
+.status-rescheduled {
+  background: #53431d;
+  color: #ffe1a1;
+}
+.appointment-card {
+  border-left: 3px solid #9870d8;
+}
+.appointment-completed {
+  border-left-color: #70c7a0;
+}
+.appointment-cancelled {
+  border-left-color: #d67d93;
+}
+.appointment-rescheduled {
+  border-left-color: #e0b858;
+}
+.appointment-card p {
+  margin: 0.35rem 0;
+}
+.platform-form fieldset {
+  min-width: 0;
+}
+.platform-form label,
+.platform-form input,
+.platform-form select,
+.platform-form textarea {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .calendar-grid button {
+    min-width: 0;
+    padding: 0.4rem 0.1rem;
+  }
+  .calendar-grid small {
+    font-size: 0.56rem;
+  }
+  .revenue-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .appointment-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .report-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+.calendar-heading select {
+  max-width: 22rem;
+}
+.calendar-heading h2 {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .calendar-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .calendar-heading select {
+    max-width: 100%;
+  }
+}

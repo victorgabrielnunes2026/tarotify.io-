@@ -12,8 +12,10 @@ export const actionSchema = z.discriminatedUnion("action", [
     context: z.string().max(6000),
     key: uuid,
     accepted: z.literal(true),
+    emergency: z.boolean().default(false),
   }),
   z.object({ action: z.literal("receipt"), order: uuid }),
+  z.object({ action: z.literal("customer_link"), order: uuid }),
   z.object({
     action: z.literal("slots"),
     order: uuid,

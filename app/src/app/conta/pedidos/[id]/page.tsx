@@ -1,6 +1,8 @@
-import Image from "next/image";
+import { CustomerBooking } from "@/components/customer/booking-button";
+import { PaymentFileUpload } from "@/components/payments/file-upload";
+import { PaymentHistory } from "@/components/payments/history";
+import { PixQR } from "@/components/pix-qr";
 import { notFound } from "next/navigation";
-import QRCode from "qrcode";
 import { pageSession } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/setup-notice";
 import { ActionButton, CopyText } from "@/components/platform-ui";
@@ -44,14 +46,6 @@ export default async function OrderPage({
         .order("created_at", { ascending: false }),
       s.client.from("consultation_files").select("*").eq("order_id", id),
     ]);
-  const qr =
-    o.status === "pending"
-      ? await QRCode.toDataURL(o.pix_payload, {
-          width: 300,
-          margin: 3,
-          errorCorrectionLevel: "M",
-        })
-      : "";
   const whatsapp = process.env.RECEIPT_WHATSAPP?.replace(/\D/g, "");
   const message = `Olá! Comprovante do pedido #${o.number} (${o.id}), ${o.service_name}, ${money(o.amount_cents)}. Nome: ${o.name}.`;
   return (
@@ -65,6 +59,11 @@ export default async function OrderPage({
         <br />
         Identificador: <code className="break-word">{o.id}</code>
       </div>
+      {o.is_emergency && (
+        <p className="info-box">
+          Emergência: valor normal {money(o.base_amount_cents || 0)} + 50%.
+        </p>
+      )}
       {o.status === "pending" && (
         <section className="platform-form">
           <h2>Pagamento Pix</h2>
@@ -73,14 +72,18 @@ export default async function OrderPage({
             <strong>{o.beneficiary}</strong>. Use o QR Code ou o Pix Copia e
             Cola.
           </p>
-          <Image
-            unoptimized
-            src={qr}
-            width={300}
-            height={300}
-            alt={`QR Code Pix do pedido ${o.number}`}
-            className="pix-qr"
-          />
+          {o.payment_note && <p className="preserve-lines">{o.payment_note}</p>}
+          <PixQR payload={o.pix_payload} number={Number(o.number)} />
+          {o.qr_path && (
+            <a
+              className="text-link"
+              href={`/api/payment-files?kind=order-qr&id=${o.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir imagem do QR Code fornecida pela Tarotify
+            </a>
+          )}
           <label>
             Pix Copia e Cola
             <textarea readOnly value={o.pix_payload} />
@@ -88,7 +91,7 @@ export default async function OrderPage({
           <CopyText text={o.pix_payload} label="Copiar código Pix" />
           <p>
             Após pagar, envie o comprovante identificando seu pedido. Anexe o
-            arquivo na conversa ou no e-mail.
+            arquivo pelo formulário abaixo, ou use um dos contatos disponíveis.
           </p>
           <div className="detail-actions">
             {whatsapp && (
@@ -122,17 +125,25 @@ export default async function OrderPage({
           )}
         </section>
       )}
+      {o.status === "pending" && <PaymentFileUpload kind="receipt" id={id} />}
+      <PaymentHistory orderId={id} />
       {payment && (
         <div className="info-box">
           Pagamento: {paymentStatus[payment.status]}
           {payment.review_note && <p>{payment.review_note}</p>}
         </div>
       )}
-      {o.status === "paid" && (
-        <div className="info-box">
-          Pagamento confirmado. Você receberá pelo contato informado um link
-          individual para agendar. Ele vale por 48 horas e pode ser utilizado
-          uma vez. Entre com a mesma conta usada neste pedido.
+      {["paid", "scheduled"].includes(o.status) && (
+        <div className="platform-form">
+          <h2>
+            {o.status === "paid" ? "Escolha seu horário" : "Remarcar consulta"}
+          </h2>
+          <p>
+            Agende aqui na plataforma. Cada acesso gera um link seguro,
+            vinculado à sua conta, válido por 48 horas e de uso único. A
+            remarcação segue as regras de antecedência e limite de alterações.
+          </p>
+          <CustomerBooking orderId={id} reschedule={o.status === "scheduled"} />
         </div>
       )}
       {appointments?.map((a) => (

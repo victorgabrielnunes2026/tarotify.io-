@@ -1,0 +1,10 @@
+TAROTIFY — PÁGINAS HTML
+
+Abra index.html. São 23 páginas com CSS, JavaScript, fontes e imagens locais.
+Catálogo de 14 serviços. Somente foto + áudio. Emergência custa +50%.
+Contato: tarotify7@gmail.com e redes sociais @tarotify__.
+
+Esta é a vitrine estática para visualizar o catálogo. Login, Pix, comprovantes, agenda e administração dependem do sistema Next.js em app/, incluído em Tarotify-sistema-completo.zip.
+Leia app/docs/CONFIGURACAO.md e app/docs/CLOUDFLARE.md.
+O agendamento acontece na plataforma após a aprovação manual do pagamento.
+Não publique estes HTMLs no lugar do Worker existente.

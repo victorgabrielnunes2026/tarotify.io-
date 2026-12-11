@@ -10,3 +10,7 @@ work/
 **/.open-next/
 **/.wrangler/
 **/.dev.vars*
+
+**/.cloudflare-check/
+!**/.dev.vars.example
+**/.vite/

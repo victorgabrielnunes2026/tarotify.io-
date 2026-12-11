@@ -21,7 +21,9 @@ export async function POST(request: Request) {
     const client = await db();
     const base = process.env.NEXT_PUBLIC_APP_URL || "https://tarotify.site";
     if (a.mode === "logout") {
-      await client.auth.signOut();
+      const { error } = await client.auth.signOut();
+      if (error)
+        throw new Error("Não foi possível encerrar a sessão. Tente novamente.");
       return NextResponse.json({ ok: true });
     }
     if (a.mode === "password") {

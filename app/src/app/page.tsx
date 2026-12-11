@@ -50,7 +50,8 @@ export default async function Home() {
               <span className="note-moon">
                 <Moon size={16} />
               </span>{" "}
-              Um encontro acolhedor com o seu momento.
+              Somente foto + áudio. Agendamento pela plataforma após confirmação
+              do pagamento.
             </div>
           </div>
           <HeroArt />
@@ -117,8 +118,8 @@ export default async function Home() {
                 },
                 {
                   icon: Instagram,
-                  title: "Vamos conversar",
-                  text: "Crie seu pedido, pague por Pix e aguarde a confirmação manual para receber seu link de agendamento.",
+                  title: "Pague e agende na plataforma",
+                  text: "Crie seu pedido, pague por Pix e, após a confirmação manual, escolha seu horário aqui na plataforma.",
                 },
                 {
                   icon: Moon,

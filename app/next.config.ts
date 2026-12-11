@@ -4,9 +4,11 @@ const storageOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
   : "";
 const config: NextConfig = {
   poweredByHeader: false,
+  images: { unoptimized: true },
   turbopack: { root: process.cwd() },
   async redirects() {
     return [
+      { source: "/opengraph-image", destination: "/imagens/compartilhamento.png", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/:slug.html", destination: "/:slug", permanent: true },
       {

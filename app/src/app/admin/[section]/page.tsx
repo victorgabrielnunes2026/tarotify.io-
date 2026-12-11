@@ -1,20 +1,10 @@
+import { AdvancedAdminSection } from "@/components/admin/sections";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
-import {
-  ServiceEditor,
-  AvailabilityEditor,
-  SettingsEditor,
-  BlockEditor,
-} from "@/components/admin-forms";
-import { AdminCalendar } from "@/components/admin-calendar";
+import { ServiceEditor } from "@/components/admin-forms";
 import { ActionButton } from "@/components/platform-ui";
-import {
-  orderStatus,
-  localDate,
-  type Order,
-  type Appointment,
-} from "@/lib/platform";
+import { orderStatus, localDate, type Order } from "@/lib/platform";
 import { money } from "@/lib/utils";
 import type { Service } from "@/lib/types";
 export default async function AdminSection({
@@ -27,6 +17,10 @@ export default async function AdminSection({
     q?: string;
     status?: string;
     customer?: string;
+    from?: string;
+    to?: string;
+    service?: string;
+    payment?: string;
   }>;
 }) {
   const { section } = await params;
@@ -42,7 +36,7 @@ export default async function AdminSection({
     if (error) throw new Error("Erro ao carregar serviços.");
     return (
       <>
-        <h1>Serviços e Pix</h1>
+        <h1>Serviços</h1>
         <p>
           Cadastre o Pix real de cada valor e revise o favorecido. A entrega de
           todas as consultas é somente por áudio e foto.
@@ -70,68 +64,18 @@ export default async function AdminSection({
       </>
     );
   }
-  if (section === "agenda") {
-    const [
-      { data: slots },
-      { data: settings },
-      { data: blocks },
-      { data: appointments, error },
-    ] = await Promise.all([
-      client.from("availability").select("*").order("weekday"),
-      client.from("scheduling_settings").select("*").single(),
-      client
-        .from("blocked_dates")
-        .select("*")
-        .gte("ends_at", new Date().toISOString())
-        .order("starts_at"),
-      client
-        .from("appointments")
-        .select("*")
-        .eq("status", "scheduled")
-        .order("starts_at")
-        .limit(1000),
-    ]);
-    if (error) throw new Error("Erro ao carregar agenda.");
-    return (
-      <>
-        <h1>Agenda</h1>
-        <AdminCalendar appointments={(appointments || []) as Appointment[]} />
-        <p className="detail-note">
-          Exibe até 1.000 compromissos futuros/ativos. Todas as datas usam
-          America/Sao_Paulo.
-        </p>
-        {settings && <SettingsEditor settings={settings} />}
-        <h2>Horários semanais</h2>
-        {slots?.map((row) => (
-          <details className="admin-disclosure" key={row.id}>
-            <summary>
-              {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"][row.weekday]} ·{" "}
-              {row.starts_at}–{row.ends_at} · {row.active ? "ativo" : "inativo"}
-            </summary>
-            <AvailabilityEditor row={row} />
-          </details>
-        ))}
-        <AvailabilityEditor />
-        <BlockEditor />
-        {blocks?.map((b) => (
-          <div className="order-row" key={b.id}>
-            <div>
-              <strong>{b.reason}</strong>
-              <p>
-                {localDate(b.starts_at)} até {localDate(b.ends_at)}
-              </p>
-            </div>
-            <ActionButton
-              body={{ action: "unblock", id: b.id }}
-              confirm="Remover este bloqueio?"
-            >
-              Remover bloqueio
-            </ActionButton>
-          </div>
-        ))}
-      </>
-    );
-  }
+  if (
+    [
+      "agenda",
+      "pix",
+      "disponibilidade",
+      "financeiro",
+      "pagamentos",
+      "relatorios",
+      "configuracoes",
+    ].includes(section)
+  )
+    return <AdvancedAdminSection section={section} query={q} />;
   if (section === "pedidos") {
     let query = client
       .from("orders")
@@ -224,6 +168,7 @@ export default async function AdminSection({
               <h2>{c.name || "Cadastro sem pedido"}</h2>
               <p>{c.email}</p>
               <p>{c.contact}</p>
+              <small className="break-word">Identificador: {c.id}</small>
             </div>
             <Link href={`/admin/pedidos?customer=${c.id}`}>
               Consultar histórico

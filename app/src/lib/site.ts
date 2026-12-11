@@ -8,6 +8,11 @@ export const site = {
 };
 export const faqs = [
   {
+    question: "Como funcionam os atendimentos de emergência?",
+    answer:
+      "Atendimentos de emergência têm acréscimo de 50% sobre o valor normal e dependem de confirmação prévia de disponibilidade. Após a liberação, crie o pedido, pague o Pix e agende pela plataforma após a confirmação manual do pagamento. A entrega é somente por foto e áudio.",
+  },
+  {
     question: "Como escolho a leitura ideal para mim?",
     answer:
       "Para uma dúvida específica, comece pelas perguntas avulsas. Para explorar diferentes áreas da vida, conheça a consulta completa. O Templo de Afrodite é voltado às relações, e as mandalas acompanham os ciclos do mês ou do ano. Se ainda estiver em dúvida, fale com a Tarotify por e-mail ou redes sociais.",
@@ -15,7 +20,7 @@ export const faqs = [
   {
     question: "Como funciona o atendimento online?",
     answer:
-      "Você escolhe um serviço, cria seu pedido e paga por Pix. Após a conferência manual do crédito, recebe um link individual para agendar. A entrega é somente por áudio e foto.",
+      "Você escolhe um serviço, cria seu pedido e paga por Pix. Após a conferência manual do crédito, abre a agenda na sua conta e escolhe um horário disponível pela plataforma. A entrega é somente por áudio e foto.",
   },
   {
     question: "O Tarot prevê o futuro com certeza?",

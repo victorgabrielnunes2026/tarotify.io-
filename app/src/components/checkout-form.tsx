@@ -17,6 +17,7 @@ export function CheckoutForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [key, setKey] = useState("");
+  const [emergency, setEmergency] = useState(false);
   return (
     <form
       className="platform-form"
@@ -39,6 +40,7 @@ export function CheckoutForm({
             context: f.get("context"),
             accepted: f.get("accepted") === "on",
             key: currentKey,
+            emergency,
           });
           router.push(`/conta/pedidos/${r.data}`);
         } catch (e) {
@@ -50,15 +52,44 @@ export function CheckoutForm({
     >
       <div className="order-summary">
         <h2>{service.name}</h2>
-        <strong>{money(service.price_cents)}</strong>
+        <strong>
+          {money(
+            emergency
+              ? Math.round(service.price_cents * 1.5)
+              : service.price_cents,
+          )}
+        </strong>
         <p>
           {service.duration_minutes} minutos reservados · entrega somente por
           áudio e foto.
         </p>
         <p>
           Primeiro, crie o pedido. Depois do Pix e da conferência manual, você
-          receberá um link para escolher o horário disponível.
+          poderá escolher o horário disponível na sua conta, aqui na plataforma.
         </p>
+      </div>
+      <div className="info-box">
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={emergency}
+            disabled={busy || !service.emergency_enabled}
+            onChange={(e) => setEmergency(e.target.checked)}
+          />
+          <span>
+            Atendimento de emergência · acréscimo de 50% (
+            {money(Math.round(service.price_cents * 1.5))})
+          </span>
+        </label>
+        <p>
+          Confirme a disponibilidade pelo e-mail ou pelas redes sociais antes de
+          contratar uma emergência. A administração precisa autorizar a
+          modalidade para sua conta. O agendamento continua sendo feito pela
+          plataforma após aprovação do Pix.
+        </p>
+        {!service.emergency_enabled && (
+          <p>Emergência indisponível para contratação neste momento.</p>
+        )}
       </div>
       <label>
         Seu nome

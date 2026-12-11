@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
-import { effectivePrice } from "@/lib/catalog";
+import { effectivePrice, emergencyPrice } from "@/lib/catalog";
 import { serviceDetails } from "@/lib/site";
 import { money } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -87,6 +87,11 @@ export default async function ServicePage({
                 </li>
               ))}
             </ul>
+            <p className="info-box">
+              Emergência: {money(emergencyPrice(s.price_cents))} (+50%), após
+              confirmação de disponibilidade. Agendamento na plataforma após
+              confirmação manual do pagamento. Somente foto + áudio.
+            </p>
             <div className="detail-actions">
               <Button asChild>
                 <Link href={`/contratar/${s.slug}`}>

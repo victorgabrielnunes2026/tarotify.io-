@@ -26,12 +26,18 @@ export default async function AdminLayout({
       <nav className="admin-nav" aria-label="Administração">
         {[
           ["", "Visão geral"],
-          ["pedidos", "Pedidos"],
           ["agenda", "Agenda"],
-          ["servicos", "Serviços e Pix"],
+          ["pedidos", "Pedidos"],
+          ["pagamentos", "Pagamentos"],
           ["clientes", "Clientes"],
-          ["privacidade", "Privacidade"],
-          ["auditoria", "Histórico"],
+          ["servicos", "Serviços"],
+          ["pix", "Configuração Pix"],
+          ["disponibilidade", "Disponibilidade"],
+          ["financeiro", "Financeiro"],
+          ["relatorios", "Relatórios"],
+          ["configuracoes", "Configurações"],
+          ["privacidade", "Suporte e privacidade"],
+          ["auditoria", "Auditoria"],
         ].map(([path, label]) => (
           <Link key={path} href={"/admin" + (path ? "/" + path : "")}>
             {label}

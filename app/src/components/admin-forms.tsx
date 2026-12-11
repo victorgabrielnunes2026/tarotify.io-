@@ -224,7 +224,9 @@ export function OrderAdminActions({ order }: { order: Order }) {
         <h3>Link individual de agendamento</h3>
         <p>
           Válido por 48 horas e vinculado à conta do cliente. Gerar outro link
-          revoga o anterior. Envie-o ao cliente por e-mail ou redes sociais.
+          revoga o anterior. O cliente também pode abrir a agenda diretamente na
+          conta após a aprovação. O envio por e-mail ou redes sociais é
+          opcional.
         </p>
         <Button
           disabled={busy || !["paid", "scheduled"].includes(order.status)}

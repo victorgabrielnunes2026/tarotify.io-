@@ -53,11 +53,15 @@ export function Logout() {
     <Button
       variant="ghost"
       onClick={async () => {
-        await fetch("/api/auth", {
+        const response = await fetch("/api/auth", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ mode: "logout" }),
         });
+        if (!response.ok) {
+          toast.error("Não foi possível sair da conta. Tente novamente.");
+          return;
+        }
         router.push("/entrar");
         router.refresh();
       }}
@@ -120,7 +124,9 @@ export function PrivacyForm() {
       <label>
         Assunto
         <select name="kind">
-          <option value="support">Atendimento / cancelamento</option>
+          <option value="support">
+            Atendimento / remarcação / cancelamento
+          </option>
           <option value="access">Acesso aos meus dados</option>
           <option value="correction">Correção de dados</option>
           <option value="deletion">Exclusão dos meus dados</option>

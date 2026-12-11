@@ -1,0 +1,186 @@
+import { test, expect } from "@playwright/test";
+test.afterEach(async ({ page }) => {
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("agenda apresenta dados, filtros e quatro visualizações", async ({
+  page,
+}, info) => {
+  await page.goto("/?view=calendar");
+  await page.getByLabel("Data de referência").fill("2026-12-15");
+  await expect(page.locator(".appointment-card")).toHaveCount(4);
+  await page.getByLabel("Cliente", { exact: true }).fill("Ana");
+  await expect(page.locator(".appointment-card")).toHaveCount(1);
+  await expect(page.locator(".appointment-card")).toContainText(
+    "Observação administrativa",
+  );
+  await page.getByLabel("Visualização da agenda").selectOption("day");
+  await expect(page.locator(".appointment-card")).toHaveCount(1);
+  await page.getByLabel("Visualização da agenda").selectOption("week");
+  await expect(page.locator(".appointment-card")).toHaveCount(1);
+  await page.getByLabel("Cliente", { exact: true }).fill("");
+  await page.getByLabel("Visualização da agenda").selectOption("list");
+  await expect(page.locator(".appointment-card")).toHaveCount(1);
+  await page.getByLabel("Visualização da agenda").selectOption("month");
+  await page.screenshot({
+    path: `../../work/agenda-${info.project.name}.png`,
+    fullPage: true,
+  });
+});
+test("contratação mostra emergência +50% e envia modalidade sem preço", async ({
+  page,
+}) => {
+  let body: Record<string, unknown> = {};
+  await page.route("**/api/action", async (route) => {
+    body = route.request().postDataJSON();
+    await route.fulfill({ json: { data: "order-test" } });
+  });
+  await page.goto("/?view=checkout");
+  await page.getByLabel(/Atendimento de emergência/).check();
+  await expect(page.locator(".order-summary")).toContainText("120,00");
+  await page.getByLabel("Seu nome", { exact: true }).fill("Cliente teste");
+  await page
+    .getByLabel("Contato para o atendimento")
+    .fill("teste@example.invalid");
+  await page.getByRole("checkbox").last().check();
+  await page.getByRole("button", { name: "Continuar para o Pix" }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-navigation",
+    "/conta/pedidos/order-test",
+  );
+  expect(body.emergency).toBe(true);
+  expect(body).not.toHaveProperty("amount_cents");
+});
+test("upload envia comprovante e mantém mensagem de análise manual", async ({
+  page,
+}) => {
+  const phases: string[] = [];
+  await page.route("**/api/payment-files", async (route) => {
+    const b = route.request().postDataJSON();
+    phases.push(b.phase);
+    await route.fulfill({
+      json:
+        b.phase === "prepare"
+          ? {
+              signedUrl: "http://127.0.0.1:5174/test-upload",
+              path: "test-path",
+            }
+          : { ok: true },
+    });
+  });
+  await page.route("**/test-upload", (route) =>
+    route.fulfill({ status: 200, body: "" }),
+  );
+  await page.goto("/?view=receipt");
+  await expect(page.locator("canvas")).toBeVisible();
+  await page
+    .getByLabel(/Enviar comprovante/)
+    .setInputFiles({
+      name: "teste.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4 test only"),
+    });
+  await page
+    .getByRole("button", { name: "Enviar arquivo", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "aguardando aprovação manual",
+  );
+  expect(phases).toEqual(["prepare", "finish"]);
+});
+test("calendário trata conflito e confirma após atualizar disponibilidade", async ({
+  page,
+}) => {
+  let attempts = 0;
+  await page.route("**/api/action", async (route) => {
+    const b = route.request().postDataJSON();
+    if (b.action === "slots")
+      await route.fulfill({
+        json: { data: [{ starts_at: "2026-12-15T12:00:00Z" }] },
+      });
+    else {
+      attempts++;
+      await route.fulfill(
+        attempts === 1
+          ? {
+              status: 400,
+              json: { error: "Este horário acabou de ser reservado." },
+            }
+          : { json: { data: "appointment-test" } },
+      );
+    }
+  });
+  await page.goto("/?view=booking#" + "a".repeat(64));
+  await page
+    .getByRole("button", { name: "15 de 2026-12", exact: true })
+    .click();
+  await page.getByRole("button", { name: "09:00", exact: true }).click();
+  await page.getByRole("button", { name: "Confirmar este horário" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "acabou de ser reservado",
+  );
+  await page.getByRole("button", { name: "Atualizar disponibilidade" }).click();
+  await page.getByRole("button", { name: "09:00", exact: true }).click();
+  await page.getByRole("button", { name: "Confirmar este horário" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Agendamento confirmado",
+  );
+  expect(new URL(page.url()).hash).toBe("");
+});
+test("formulários de cadastro e login exibem confirmação", async ({ page }) => {
+  await page.route("**/api/auth", async (route) => {
+    const b = route.request().postDataJSON();
+    await route.fulfill({
+      json:
+        b.mode === "signup"
+          ? { ok: false, message: "Confira seu e-mail para confirmar a conta." }
+          : { ok: true },
+    });
+  });
+  await page.goto("/?view=auth");
+  await page
+    .getByRole("button", { name: "Criar uma conta", exact: true })
+    .click();
+  await page
+    .getByLabel("E-mail", { exact: true })
+    .fill("teste@example.invalid");
+  await page.getByLabel(/^Senha/).fill("senha-teste-1234");
+  await page.getByRole("button", { name: "Criar conta", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("confirmar a conta");
+  await page.getByRole("button", { name: "Já tenho uma conta" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-navigation",
+    "/conta",
+  );
+});
+test("aprovação solicita conferência e rejeição envia motivo", async ({
+  page,
+}) => {
+  const decisions: boolean[] = [];
+  await page.route("**/api/action", async (route) => {
+    decisions.push(route.request().postDataJSON().approve);
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.goto("/?view=review");
+  await page
+    .getByLabel("Orientação ao cliente / motivo")
+    .fill("Crédito não identificado no banco");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect.poll(() => decisions.length).toBe(1);
+  expect(decisions[0]).toBe(false);
+  await page.getByLabel("Decisão").selectOption("approve");
+  await page
+    .getByLabel(/Identificador da transferência/)
+    .fill("TEST-REFERENCE");
+  page.once("dialog", async (dialog) => {
+    expect(dialog.message()).toContain("crédito real");
+    await dialog.accept();
+  });
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect.poll(() => decisions.length).toBe(2);
+  expect(decisions[1]).toBe(true);
+});

@@ -87,7 +87,7 @@ const service = "00000000-0000-4000-8000-000000000004";
 async function order(who = alice) {
   const r = await user(
     who,
-    "select place_order($1,'Cliente teste','teste@example.invalid','[]','Contexto de teste',$2,true) as id",
+    "select place_order_v2($1,'Cliente teste','teste@example.invalid','[]','Contexto de teste',$2,true) as id",
     [service, randomUUID()],
   );
   return r.rows[0].id;
@@ -133,6 +133,32 @@ try {
     "select save_service($1,'consulta-completa','Consulta completa','Descrição somente de teste',8000,60,0,true,$2,'TEST ONLY')",
     [service, pix(8000)],
   );
+  const legacyId = (
+    await user(
+      alice,
+      "select place_order($1,'Cliente anterior','legado@example.invalid','[]','Pedido anterior à atualização',$2,true) as id",
+      [service, randomUUID()],
+    )
+  ).rows[0].id;
+  for (const file of [
+    "202612100003_platform_enhancements.sql",
+    "202612100004_new_readings.sql",
+    "202612100005_private_payment_files.sql",
+  ])
+    await owner.query(await readFile("supabase/migrations/" + file, "utf8"));
+  const legacy = (
+    await user(
+      alice,
+      "select amount_cents,base_amount_cents,status from orders where id=$1",
+      [legacyId],
+    )
+  ).rows[0];
+  assert.deepEqual(legacy, {
+    amount_cents: 8000,
+    base_amount_cents: 8000,
+    status: "pending",
+  });
+  pass("atualização preserva pedido anterior e seu preço");
   for (let d = 0; d < 7; d++)
     await user(
       admin,
@@ -370,6 +396,327 @@ try {
   pass("terceiro não acessa arquivos concluídos");
   await user(admin, "select cancel_order($1,'Cancelamento de teste')", [loser]);
   await reject("pedido cancelado não recebe link", () => token(loser));
+
+  assert.equal(
+    (await owner.query("select count(*)::int as n from services")).rows[0].n,
+    14,
+  );
+  pass("migração preserva catálogo e adiciona sete tiragens");
+  await reject("RPC antiga não contorna validação de preço e Pix", () =>
+    user(
+      alice,
+      "select place_order($1,'Cliente teste','teste@example.invalid','[]','',$2,true)",
+      [service, randomUUID()],
+    ),
+  );
+  await owner.query("delete from rate_limits");
+  const receiptOrder = await order();
+  await reject("cliente não pode configurar Pix", () =>
+    user(alice, "select save_payment_settings('fraude',true,'')"),
+  );
+  await reject("cliente não autoriza emergência", () =>
+    user(alice, "select authorize_emergency($1,$2)", [alice, service]),
+  );
+  await user(
+    admin,
+    "select configure_pix($1,$2,$3,'TEST ONLY',true,true,'Somente testes')",
+    [service, pix(8000), pix(12000)],
+  );
+  await reject("Pix de emergência sem acréscimo é rejeitado", () =>
+    user(admin, "select configure_pix($1,$2,$2,'TEST ONLY',true,true,'')", [
+      service,
+      pix(8000),
+    ]),
+  );
+  const emergency = () =>
+    user(
+      alice,
+      "select place_order_v2($1,'Cliente teste','teste@example.invalid','[]','',$2,true,true) as id",
+      [service, randomUUID()],
+    );
+  await reject("emergência exige autorização administrativa", emergency);
+  await user(admin, "select authorize_emergency($1,$2)", [alice, service]);
+  const emergencyId = (await emergency()).rows[0].id;
+  const emergencyRow = (
+    await user(
+      alice,
+      "select amount_cents,base_amount_cents,is_emergency from orders where id=$1",
+      [emergencyId],
+    )
+  ).rows[0];
+  assert.deepEqual(emergencyRow, {
+    amount_cents: 12000,
+    base_amount_cents: 8000,
+    is_emergency: true,
+  });
+  pass("preço de emergência calculado no banco: exatamente +50%");
+  await reject("autorização de emergência não pode ser reutilizada", emergency);
+  await user(
+    admin,
+    "select save_payment_settings('TEST-KEY',false,'Manutenção')",
+  );
+  await reject("Pix desativado impede novos pedidos", () => order(bob));
+  await user(admin, "select save_payment_settings('TEST-KEY',true,'')");
+  const receiptPath = receiptOrder + "/receipt.pdf";
+  await user(
+    alice,
+    "insert into storage.objects(bucket_id,name) values('receipts',$1)",
+    [receiptPath],
+  );
+  await reject("terceiro não anexa comprovante ao pedido", () =>
+    user(
+      bob,
+      "insert into storage.objects(bucket_id,name) values('receipts',$1)",
+      [receiptOrder + "/forged.pdf"],
+    ),
+  );
+  await user(
+    alice,
+    "select submit_payment_receipt($1,$2,'teste.pdf','application/pdf',100)",
+    [receiptOrder, receiptPath],
+  );
+  assert.equal(
+    (
+      await user(bob, "select * from payment_receipts where order_id=$1", [
+        receiptOrder,
+      ])
+    ).rowCount,
+    0,
+  );
+  assert.equal(
+    (
+      await user(
+        bob,
+        "select * from storage.objects where bucket_id='receipts'",
+      )
+    ).rowCount,
+    0,
+  );
+  pass("comprovantes e objetos privados isolados por cliente");
+  assert.equal(
+    (
+      await user(alice, "select status from payments where order_id=$1", [
+        receiptOrder,
+      ])
+    ).rows[0].status,
+    "pending",
+  );
+  pass("comprovante real registrado não aprova pagamento");
+  await reject("agendamento direto da conta exige aprovação", () =>
+    user(alice, "select customer_booking_link($1,$2)", [
+      receiptOrder,
+      "b".repeat(64),
+    ]),
+  );
+  await user(
+    admin,
+    "select review_payment($1,false,'','Crédito não localizado')",
+    [receiptOrder],
+  );
+  const notice = (
+    await user(
+      alice,
+      "select * from notifications where order_id=$1 and event='payment_rejected'",
+      [receiptOrder],
+    )
+  ).rows[0];
+  assert(notice.message.includes("Crédito não localizado"));
+  assert.equal(
+    (
+      await user(bob, "select * from notifications where order_id=$1", [
+        receiptOrder,
+      ])
+    ).rowCount,
+    0,
+  );
+  pass("rejeição gera notificação privada com motivo");
+  await user(bob, "select read_notification($1)", [notice.id]);
+  assert.equal(
+    (
+      await owner.query("select read_at from notifications where id=$1", [
+        notice.id,
+      ])
+    ).rows[0].read_at,
+    null,
+  );
+  pass("terceiro não marca notificação como lida");
+  await user(alice, "select read_notification($1)", [notice.id]);
+  assert(
+    (
+      await user(alice, "select read_at from notifications where id=$1", [
+        notice.id,
+      ])
+    ).rows[0].read_at,
+  );
+  pass("cliente pode marcar sua notificação como lida");
+  await approve(receiptOrder);
+  await user(alice, "select customer_booking_link($1,$2)", [
+    receiptOrder,
+    "c".repeat(64),
+  ]);
+  pass("aprovação libera link individual pela conta");
+  await reject("outra conta não gera link de pedido pago", () =>
+    user(bob, "select customer_booking_link($1,$2)", [
+      receiptOrder,
+      "d".repeat(64),
+    ]),
+  );
+  await user(
+    admin,
+    "select save_order_note($1,'Nota restrita à administração')",
+    [receiptOrder],
+  );
+  assert.equal(
+    (
+      await user(alice, "select * from order_admin_notes where order_id=$1", [
+        receiptOrder,
+      ])
+    ).rowCount,
+    0,
+  );
+  pass("observações administrativas não vazam ao cliente");
+  await user(
+    alice,
+    "select update_customer_profile('Nome atualizado','contato@example.invalid')",
+  );
+  assert.equal(
+    (await user(alice, "select name from customers where id=$1", [alice]))
+      .rows[0].name,
+    "Nome atualizado",
+  );
+  pass("cliente edita apenas seu perfil");
+  await user(admin, "select save_agenda_limits(1,1)");
+  await reject("capacidade diária impede outra consulta no mesmo dia", () =>
+    user(alice, "select book_appointment($1,$2,$3)", [
+      receiptOrder,
+      "c".repeat(64),
+      slot,
+    ]),
+  );
+  await user(admin, "select save_agenda_limits(20,1)");
+  const exceptional = new Date(future.getTime() + 48 * 3600000);
+  exceptional.setUTCHours(23, 0, 0, 0);
+  const exceptionalEnd = new Date(exceptional.getTime() + 2 * 3600000);
+  await user(
+    admin,
+    "select add_availability_exception($1,$2,'Horário excepcional de teste')",
+    [exceptional.toISOString(), exceptionalEnd.toISOString()],
+  );
+  const slotsEx = await user(alice, "select * from available_slots($1,$2,$3)", [
+    receiptOrder,
+    "c".repeat(64),
+    exceptional.toISOString().slice(0, 7) + "-01",
+  ]);
+  assert(
+    slotsEx.rows.some(
+      (r) => r.starts_at.toISOString() === exceptional.toISOString(),
+    ),
+  );
+  pass("disponibilidade excepcional aparece no calendário");
+  await user(admin, "select admin_reschedule($1,$2)", [
+    receiptOrder,
+    exceptional.toISOString(),
+  ]);
+  pass("admin agenda manualmente pedido pago respeitando disponibilidade");
+  await reject("admin não agenda pedido não pago", () =>
+    user(admin, "select admin_reschedule($1,$2)", [emergencyId, slot]),
+  );
+  await reject("cliente não registra reembolso", () =>
+    user(
+      alice,
+      "select record_refund($1,1000,'REFUND-TEST-1','Motivo de teste')",
+      [receiptOrder],
+    ),
+  );
+  await reject("reembolso superior ao valor pago é recusado", () =>
+    user(
+      admin,
+      "select record_refund($1,9000,'REFUND-TEST-1','Motivo de teste')",
+      [receiptOrder],
+    ),
+  );
+  await user(
+    admin,
+    "select record_refund($1,1000,'REFUND-TEST-1','Reembolso parcial teste')",
+    [receiptOrder],
+  );
+  await user(
+    admin,
+    "select record_refund($1,7000,'REFUND-TEST-2','Reembolso integral teste')",
+    [receiptOrder],
+  );
+  assert.equal(
+    (
+      await user(alice, "select status from payments where order_id=$1", [
+        receiptOrder,
+      ])
+    ).rows[0].status,
+    "refunded",
+  );
+  assert.equal(
+    (
+      await user(
+        alice,
+        "select count(*)::int as n from appointments where order_id=$1 and status='scheduled'",
+        [receiptOrder],
+      )
+    ).rows[0].n,
+    0,
+  );
+  pass("reembolso integral cancela agenda e preserva histórico");
+  await reject("pedido reembolsado não recebe novo link", () =>
+    user(alice, "select customer_booking_link($1,$2)", [
+      receiptOrder,
+      "e".repeat(64),
+    ]),
+  );
+  const metric = (
+    await user(
+      admin,
+      "select finance_overview(now()-interval '1 day',now()+interval '1 day') as data",
+    )
+  ).rows[0].data;
+  assert.equal(metric.refund_cents, 8000);
+  assert(metric.gross_cents > 0);
+  pass("financeiro registra recebimentos e devoluções sem incluir pendências");
+  await reject("cliente não acessa métricas financeiras", () =>
+    user(
+      alice,
+      "select finance_overview(now()-interval '1 day',now()+interval '1 day')",
+    ),
+  );
+  await user(
+    admin,
+    "select save_service($1,'consulta-completa','Consulta completa','Descrição somente teste',9000,60,0,true,$2,'TEST ONLY')",
+    [service, pix(9000)],
+  );
+  assert.equal(
+    (
+      await user(alice, "select amount_cents from orders where id=$1", [
+        emergencyId,
+      ])
+    ).rows[0].amount_cents,
+    12000,
+  );
+  assert.equal(
+    (
+      await owner.query("select emergency_enabled from services where id=$1", [
+        service,
+      ])
+    ).rows[0].emergency_enabled,
+    false,
+  );
+  pass("mudança de preço preserva pedidos e exige reconfigurar emergência");
+  assert(
+    (
+      await user(
+        admin,
+        "select * from payment_events where order_id=$1 and status='rejected'",
+        [receiptOrder],
+      )
+    ).rows[0].actor_id === admin,
+  );
+  pass("histórico de revisão registra administrador responsável");
   console.log(
     `RESULTADO: ${checks} verificações passaram em PostgreSQL real. Nenhum serviço externo foi usado.`,
   );

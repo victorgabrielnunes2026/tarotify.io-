@@ -1,2 +1,12 @@
 import { defineConfig } from "vitest/config";
-export default defineConfig({ test: { include: ["tests/unit/**/*.test.ts"] } });
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@": new URL("./src", import.meta.url).pathname.replace(
+        /^\/(?=[A-Za-z]:)/,
+        "",
+      ),
+    },
+  },
+  test: { include: ["tests/unit/**/*.test.ts"] },
+});

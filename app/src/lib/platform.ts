@@ -18,6 +18,10 @@ export type Order = {
   service_id: string;
   service_name: string;
   amount_cents: number;
+  base_amount_cents?: number;
+  is_emergency?: boolean;
+  qr_path?: string | null;
+  payment_note?: string;
   duration_minutes: number;
   name: string;
   email: string;

@@ -6,6 +6,9 @@ export default defineConfig([
   ...ts,
   globalIgnores([
     ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
+    ".cloudflare-check/**",
     "playwright-report/**",
     "test-results/**",
     "next-env.d.ts",

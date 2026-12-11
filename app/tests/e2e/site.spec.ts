@@ -6,7 +6,7 @@ test("home apresenta serviços e contato por e-mail ou redes sociais", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "O universo tem",
   );
-  await expect(page.locator(".service-card")).toHaveCount(7);
+  await expect(page.locator(".service-card")).toHaveCount(14);
   await expect(
     page.getByRole("link", { name: "Conversar com a Tarotify" }),
   ).toHaveAttribute("href", "/contato");
@@ -30,7 +30,7 @@ test("filtra e busca consultas, incluindo estado vazio", async ({ page }) => {
   await page
     .getByRole("button", { name: "Consultas especiais", exact: true })
     .click();
-  await expect(page.locator(".service-card")).toHaveCount(4);
+  await expect(page.locator(".service-card")).toHaveCount(11);
   await page.getByRole("textbox", { name: "Buscar consulta" }).fill("afrodite");
   await expect(page.locator(".service-card")).toHaveCount(1);
   await page
@@ -38,7 +38,7 @@ test("filtra e busca consultas, incluindo estado vazio", async ({ page }) => {
     .fill("inexistente");
   await expect(page.getByText("Nenhuma leitura encontrada")).toBeVisible();
   await page.getByRole("button", { name: "Limpar filtros" }).click();
-  await expect(page.locator(".service-card")).toHaveCount(7);
+  await expect(page.locator(".service-card")).toHaveCount(14);
 });
 test("detalhes mostram preço, duração e contratação", async ({ page }) => {
   await page.goto("/consultas/templo-de-afrodite");

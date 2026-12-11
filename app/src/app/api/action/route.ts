@@ -17,7 +17,14 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     const a = parsed.data;
-    const customerActions = ["order", "receipt", "slots", "book", "privacy"];
+    const customerActions = [
+      "order",
+      "receipt",
+      "slots",
+      "book",
+      "privacy",
+      "customer_link",
+    ];
     const { client } = await (customerActions.includes(a.action)
       ? session()
       : admin());
@@ -26,7 +33,7 @@ export async function POST(request: Request) {
     let token = "";
     switch (a.action) {
       case "order":
-        rpc = "place_order";
+        rpc = "place_order_v2";
         args = {
           p_service: a.service,
           p_name: a.name,
@@ -35,6 +42,7 @@ export async function POST(request: Request) {
           p_context: a.context,
           p_key: a.key,
           p_accepted: a.accepted,
+          p_emergency: a.emergency,
         };
         break;
       case "receipt":
@@ -53,6 +61,11 @@ export async function POST(request: Request) {
       case "link":
         token = newToken();
         rpc = "issue_booking_token";
+        args = { p_order: a.order, p_hash: hashToken(token) };
+        break;
+      case "customer_link":
+        token = newToken();
+        rpc = "customer_booking_link";
         args = { p_order: a.order, p_hash: hashToken(token) };
         break;
       case "slots":
@@ -162,7 +175,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         data,
-        ...(a.action === "link"
+        ...(a.action === "link" || a.action === "customer_link"
           ? {
               url: `${process.env.NEXT_PUBLIC_APP_URL || "https://tarotify.site"}/agendar/${a.order}#${token}`,
             }

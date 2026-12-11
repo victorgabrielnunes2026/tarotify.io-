@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readFileHeader } from "@/lib/file-header";
 import { randomUUID } from "node:crypto";
 import { admin } from "@/lib/supabase/server";
 import { checkOrigin } from "@/lib/security";
@@ -74,12 +75,16 @@ export async function POST(request: Request) {
       .eq("path", path)
       .maybeSingle();
     if (existing) return NextResponse.json({ ok: true });
-    const { data: file, error } = await storage.download(path);
-    if (error || !file)
+    const { data: signed, error } = await storage.createSignedUrl(path, 60);
+    if (error || !signed)
       throw new Error("Envio não encontrado. Tente novamente.");
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const type = identify(buffer);
-    if (!type || file.size > 20971520 || file.size < 12) {
+    const response = await fetch(signed.signedUrl, {
+      headers: { Range: "bytes=0-63" },
+      cache: "no-store",
+    });
+    const { header, size } = await readFileHeader(response);
+    const type = identify(header);
+    if (!type) {
       await storage.remove([path]);
       throw new Error("Use JPG, PNG, WebP, MP3, OGG, WAV ou M4A de até 20 MB.");
     }
@@ -89,7 +94,7 @@ export async function POST(request: Request) {
       p_kind: type.kind,
       p_name: String(input.name || "Consulta").slice(0, 150),
       p_mime: type.mime,
-      p_size: file.size,
+      p_size: size,
     });
     if (saved.error && saved.error.code !== "23505")
       throw new Error(

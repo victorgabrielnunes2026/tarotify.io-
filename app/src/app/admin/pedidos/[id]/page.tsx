@@ -1,3 +1,5 @@
+import { PaymentHistory } from "@/components/payments/history";
+import { OrderManagement } from "@/components/admin/order-management";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
 import {
@@ -62,7 +64,14 @@ export default async function AdminOrder({
           {o.context || "Nenhum contexto adicional informado."}
         </p>
       </section>
+      <PaymentHistory orderId={id} administrative />
+      {o.is_emergency && (
+        <p className="info-box">
+          Emergência: valor normal +50%, total {money(o.amount_cents)}.
+        </p>
+      )}
       {o.status === "pending" && <PaymentReview order={o} />}
+      <OrderManagement order={o} />
       <OrderAdminActions order={o} />
       {appointments?.map((a) => (
         <div className="info-box" key={a.id}>

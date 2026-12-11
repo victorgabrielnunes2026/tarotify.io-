@@ -5,3 +5,9 @@ test-results
 playwright-report
 AGENTS.md
 next-env.d.ts
+
+.open-next/
+.wrangler/
+.cloudflare-check/
+.dev.vars*
+!.dev.vars.example

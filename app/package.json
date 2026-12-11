@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
@@ -15,14 +15,21 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "test:integration": "node tests/integration/database.mjs",
-    "cf:setup": "npm install --save-dev @opennextjs/cloudflare wrangler",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "build:cloudflare": "opennextjs-cloudflare build",
+    "preview:cloudflare": "opennextjs-cloudflare preview --port 8787",
+    "deploy:cloudflare": "node scripts/check-deployment-env.mjs && opennextjs-cloudflare deploy",
+    "check:cloudflare": "wrangler deploy --dry-run --outdir .cloudflare-check",
+    "test:cloudflare": "playwright test --config playwright.cloudflare.config.ts",
+    "cf:setup": "npm ci",
+    "cf:build": "npm run build:cloudflare",
+    "cf:preview": "npm run preview:cloudflare",
+    "cf:deploy": "npm run deploy:cloudflare",
+    "test:components": "playwright test --config playwright.components.config.ts"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
+    "@opennextjs/cloudflare": "1.20.20",
     "@radix-ui/react-slot": "^1.1.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
@@ -56,7 +63,12 @@
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.5",
     "typescript": "^5.9.0",
-    "vitest": "^5.1.2"
+    "vite": "8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "4.172.1"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "terser": "5.51.3"
+  }
 }

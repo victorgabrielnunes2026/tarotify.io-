@@ -1,18 +1,29 @@
-# Tarotify — plataforma de consultas
+# Tarotify — consultas, Pix e agenda
 
-Sistema Next.js + Supabase para catálogo, contratação, Pix com aprovação manual, agendamento e administração. Consultas somente por áudio e foto. Contato por tarotify7@gmail.com ou redes sociais (@tarotify__). Identidade roxa, preta e dourada preservada.
+Aplicação Next.js + Supabase, adaptada para **Cloudflare Workers com OpenNext**. Preserve o diretório `app/` no repositório e o domínio `tarotify.site`. Atendimento exclusivamente por **foto + áudio**, com agendamento na plataforma após aprovação manual do Pix Nubank. Emergências custam **50% a mais** e exigem autorização prévia de disponibilidade.
 
-Leia o [guia completo de configuração e publicação](docs/CONFIGURACAO.md) e o [relatório de validação](docs/VALIDACAO.md).
+## Comece aqui
+
+- [Atualização do sistema existente e operação](docs/CONFIGURACAO.md): migrations, administrador, Pix, agenda e clientes.
+- [Cloudflare, GitHub Desktop e domínio Hostinger](docs/CLOUDFLARE.md): comandos, variáveis, publicação e limites gratuitos.
+- [Resultados e limites dos testes](docs/VALIDACAO.md).
+- [Funcionalidades e arquivos alterados](docs/ALTERACOES.md).
 
 ```sh
+cd app
 npm ci
+# PowerShell: Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Sem Supabase e códigos Pix reais, o catálogo funciona e a contratação permanece bloqueada. Copie `.env.example` para `.env.local` e siga o guia para habilitar o sistema. Nunca use service_role no frontend.
+Se abriu o pacote contendo apenas a aplicação, já está na pasta de `package.json` e não precisa de `cd app`. Configure as variáveis conforme `.env.example`. Sem Supabase, a vitrine abre, mas não há contratação. Nunca cadastre Pix fictício em produção.
 
-Inclui código-fonte, migrations SQL, RLS, armazenamento privado, testes e configuração de ambiente. No repositório completo, a aplicação está em `app/`; as páginas HTML da raiz são uma vitrine estática independente. Para publicar o sistema, use hospedagem Next.js/Node e preserve o domínio tarotify.site conforme o guia.
+```sh
+npm run cf:build
+npm run check:cloudflare
+npm run test:cloudflare
+```
 
-## Cloudflare Workers
+O sistema inclui autenticação, pedidos, comprovantes privados, revisão manual, agenda transacional, painel, notificações internas, relatórios CSV, reembolsos registrados e entrega privada. Nenhuma API bancária paga é necessária. Os arquivos HTML da raiz são uma vitrine legada: o sistema completo está em `app/` e não funciona no GitHub Pages.
 
-Veja [o guia de publicação Cloudflare](docs/CLOUDFLARE.md). Configuração candidata, dependências do adaptador e execução ainda não validadas.
+**Não faça merge/publicação antes de aplicar e homologar as migrations novas.** Esta entrega não executa deploy, migração remota ou alteração de DNS. Nenhuma chave `service_role` é utilizada. Contatos: tarotify7@gmail.com e [redes sociais](https://www.instagram.com/tarotify__/).

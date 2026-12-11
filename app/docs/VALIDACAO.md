@@ -1,40 +1,64 @@
-# Validação da entrega
+# Validação da entrega — 10/12/2026
 
-Verificações locais executadas na entrega de dezembro de 2026:
+## Resultados executados localmente
 
 | Verificação | Resultado |
 |---|---|
+| TypeScript | Sem erros |
 | ESLint | Sem erros |
-| Build Next.js de produção | Aprovado |
-| TypeScript | Aprovado |
-| Vitest | 3 testes aprovados |
-| Playwright público desktop/mobile | 12 testes aprovados |
-| Playwright de acesso, origem e redirects desktop/mobile | 8 testes aprovados |
-| Integração PostgreSQL real | 32 verificações aprovadas |
+| Vitest | 19 testes aprovados |
+| PostgreSQL real isolado | 65 verificações aprovadas |
+| Playwright no workerd local, desktop e mobile | 24 testes aprovados |
+| Playwright de componentes, desktop e mobile | 12 testes aprovados |
+| Next.js + OpenNext para Cloudflare | Build concluído |
+| Wrangler deploy --dry-run | Bundle validado sem publicar |
+| npm audit | Zero vulnerabilidades encontradas |
 
-## Segurança e concorrência
+O build apresentou avisos esperados: suporte limitado de OpenNext no Windows e depreciação de `middleware.ts` no Next. O middleware foi mantido para evitar a dependência do Node proxy experimental do adapter. Recomenda-se Linux/WSL ou Cloudflare Builds para a publicação.
 
-Testes PostgreSQL usam sessões/conexões separadas, papéis anon/authenticated e identidade auth.uid simulada para reproduzir RLS. Executam as duas migrations, incluindo políticas de storage.objects, e os serviços seed em banco isolado. Não usam credenciais nem dados de produção.
+## O que foi verificado
 
-Foram exercitados: RLS em todas as tabelas; tentativa de autopromoção administrativa; alterações diretas de preço/status; Pix com valor incorreto; reserva sem pagamento; aprovação indevida; comprovante sem aprovação; leitura de pedido de terceiro; sigilo dos hashes; link roubado, repetido, expirado ou revogado; slots com fuso/duração; reserva válida; duas reservas simultâneas com exatamente um vencedor; sobreposição parcial e intervalo após consulta; bloqueio de data; duplicação de referência bancária; chamada de helper privado; reagendamento inválido mantendo a reserva original e válido trocando atomicamente; restrição GiST fora da RPC; upload indevido; conclusão sem áudio/foto; arquivos ocultos antes da conclusão e acessíveis somente ao titular depois; e link para pedido cancelado.
+PostgreSQL: migração de um pedido anterior sem perda de preço/status; catálogo de 14 serviços; RLS em todas as tabelas; bloqueio de autopromoção administrativa; escrita indevida de preço/status; Pix adulterado e valor de emergência incorreto; preço +50% calculado no banco; autorização de emergência de uso único; Pix desativado; comprovante registrado sem aprovação; arquivos isolados por conta; rejeição e notificação privada; leitura de notificações; perfil do titular; notas somente administrativas; link após pagamento; link roubado, reutilizado, revogado e expirado; agenda sem pagamento bloqueada; duração, intervalo, limite diário, bloqueios, disponibilidade excepcional; duas reservas simultâneas com um vencedor; remarcação atômica; reserva manual paga; exigência de foto e áudio; entrega privada; cancelamento; reembolso parcial/integral e teto de valor; métricas protegidas; histórico com administrador responsável. As duas migrations anteriores não foram reescritas.
 
-Os testes HTTP verificam rejeição de origem externa, ausência de acesso público a relatório/arquivo, contatos e redirecionamento de URLs HTML antigas. Os testes visuais/navegação cobrem catálogo, filtros, detalhes, FAQ, menu mobile, 404, ausência de erros JavaScript e transbordamento horizontal.
+Vitest: preços e IDs do catálogo, emergência, entrada sem preço/status do cliente, origens confiáveis, cabeçalhos/tamanho dos arquivos, CSV contra fórmulas e rotas de cadastro/login/logout. **O provedor Supabase Auth foi simulado nesses testes de rotas.** Foram testados callback correto, erro de login sem vazamento, falha de logout e rejeição de origem externa.
 
-## Limites dos testes locais
+Playwright workerd: páginas públicas, catálogo, filtros, navegação mobile, links, contatos, HTML redirects, cabeçalhos privados, imagem estática e bloqueio de APIs/arquivos sem autenticação ou com origem externa. Executado contra o Worker compilado localmente, não contra o site de produção.
 
-Não houve projeto Supabase remoto configurado, envio real de e-mails, autenticação hospedada, upload remoto assinado, QR real do titular, pagamento bancário ou publicação/DNS. A reprodução local de Auth/Storage valida SQL e políticas, não a integração hospedada desses serviços. É necessário homologar os itens abaixo antes de receber clientes.
+Playwright de componentes: agenda em quatro modos, filtros e informações; formulário de contratação com +50%; QR em canvas; upload prepare/finish; conflito de horário com atualização e confirmação; cadastro/login; aprovação com confirmação explícita e rejeição com motivo. Desktop e mobile sem transbordamento horizontal. Esses componentes reais são montados em um ambiente Vite isolado, com **APIs simuladas**, usando somente dados sintéticos sob `tests/`. Não constitui teste completo do Supabase hospedado.
 
-## Homologação externa
+## Executar novamente
 
-1. Em ambiente de homologação, aplicar migrations e seed em projeto novo. Verificar RLS e bucket privado no painel.
-2. Criar administrador e dois clientes distintos; confirmar e-mails, testar login, logout e recuperação de senha.
-3. Cadastrar os Pix originais e ler cada QR no aplicativo bancário, conferindo valor e favorecido. Sem pagamento, tentar abrir agenda e chamar APIs: deve ser recusado.
-4. Fazer pedido controlado autorizado, conferir transferência real no banco e aprovar manualmente. Enviar comprovante isoladamente deve manter pendência. Encerrar/cancelar pedidos de homologação conforme necessário.
-5. Abrir link na conta errada, repetir após uso, revogar e deixar expirar: todos devem falhar. Usar duas contas em dois navegadores para o mesmo horário: só uma deve conseguir.
-6. Testar duração, intervalo, feriado, limite de reagendamento e cancelamento. Reagendamento para horário ocupado deve preservar reserva anterior.
-7. Enviar áudio e foto pelo upload assinado; testar erro de formato/tamanho, conclusão e acesso pelo titular. Outro cliente e visitante anônimo devem ser bloqueados. Verificar expiração dos links de leitura.
-8. Conferir dashboard, CSV, filtros, solicitações de privacidade e auditoria; verificar destinatários dos botões de e-mail/WhatsApp. O WhatsApp depende do número real configurado.
-9. Revisar termos, identificação do controlador e retenção. Testar backup/restauração e definir responsáveis por conciliação, privacidade e manutenção.
-10. Somente após aprovação da homologação: configurar domínio/HTTPS, URLs de Auth e ambiente de produção. Não copiar fixtures de teste.
+Na pasta `app/`:
 
-Nenhum teste local comprova conformidade jurídica integral ou disponibilidade do provedor externo.
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run test:integration
+npx playwright install chromium
+npm run test:components
+npm run cf:build
+npm run check:cloudflare
+npm run test:cloudflare
+npm audit
+```
+
+Se o typecheck indicar falta de tipos gerados de rotas após clone limpo, execute o build primeiro. Integração usa PostgreSQL embarcado em diretório isolado `../../work/postgres-*`, porta 55439; configure `TEST_DATABASE_DIR`/`TEST_DATABASE_PORT` quando necessário. O processo é encerrado ao final. O teste reproduz papéis e estruturas essenciais de Auth/Storage, não seus serviços hospedados. Nunca use banco ou credenciais reais nesses testes.
+
+## Ainda precisa ser homologado na conta real
+
+1. Aplicação incremental no Supabase de homologação, conferindo políticas, relacionamentos PostgREST e buckets privados.
+2. Cadastro, confirmação de e-mail, recuperação de senha, login/logout com SMTP, cookies e domínio reais.
+3. Cada Pix original: ler QR/imagem e Copia e Cola no banco e conferir favorecido, valor normal e emergência. Nenhuma transferência fictícia deve ser usada em produção.
+4. Upload assinado real de comprovante e de foto/áudio; limites, expiração e acesso de dois clientes diferentes.
+5. Fluxo controlado autorizado de pagamento manual, rejeição/aprovação, liberação na conta, reserva simultânea, remarcação, cancelamento e registro de devolução já realizada no banco.
+6. Painel, joins do PostgREST, filtros, valores financeiros, CSV e notificações em um Supabase hospedado. Os testes locais não exercitam o gateway PostgREST real.
+7. CPU, memória, requisições e armazenamento sob carga real na Cloudflare/Supabase. O dry-run não comprova enquadramento no limite de 10 ms de CPU do Free.
+8. Revisar identificação legal, retenção e atendimento a solicitações de privacidade. Nenhum teste comprova conformidade jurídica integral.
+
+**Não houve migração remota, envio real de e-mail, teste bancário, deploy de produção ou alteração de DNS nesta entrega.** A publicação depende de homologação e autorização do responsável.
+
+## Vitrine HTML e DOCX
+
+A vitrine independente contém 23 páginas, com 719 referências locais verificadas e 35 verificações de navegação/layout em desktop e mobile. O DOCX foi criado como documento Word nativo e inspecionado página por página em renderização local via docx-preview, com sete páginas explícitas. A exportação pelo Microsoft Word local não concluiu; a visualização alternativa não comprova paginação idêntica em todas as versões do Word. O conteúdo e as estruturas nativas do arquivo foram conferidos.

@@ -1,19 +1,28 @@
 # Tarotify
 
-O sistema completo está em **app/**: Next.js, Supabase, Pix com aprovação manual, agenda e administração. Consultas exclusivamente por áudio e foto; contato por tarotify7@gmail.com ou redes sociais (@tarotify__). Sem carta do dia.
+Plataforma de consultas de Tarot, somente foto + áudio, com Pix Nubank aprovado manualmente e agendamento pela plataforma. Site oficial: https://tarotify.site.
 
-Leia [configuração e publicação](app/docs/CONFIGURACAO.md) e [validação](app/docs/VALIDACAO.md).
+## Aplicação completa
 
-## Publicar o sistema
+O sistema Next.js + Supabase está em **app/** e é publicado na **Cloudflare Workers** com OpenNext. Preserve Root Directory `app`. Não use GitHub Pages para executar login, APIs, painel ou agendamento.
 
-Importe este repositório numa hospedagem Next.js/Node com **Root Directory: app**. Configure o Supabase e as variáveis de app/.env.example. Execute migrations e seed conforme o guia; cadastre administrador, Pix reais e disponibilidade. Não use service_role no frontend. Teste em homologação antes de direcionar tarotify.site ao provedor.
+- [Instalação, migrations e operação](app/docs/CONFIGURACAO.md)
+- [Cloudflare, GitHub Desktop e Hostinger](app/docs/CLOUDFLARE.md)
+- [Funcionalidades e arquivos principais](app/docs/ALTERACOES.md)
+- [Resultados dos testes e homologação pendente](app/docs/VALIDACAO.md)
 
-## Páginas HTML
+```sh
+cd app
+npm ci
+npm run dev
+```
 
-Os 16 arquivos HTML da raiz e da pasta consultas preservam a vitrine estática, atualizada com e-mail, redes sociais e áudio/foto. São independentes da aplicação e podem ser abertos por index.html. **GitHub Pages executa apenas essa vitrine**, não o sistema de contratação. O CNAME original tarotify.site foi preservado. Não remova a hospedagem antiga antes de confirmar o novo domínio/HTTPS.
+Configure ambiente e Supabase antes de contratar consultas. O frontend não usa service_role. Migrations novas são incrementais; não apague nem recrie o banco existente. Emergência custa +50% e depende de autorização prévia de disponibilidade. As sete novas tiragens têm duração inicial de 30 minutos, editável no painel.
 
-Esta branch entrega código/configuração; não aplica migrations remotas, não altera DNS e não fornece dados bancários fictícios.
+## Revisão antes de publicar
 
-## Cloudflare Workers
+Esta atualização foi preparada em branch separada. Não faça merge na branch de publicação antes de homologar e aplicar as migrations novas em janela coordenada. Nenhum deploy ou DNS foi executado por esta entrega.
 
-Veja [app/docs/CLOUDFLARE.md](app/docs/CLOUDFLARE.md) para preparar e testar a publicação.
+Os HTMLs da raiz são uma vitrine estática legada, também atualizada. Abra index.html para visualizar o catálogo. Login, Pix, arquivos privados e agenda dependem da aplicação em app/, não desses arquivos HTML. O CNAME histórico não configura o Worker.
+
+Contato: tarotify7@gmail.com e [redes sociais](https://www.instagram.com/tarotify__/).

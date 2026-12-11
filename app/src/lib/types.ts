@@ -6,5 +6,6 @@ export type Service = {
   price_cents: number;
   question_limit: number;
   active: boolean;
+  emergency_enabled?: boolean;
   duration_minutes: number;
 };
