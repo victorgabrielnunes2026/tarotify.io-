@@ -17,7 +17,7 @@ export function checkOrigin(request: Request) {
         continue;
       if (
         url.protocol === "https:" ||
-        (process.env.NODE_ENV !== "production" &&
+        ((process.env.NODE_ENV !== "production" || process.env.ALLOW_LOCAL_HTTP_ORIGIN === "true") &&
           url.protocol === "http:" &&
           ["localhost", "127.0.0.1"].includes(url.hostname))
       )

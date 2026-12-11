@@ -36,7 +36,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-URL local Next: `http://127.0.0.1:3000`. Para preview Workers, copie `.dev.vars.example` para `.dev.vars`, use URL `http://127.0.0.1:8787` e as mesmas chaves públicas do projeto de homologação. Configure também o build com esses valores. `.env.local` e `.dev.vars` são ignorados pelo Git; nunca os inclua no ZIP ou commit.
+URL local Next: `http://127.0.0.1:3000`. Para preview Workers, copie `.dev.vars.example` para `.dev.vars`, use URL `http://127.0.0.1:8787` e as mesmas chaves públicas do projeto de homologação. Configure também o build com esses valores. Para permitir HTTP localhost no preview do bundle de produção, `.dev.vars.example` traz `ALLOW_LOCAL_HTTP_ORIGIN=true`. Use essa opção somente no computador; nunca a habilite no Worker hospedado. Sem ela, a proteção aceita apenas HTTPS em produção. `.env.local` e `.dev.vars` são ignorados pelo Git; nunca os inclua no ZIP ou commit.
 
 ```sh
 npm run cf:build

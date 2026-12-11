@@ -6,7 +6,7 @@
 |---|---|
 | TypeScript | Sem erros |
 | ESLint | Sem erros |
-| Vitest | 19 testes aprovados |
+| Vitest | 20 testes aprovados |
 | PostgreSQL real isolado | 65 verificações aprovadas |
 | Playwright no workerd local, desktop e mobile | 24 testes aprovados |
 | Playwright de componentes, desktop e mobile | 12 testes aprovados |
