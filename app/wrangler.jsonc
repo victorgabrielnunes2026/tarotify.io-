@@ -3,7 +3,9 @@
   "name": "tarotify",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-09",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
@@ -11,8 +13,19 @@
     "binding": "ASSETS"
   },
   "services": [
-    { "binding": "WORKER_SELF_REFERENCE", "service": "tarotify" }
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "tarotify"
+    }
   ],
-  "observability": { "enabled": false },
-  "keep_vars": true
+  "observability": {
+    "enabled": false
+  },
+  "keep_vars": true,
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://tarotify.victorgabrielnunes2026.workers.dev",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://byychxykyzmwxqtrxwqr.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yEpdHpwUAUOg6iFLd9XI-g_00jfd-Co",
+    "TRUSTED_ORIGINS": "https://tarotify.victorgabrielnunes2026.workers.dev"
+  }
 }
