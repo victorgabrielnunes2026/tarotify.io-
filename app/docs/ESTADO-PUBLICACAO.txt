@@ -1,0 +1,48 @@
+TAROTIFY — ESTADO DA PUBLICAÇÃO EM 11/12/2026
+
+Site: https://tarotify.site
+Login e cadastro: https://tarotify.site/entrar
+Administração: https://tarotify.site/admin
+Endereço alternativo: https://tarotify.victorgabrielnunes2026.workers.dev
+Código: https://github.com/victorgabrielnunes2026/tarotify.io-
+Supabase: https://byychxykyzmwxqtrxwqr.supabase.co
+
+CONCLUÍDO
+Migrations 003, 004 e 005 aplicadas juntas, em transação, no Supabase existente.
+001/002 já existiam; não reaplicar scripts nem executar db reset.
+Catálogo remoto atualizado para 14 serviços; somente foto + áudio; emergência +50%.
+Código atualizado enviado à branch main. Build/deploy concluído na Cloudflare.
+Domínio tarotify.site conectado ao Worker tarotify e verificado por HTTPS.
+Site URL do Supabase e variável de build configurados para https://tarotify.site.
+Callbacks exatos de login/recuperação autorizados no domínio e em workers.dev.
+Nenhum plano pago foi ativado. Nenhum pagamento ou cliente fictício foi criado.
+
+CONFIGURAÇÃO DE HOSPEDAGEM
+Cloudflare Workers, integração GitHub, produção main, raiz /app.
+Build atual: npm run cf:setup && npm run cf:build
+Deploy: npm run cf:deploy
+Wrangler inclui domínio e variáveis públicas de runtime. Nenhuma service_role.
+O GitHub guarda o código; Cloudflare executa site/APIs; Supabase fornece banco,
+autenticação e arquivos privados. Não precisa de outro servidor.
+O domínio já usa a zona Cloudflare ativa; não refazer a conexão na Hostinger.
+MX/TXT existentes foram preservados. www não foi configurado nesta entrega.
+
+PENDÊNCIAS PARA COMEÇAR A ATENDER
+1. Informar qual e-mail será administrador; criar e confirmar a conta com senha
+   própria e então atribuir admin_profiles ao usuário correto. Não enviar senha.
+2. Configurar provedor SMTP no Supabase e validar confirmação/recuperação de senha.
+   SMTP personalizado ainda está desativado; confirmação de e-mail permanece exigida.
+3. Cadastrar Pix Copia e Cola e QR reais do Nubank, incluindo valores de emergência.
+4. Revisar durações das sete novas tiragens (30 minutos iniciais), disponibilidade,
+   intervalos, feriados e regras administrativas.
+5. Validar fluxo completo com contas autorizadas: login, comprovantes, aprovação,
+   agenda, remarcação e entrega de foto/áudio. Os testes locais não substituem isso.
+6. Acompanhar CPU/cotas da Cloudflare e armazenamento/tráfego do Supabase.
+   Não foi comprovado que toda a carga SSR cabe no plano gratuito. Não ativar
+   upgrade nem contratar SMTP pago sem aprovação do responsável.
+
+SEGURANÇA E CONTINUIDADE
+Pagamento continua pendente até conferência manual no banco pelo administrador.
+Agendamento exige pagamento confirmado e link individual de uso único.
+Não use este arquivo SQL de atualização novamente: já foi aplicado ao projeto.
+Consulte app/docs/CONFIGURACAO.md, CLOUDFLARE.md e VALIDACAO.md.

@@ -1,4 +1,4 @@
-Comparação com origin/main (5e13fd8), preparada em 10/12/2026.
+Comparação com origin/main (5e13fd8), atualizada em 11/12/2026.
 A = adicionado; M = modificado; D = removido; R = renomeado.
 
 M	.gitignore
@@ -14,6 +14,7 @@ M	app/README.md
 A	app/docs/ALTERACOES.md
 M	app/docs/CLOUDFLARE.md
 M	app/docs/CONFIGURACAO.md
+A	app/docs/ESTADO-PUBLICACAO.txt
 M	app/docs/VALIDACAO.md
 M	app/eslint.config.mjs
 M	app/next.config.ts

@@ -23,9 +23,15 @@
   },
   "keep_vars": true,
   "vars": {
-    "NEXT_PUBLIC_APP_URL": "https://tarotify.victorgabrielnunes2026.workers.dev",
+    "NEXT_PUBLIC_APP_URL": "https://tarotify.site",
     "NEXT_PUBLIC_SUPABASE_URL": "https://byychxykyzmwxqtrxwqr.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yEpdHpwUAUOg6iFLd9XI-g_00jfd-Co",
     "TRUSTED_ORIGINS": "https://tarotify.victorgabrielnunes2026.workers.dev"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "tarotify.site",
+      "custom_domain": true
+    }
+  ]
 }

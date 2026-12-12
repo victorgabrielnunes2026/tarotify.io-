@@ -21,7 +21,7 @@ Configure ambiente e Supabase antes de contratar consultas. O frontend não usa 
 
 ## Revisão antes de publicar
 
-Esta atualização foi preparada em branch separada. Não faça merge na branch de publicação antes de homologar e aplicar as migrations novas em janela coordenada. Nenhum deploy ou DNS foi executado por esta entrega.
+A atualização autorizada está na branch main, com migrations 003/004/005 aplicadas no Supabase existente. Publicação e conexão de tarotify.site concluídas em 11/12/2026. Consulte app/docs/ESTADO-PUBLICACAO.txt para pendências operacionais.
 
 Os HTMLs da raiz são uma vitrine estática legada, também atualizada. Abra index.html para visualizar o catálogo. Login, Pix, arquivos privados e agenda dependem da aplicação em app/, não desses arquivos HTML. O CNAME histórico não configura o Worker.
 
