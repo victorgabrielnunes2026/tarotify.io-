@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Instagram } from "lucide-react";
+import { PublicContacts } from "./public-contacts";
 import { Logo } from "./header";
-import { site } from "@/lib/site";
-export function Footer() {
+import { getContacts } from "@/lib/data";
+export async function Footer() {
+  const contacts = await getContacts();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -27,19 +28,7 @@ export function Footer() {
             <Link href="/contato">Entre em contato</Link>
             <Link href="/politica-de-privacidade">Privacidade</Link>
           </div>
-          <div className="footer-social">
-            <h3>E-mail e redes sociais</h3>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <a href={site.instagram} target="_blank" rel="noopener noreferrer">
-              <Instagram size={19} />
-              Redes sociais · {site.instagramHandle}
-            </a>
-            <p>
-              Reflexões e novos caminhos
-              <br />
-              também no Instagram.
-            </p>
-          </div>
+          <PublicContacts initial={contacts} />
         </div>
         <div className="footer-disclaimer">
           <span>✧</span>

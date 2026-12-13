@@ -46,7 +46,7 @@ export function PaymentFileUpload({
           setMessage(
             kind === "receipt"
               ? "Comprovante recebido. O pagamento continua aguardando aprovação manual."
-              : "Imagem cadastrada. Confira se corresponde ao código Copia e Cola.",
+              : "QR conferido: conteúdo igual ao Pix Copia e Cola configurado. Confira também o favorecido no banco.",
           );
           router.refresh();
         } catch (e) {
@@ -59,14 +59,14 @@ export function PaymentFileUpload({
       <label>
         {kind === "receipt"
           ? "Enviar comprovante (imagem ou PDF, até 10 MB)"
-          : `Enviar imagem do QR ${emergency ? "de emergência" : "normal"} (até 5 MB)`}
+          : `Enviar imagem do QR ${emergency ? "de emergência" : "normal"} (PNG/JPG até 5 MB e 1 milhão de pixels)`}
         <input
           type="file"
           name="file"
           accept={
             kind === "receipt"
               ? "image/jpeg,image/png,image/webp,application/pdf"
-              : "image/jpeg,image/png,image/webp"
+              : "image/jpeg,image/png"
           }
           required
           disabled={busy}

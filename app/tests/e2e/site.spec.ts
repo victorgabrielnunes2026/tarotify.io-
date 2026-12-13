@@ -4,9 +4,12 @@ test("home apresenta serviços e contato por e-mail ou redes sociais", async ({
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "O universo tem",
+    "Desvende seus caminhos.",
   );
-  await expect(page.locator(".service-card")).toHaveCount(14);
+  await expect(page.locator(".service-card")).toHaveCount(1);
+  await expect(page.locator(".service-card")).toContainText(
+    "Consulta completa",
+  );
   await expect(
     page.getByRole("link", { name: "Conversar com a Tarotify" }),
   ).toHaveAttribute("href", "/contato");

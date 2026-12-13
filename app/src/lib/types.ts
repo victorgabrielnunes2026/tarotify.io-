@@ -8,4 +8,9 @@ export type Service = {
   active: boolean;
   emergency_enabled?: boolean;
   duration_minutes: number;
+  category?: string | null;
+  display_order?: number;
+  featured?: boolean | null;
+  image_path?: string | null;
+  consultation_instructions?: string;
 };

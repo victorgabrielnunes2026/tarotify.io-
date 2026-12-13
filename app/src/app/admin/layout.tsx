@@ -26,6 +26,9 @@ export default async function AdminLayout({
       <nav className="admin-nav" aria-label="Administração">
         {[
           ["", "Visão geral"],
+          ["diagnostico", "Diagnóstico e pendências"],
+          ["comercial", "Catálogo e redes sociais"],
+          ["emails", "E-mails transacionais"],
           ["agenda", "Agenda"],
           ["pedidos", "Pedidos"],
           ["pagamentos", "Pagamentos"],

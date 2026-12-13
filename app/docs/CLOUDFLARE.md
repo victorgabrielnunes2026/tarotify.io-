@@ -8,7 +8,7 @@ Foi mantido OpenNext para aproveitar a aplicação existente. A Cloudflare tamb�
 
 ## Limites gratuitos e possíveis custos
 
-Condições consultadas em 10/12/2026; confirme no painel do provedor antes de publicar ou trocar de plano.
+Workers e SMTP consultados em 12/12/2026; demais franquias registradas na preparação anterior; confirme no painel do provedor antes de publicar ou trocar de plano.
 
 | Recurso | Limite relevante / consequência |
 |---|---|
@@ -22,11 +22,11 @@ Fontes: [limites Workers](https://developers.cloudflare.com/workers/platform/lim
 
 Workers Paid tem cobrança mínima de US$ 5/mês; Supabase Pro parte de US$ 25/mês. Nenhum foi habilitado por esta entrega. Se o Free não atender ao uso real, avalie otimização, franquia de arquivos e plano pago **antes de autorizar custos**. Teste local e dry-run não medem CPU nem cotas da conta hospedada. Não foi prometida operação gratuita ilimitada.
 
-Não há R2, D1, KV, Cloudflare Images, API bancária ou provedor de mensagens obrigatório. Os arquivos grandes sobem diretamente ao Supabase. O Worker lê somente os bytes iniciais para validar formato; o CSV é dividido em lotes. O QR é renderizado no navegador. A imagem de compartilhamento é estática. Rotas autenticadas usam `no-store` e não devem receber regra “Cache Everything”.
+Não há R2, D1, KV, Cloudflare Images, API bancária ou provedor de mensagens obrigatório. Os arquivos grandes sobem diretamente ao Supabase. Comprovantes e entregas usam validação de cabeçalho; imagens QR são decodificadas integralmente com limite de 5 MB/1 milhão de pixels para comparação de payload, aumentando consumo de CPU. O CSV é dividido em lotes. O QR é renderizado no navegador. A imagem de compartilhamento é estática. Rotas autenticadas usam `no-store` e não devem receber regra “Cache Everything”.
 
 ## Instalação local
 
-Use Node.js **22.12+** e npm. Preferencialmente Node 22 LTS em Linux/WSL para reproduzir o build hospedado. OpenNext emite aviso de suporte limitado ao Windows; o build e workerd locais passaram neste Windows, mas o ambiente Linux da Cloudflare deve ser homologado.
+Use Node.js **22.12+** e npm. Use a mesma versão do build hospedado (Node 24.22 na última publicação) em Linux/WSL para maior paridade. OpenNext emite aviso de suporte limitado ao Windows; o build e workerd locais passaram neste Windows, mas o ambiente Linux da Cloudflare deve ser homologado.
 
 ```powershell
 cd app
@@ -62,7 +62,7 @@ O script de deploy precisa enxergar as três variáveis públicas no ambiente on
 
 ## Configuração do Worker existente
 
-Preserve o projeto Worker já associado ao site. O `wrangler.jsonc` mantém `name: tarotify`, `main: .open-next/worker.js`, `compatibility_date: 2026-12-09`, `nodejs_compat`, assets `.open-next/assets` ligados a `ASSETS` e a referência `WORKER_SELF_REFERENCE` ao próprio Worker. Se o Worker real tiver outro nome, ajuste **ambos** os nomes em uma alteração revisada antes de publicar; não crie outro projeto acidentalmente. `keep_vars` conserva variáveis configuradas no painel. Não há rotas DNS adicionadas pelo arquivo.
+Preserve o projeto Worker já associado ao site. O `wrangler.jsonc` mantém `name: tarotify`, `main: .open-next/worker.js`, `compatibility_date: 2026-12-09`, `nodejs_compat`, assets `.open-next/assets` ligados a `ASSETS` e a referência `WORKER_SELF_REFERENCE` ao próprio Worker. Se o Worker real tiver outro nome, ajuste **ambos** os nomes em uma alteração revisada antes de publicar; não crie outro projeto acidentalmente. `keep_vars` conserva variáveis configuradas no painel. O arquivo conserva a rota de domínio personalizado `tarotify.site` já publicada; não altere seu destino.
 
 Foi mantido `middleware.ts` para renovação da sessão e cabeçalhos privados, pois o Node proxy do adapter ainda é experimental na versão selecionada. Next emite aviso de depreciação, sem falhar o build. Não aplique automaticamente o codemod para `proxy.ts` sem retestar o adapter. `images.unoptimized` evita dependência do serviço Images. O domínio e as rotas já configurados no painel devem permanecer como estão.
 
@@ -90,3 +90,15 @@ Se houver DNSSEC antigo, siga o procedimento de migração do provedor antes da 
 O arquivo CNAME da vitrine HTML na raiz não configura o Worker. Preserve-o como histórico, mas não aponte o sistema completo para GitHub Pages. Teste HTTPS e callbacks antes de desativar hospedagem anterior. Nenhum registro foi alterado automaticamente.
 
 Referências: [domínios personalizados Workers](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), [configuração DNS Cloudflare](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/), [nameservers na Hostinger](https://www.hostinger.com/support/1696789-how-to-change-nameservers-at-hostinger/).
+
+## Revisão atual: aprovação, e-mail e custos
+
+O domínio e o Worker já foram publicados em 11/12/2026. A branch local atual não foi enviada ao GitHub nem implantada. Antes de fazer push, confira regras de builds de branches: um push pode publicar um preview automaticamente. A autorização específica deve abranger migrations, push/merge e deploy. Mantenha `main` intacta até lá. No GitHub, abra uma PR revisável depois dessa autorização e confirme Root Directory `app`, build `npm run cf:setup && npm run cf:build`, deploy `npm run cf:deploy`.
+
+Acrescente somente se for ativar e homologar e-mails: `TRANSACTIONAL_EMAIL_ENABLED=false` inicialmente, `MAIL_HTTP_ENDPOINT` HTTPS confiável e `MAIL_HTTP_TOKEN` como Secret servidor. São independentes do SMTP Auth. Veja EMAILS.md. Nunca use prefixo NEXT_PUBLIC para token ou senha.
+
+O catálogo usa cliente público separado e deduplicação React por renderização, sem cache persistente de catálogo. A página de contato é dinâmica; o rodapé de páginas estáticas se atualiza no navegador por /api/public-contacts (quatro campos públicos, cache HTTP de 60 segundos). Sem JavaScript, páginas estáticas conservam os contatos do último build. Isso preserva HTTP 404 de caminhos inexistentes e evita tornar todo o site SSR. Não adicione cache compartilhado a páginas privadas. Uma estratégia persistente de cache público exige adapter de cache e invalidação verificada; não foi introduzida implicitamente.
+
+Os limites Free atuais de Workers incluem 100 mil requisições/dia, 10 ms CPU e 128 MB. Decodificar QR e renderizar Next podem ultrapassar CPU; build/dry-run não comprovam enquadramento. Meça p50/p95, erros 1102, memória, subrequests e storage numa homologação autorizada. Nenhum upgrade foi feito. Se não couber, preserve contratações suspensas e apresente orçamento/otimização antes de escolher um plano.
+
+Resend é uma opção a avaliar para SMTP: a tabela consultada apresenta 3.000 e-mails/mês e 100/dia no Free; confirme limites e autentique domínio antes de configurar. Não foi contratada nem integrada automaticamente. [Preços](https://resend.com/pricing). Áudios/fotos, downloads repetidos, SMTP, build e renovação de domínio podem gerar necessidade de contratação futura.

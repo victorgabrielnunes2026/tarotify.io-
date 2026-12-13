@@ -7,7 +7,7 @@ import { dateKey } from "@/lib/platform";
 export default async function Dashboard({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string }>;
+  searchParams: Promise<{ from?: string; to?: string; service?: string }>;
 }) {
   const { client } = await admin();
   const q = await searchParams;
@@ -18,7 +18,20 @@ export default async function Dashboard({
       : today.slice(0, 7) + "-01";
   const to = q.to && /^\d{4}-\d{2}-\d{2}$/.test(q.to) ? q.to : today;
   const upper = new Date(to + "T23:59:59.999-03:00");
-  const { data, error } = await client.rpc("finance_overview", {
+  if (!Number.isFinite(upper.getTime()) || from > to)
+    return <p role="alert">Selecione um período válido.</p>;
+  const selected =
+    q.service && /^[0-9a-f-]{36}$/.test(q.service) ? q.service : null;
+  const { data: serviceOptions } = await client
+    .from("services")
+    .select("id,name")
+    .order("name");
+  const { data: capacity, error: capacityError } = await client.rpc(
+    "agenda_capacity",
+    { p_from: from, p_to: to },
+  );
+  const { data, error } = await client.rpc("commercial_metrics", {
+    p_service: selected,
     p_from: from + "T00:00:00-03:00",
     p_to: upper.toISOString(),
   });
@@ -43,6 +56,11 @@ export default async function Dashboard({
   return (
     <>
       <h1>Visão geral e financeiro</h1>
+      <p>
+        <Link href="/admin/diagnostico" className="button button-outline">
+          Central de pendências e diagnóstico
+        </Link>
+      </p>
       <form className="report-filter">
         <label>
           De
@@ -51,6 +69,17 @@ export default async function Dashboard({
         <label>
           Até
           <input type="date" name="to" defaultValue={to} />
+        </label>
+        <label>
+          Serviço
+          <select name="service" defaultValue={selected || ""}>
+            <option value="">Todos</option>
+            {serviceOptions?.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
         </label>
         <button className="button button-outline">Filtrar período</button>
         <ExportReport from={from} to={to} />
@@ -71,7 +100,15 @@ export default async function Dashboard({
           ["Pedidos aguardando aprovação", data.pending_count],
           ["Consultas canceladas", data.cancelled_count],
           ["Valores pendentes", money(data.pending_cents)],
-          ["Clientes cadastrados", data.customers],
+          ["Clientes cadastrados (total)", data.customers],
+          [
+            "Clientes com pagamento no período e serviço",
+            data.active_customers,
+          ],
+          [
+            "Clientes com duas ou mais compras no período e serviço",
+            data.recurring_customers,
+          ],
           ["Consultas agendadas", data.scheduled],
           ["Consultas concluídas no período", data.completed],
         ].map(([label, value]) => (
@@ -81,6 +118,28 @@ export default async function Dashboard({
           </div>
         ))}
       </div>
+      <section className="platform-form">
+        <h2>Ocupação da agenda</h2>
+        {capacityError ? (
+          <p>Selecione até 93 dias para calcular capacidade.</p>
+        ) : (
+          <p>
+            {capacity.minutes} minutos de expediente após bloqueios;{" "}
+            {capacity.occupied_minutes} ocupados, incluindo intervalo;{" "}
+            {capacity.free_minutes} livres. Ocupação:{" "}
+            {capacity.occupancy_percent === null
+              ? "sem expediente"
+              : `${capacity.occupancy_percent}%`}
+            .
+          </p>
+        )}
+        <p>
+          Capacidade de todos os serviços, calculada pela união das faixas
+          reais, sem duplicar sobreposições. Minutos livres não equivalem a
+          horários reserváveis: duração, antecedência e limite diário ainda se
+          aplicam.
+        </p>
+      </section>
       <section className="platform-form">
         <h2>Recebimentos por dia</h2>
         <p>
@@ -146,7 +205,11 @@ export default async function Dashboard({
         posteriormente reembolsados. Devoluções são subtraídas pela data de
         registro. Pedidos pendentes não são receita. Os indicadores de hoje, mês
         e ano usam o calendário de São Paulo; os demais seguem o filtro
-        indicado.
+        indicado. O filtro por serviço aplica-se à receita, devoluções, ticket,
+        clientes compradores, vendas e consultas concluídas do período.
+        Hoje/mês/ano e pendências são totais gerais. CSV mantém seu próprio
+        período de criação e inclui todos os serviços. Não há cálculo líquido de
+        taxas bancárias desconhecidas.
         <br />
         Cancelar um pedido não executa um reembolso no Nubank. Confira
         obrigações de atendimento e trate qualquer devolução diretamente no

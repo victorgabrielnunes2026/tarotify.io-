@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/request-body";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/supabase/server";
@@ -10,9 +11,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
-    const raw = await request.text();
-    if (raw.length > 2000) throw new Error("Solicitação inválida.");
-    const parsed = schema.safeParse(JSON.parse(raw));
+    const parsed = schema.safeParse(await readJson(request, 2000));
     if (!parsed.success)
       throw new Error(
         "Use um e-mail válido e uma senha com pelo menos 10 caracteres.",

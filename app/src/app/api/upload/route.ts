@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/request-body";
 import { NextResponse } from "next/server";
 import { readFileHeader } from "@/lib/file-header";
 import { randomUUID } from "node:crypto";
@@ -37,9 +38,7 @@ export async function POST(request: Request) {
   try {
     checkOrigin(request);
     const { client } = await admin();
-    const raw = await request.text();
-    if (raw.length > 3000) throw new Error("Solicitação inválida.");
-    const input = JSON.parse(raw);
+    const input = (await readJson(request, 3000)) as Record<string, unknown>;
     const order = String(input.order || "");
     if (!/^[a-f0-9-]{36}$/.test(order)) throw new Error("Pedido inválido.");
     const { data: row } = await client

@@ -1,16 +1,18 @@
+export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyMessage } from "@/components/share";
-import { site } from "@/lib/site";
+import { getContacts } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Contato",
   description:
     "Fale com a Tarotify por e-mail ou redes sociais. Consultas somente por áudio e foto.",
   alternates: { canonical: "/contato" },
 };
-export default function Contact() {
+export default async function Contact() {
+  const contacts = await getContacts();
   return (
     <div className="container content-page">
       <span className="eyebrow">NOSSO PONTO DE ENCONTRO</span>
@@ -24,10 +26,10 @@ export default function Contact() {
       <section className="contact-card">
         <Mail size={28} color="#d5b77b" />
         <h2>E-mail</h2>
-        <p>{site.email}</p>
+        <p>{contacts.contact_email}</p>
         <div className="detail-actions">
           <Button asChild>
-            <a href={`mailto:${site.email}`}>
+            <a href={`mailto:${contacts.contact_email}`}>
               <Mail size={17} /> Enviar e-mail
             </a>
           </Button>
@@ -36,13 +38,46 @@ export default function Contact() {
       <section className="contact-card">
         <Instagram size={28} color="#d5b77b" />
         <h2>Redes sociais</h2>
-        <p>{site.instagramHandle}</p>
+        <p>
+          {contacts.instagram_url
+            ? "@" +
+              new URL(contacts.instagram_url).pathname
+                .split("/")
+                .filter(Boolean)[0]
+            : ""}
+        </p>
         <div className="detail-actions">
-          <Button asChild variant="outline">
-            <a href={site.instagram} target="_blank" rel="noopener noreferrer">
-              Acessar redes sociais
+          {contacts.instagram_url && (
+            <Button asChild variant="outline">
+              <a
+                href={contacts.instagram_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Acessar redes sociais
+              </a>
+            </Button>
+          )}
+          {contacts.tiktok_url && (
+            <a
+              className="button button-outline"
+              href={contacts.tiktok_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              TikTok
             </a>
-          </Button>
+          )}
+          {contacts.whatsapp && (
+            <a
+              className="button button-outline"
+              href={`https://wa.me/${contacts.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp
+            </a>
+          )}
           <CopyMessage />
         </div>
       </section>
@@ -58,8 +93,8 @@ export default function Contact() {
           áudio e foto. O horário reservado organiza a produção da sua leitura.
         </p>
         <p>
-          Para questões de privacidade, escreva para {site.email} ou use a
-          solicitação na sua conta.
+          Para questões de privacidade, escreva para {contacts.contact_email} ou
+          use a solicitação na sua conta.
         </p>
         <p>
           Confira também as{" "}

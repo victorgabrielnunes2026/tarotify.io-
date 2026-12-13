@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/request-body";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { session, admin } from "@/lib/supabase/server";
@@ -6,6 +8,24 @@ const id = z.uuid(),
   text = z.string().trim(),
   date = z.iso.datetime({ offset: true });
 const schema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("mail_config"), p_enabled: z.boolean() }),
+  z.object({ op: z.literal("mail_retry"), p_id: id }),
+  z.object({
+    op: z.literal("presentation"),
+    p_id: id,
+    p_category: text.min(2).max(80),
+    p_order: z.number().int().min(0).max(10000),
+    p_featured: z.boolean(),
+    p_image: text.max(300),
+    p_instructions: text.max(2000),
+  }),
+  z.object({
+    op: z.literal("contacts"),
+    p_email: z.email().max(254),
+    p_instagram: text.max(250),
+    p_tiktok: text.max(250),
+    p_whatsapp: text.max(15),
+  }),
   z.object({
     op: z.literal("profile"),
     p_name: text.min(2).max(120),
@@ -51,6 +71,10 @@ const schema = z.discriminatedUnion("op", [
   }),
 ]);
 const rpcs = {
+  mail_config: "configure_mail",
+  mail_retry: "retry_mail",
+  presentation: "save_service_presentation",
+  contacts: "save_site_settings",
   profile: "update_customer_profile",
   read_notification: "read_notification",
   payment_settings: "save_payment_settings",
@@ -65,9 +89,7 @@ const rpcs = {
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
-    const raw = await request.text();
-    if (raw.length > 12000) throw new Error("Solicitação muito grande.");
-    const result = schema.safeParse(JSON.parse(raw));
+    const result = schema.safeParse(await readJson(request, 12000));
     if (!result.success) throw new Error("Revise os campos informados.");
     const { op, ...args } = result.data;
     const { client } = await (["profile", "read_notification"].includes(op)
@@ -80,6 +102,8 @@ export async function POST(request: Request) {
           ? error.message
           : "Não foi possível salvar. Revise os dados e a configuração.",
       );
+    if (["contacts", "presentation"].includes(op))
+      revalidatePath("/", "layout");
     return NextResponse.json(
       { ok: true },
       { headers: { "Cache-Control": "no-store" } },

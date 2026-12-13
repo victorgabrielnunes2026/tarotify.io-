@@ -23,7 +23,7 @@ const pg = new EmbeddedPostgres({
 });
 let owner;
 let checks = 0;
-function pix(cents) {
+function pix(cents, { currency = true } = {}) {
   const field = (k, v) => k + String(v.length).padStart(2, "0") + v;
   let value =
     field("00", "01") +
@@ -33,7 +33,7 @@ function pix(cents) {
       field("00", "br.gov.bcb.pix") + field("01", "TEST-ONLY-NOT-A-REAL-KEY"),
     ) +
     field("52", "0000") +
-    field("53", "986") +
+    (currency ? field("53", "986") : "") +
     field("54", (cents / 100).toFixed(2)) +
     field("58", "BR") +
     field("59", "TEST ONLY") +
@@ -111,7 +111,7 @@ try {
   owner = pg.getPgClient();
   await owner.connect();
   await owner.query(
-    "create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth,public to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;",
+    "create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now());create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth,public to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;",
   );
   await owner.query(
     await readFile("supabase/migrations/202612090001_platform.sql", "utf8"),
@@ -144,6 +144,8 @@ try {
     "202612100003_platform_enhancements.sql",
     "202612100004_new_readings.sql",
     "202612100005_private_payment_files.sql",
+    "202612120006_operational_security.sql",
+    "202612120007_commercial_metrics_mail.sql",
   ])
     await owner.query(await readFile("supabase/migrations/" + file, "utf8"));
   const legacy = (
@@ -717,6 +719,230 @@ try {
     ).rows[0].actor_id === admin,
   );
   pass("histórico de revisão registra administrador responsável");
+
+  assert.equal(
+    (await owner.query("select validate_pix(null,8000) as ok")).rows[0].ok,
+    false,
+  );
+  assert.equal(
+    (await owner.query("select validate_pix($1,null) as ok", [pix(8000)]))
+      .rows[0].ok,
+    false,
+  );
+  pass("validação Pix recusa argumentos nulos");
+  await owner.query(
+    "update auth.users set email_confirmed_at=null where id=$1",
+    [admin],
+  );
+  await reject("admin sem e-mail confirmado não acessa diagnóstico", () =>
+    user(admin, "select operational_diagnostics()"),
+  );
+  await owner.query(
+    "update auth.users set email_confirmed_at=now() where id=$1",
+    [admin],
+  );
+  await reject("cliente não acessa diagnóstico", () =>
+    user(alice, "select operational_diagnostics()"),
+  );
+  await reject("cliente não altera contatos", () =>
+    user(alice, "select save_site_settings('fake@example.invalid','','','')"),
+  );
+  await reject("link social malicioso é recusado", () =>
+    user(
+      admin,
+      "select save_site_settings('test@example.invalid','javascript:alert(1)','','')",
+    ),
+  );
+  await user(
+    admin,
+    "select save_service_presentation($1,'Categoria editável',2,true,'','Orientação pública')",
+    [service],
+  );
+  assert.equal(
+    (await owner.query("select category from services where id=$1", [service]))
+      .rows[0].category,
+    "Categoria editável",
+  );
+  pass("categoria editável preserva preços e pedidos");
+  await owner.query(
+    "update auth.users set email='updated@example.invalid' where id=$1",
+    [alice],
+  );
+  assert.equal(
+    (await owner.query("select email from customers where id=$1", [alice]))
+      .rows[0].email,
+    "updated@example.invalid",
+  );
+  assert.notEqual(
+    (await owner.query("select email from orders where id=$1", [legacyId]))
+      .rows[0].email,
+    "updated@example.invalid",
+  );
+  pass("e-mail atualizado sincroniza cliente e preserva snapshot antigo");
+  await reject("cliente não acessa capacidade", () =>
+    user(alice, "select agenda_capacity(current_date,current_date+1)"),
+  );
+  const cap = (
+    await user(
+      admin,
+      "select agenda_capacity(current_date+30,current_date+30) as v",
+    )
+  ).rows[0].v;
+  assert(
+    cap.minutes >= 0 &&
+      cap.free_minutes >= 0 &&
+      cap.occupied_minutes <= cap.minutes,
+  );
+  pass("capacidade real não produz minutos negativos");
+  await reject("intervalo excessivo de capacidade recusado", () =>
+    user(admin, "select agenda_capacity(current_date,current_date+100)"),
+  );
+  await reject("cliente não configura e-mail externo", () =>
+    user(alice, "select configure_mail(true)"),
+  );
+  assert.equal(
+    (await owner.query("select enabled from mail_settings")).rows[0].enabled,
+    false,
+  );
+  pass("envio comercial nasce desativado");
+  await user(admin, "select configure_mail(true)");
+  const eventId = randomUUID();
+  await owner.query(
+    "insert into notifications(id,customer_id,order_id,event,message) values($1,$2,$3,'order_created','Somente teste')",
+    [eventId, alice, legacyId],
+  );
+  const claims = await Promise.all([
+    user(admin, "select * from claim_mail()"),
+    user(admin, "select * from claim_mail()"),
+  ]);
+  const jobs = claims.flatMap((x) => x.rows);
+  assert.equal(jobs.length, 1);
+  pass("dois workers concorrentes não reivindicam o mesmo e-mail");
+  await user(admin, "select finish_mail($1,$2,'uncertain')", [
+    jobs[0].id,
+    jobs[0].claim_id,
+  ]);
+  await reject("envio incerto não permite repetição automática", () =>
+    user(admin, "select retry_mail($1)", [jobs[0].id]),
+  );
+  assert.equal((await user(admin, "select * from claim_mail()")).rowCount, 0);
+  pass("envio incerto não volta à fila");
+  await reject("cliente não lê fila externa", () =>
+    user(alice, "select claim_mail()"),
+  );
+  assert.equal((await user(alice, "select * from mail_outbox")).rowCount, 0);
+  pass("RLS oculta fila externa do cliente");
+  await owner.query(
+    "insert into mail_outbox(event_key,customer_id,order_id,event) values('reminder:obsolete',$1,$2,'appointment_reminder')",
+    [alice, legacyId],
+  );
+  assert.equal((await user(admin, "select * from claim_mail()")).rowCount, 0);
+  assert.equal(
+    (
+      await owner.query(
+        "select status from mail_outbox where event_key='reminder:obsolete'",
+      )
+    ).rows[0].status,
+    "suppressed",
+  );
+  pass("lembrete obsoleto não é enviado");
+  await owner.query(
+    "update auth.users set email_confirmed_at=null where id=$1",
+    [alice],
+  );
+  await owner.query(
+    "insert into mail_outbox(event_key,customer_id,order_id,event) values('unconfirmed-test',$1,$2,'order_created')",
+    [alice, legacyId],
+  );
+  assert.equal((await user(admin, "select * from claim_mail()")).rowCount, 0);
+  assert.equal(
+    (
+      await owner.query(
+        "select status from mail_outbox where event_key='unconfirmed-test'",
+      )
+    ).rows[0].status,
+    "pending",
+  );
+  await owner.query(
+    "update auth.users set email_confirmed_at=now() where id=$1",
+    [alice],
+  );
+  assert.equal((await user(admin, "select * from claim_mail()")).rowCount, 1);
+  pass(
+    "destinatário não confirmado aguarda confirmação sem consumir tentativa",
+  );
+  await reject("setter antigo de QR está revogado", () =>
+    user(admin, "select set_pix_image($1,'invalid',false)", [service]),
+  );
+  await reject("QR validado contra preço antigo é recusado", () =>
+    user(admin, "select set_verified_pix_image($1,'invalid',false,$2)", [
+      service,
+      pix(8000),
+    ]),
+  );
+  await reject("cliente não associa imagem Pix", () =>
+    user(alice, "select set_verified_pix_image($1,'invalid',false,$2)", [
+      service,
+      pix(9000),
+    ]),
+  );
+  await user(admin, "select configure_mail(false)");
+  assert.equal(
+    (
+      await owner.query("select validate_pix($1,8000) as ok", [
+        pix(8000, { currency: false }),
+      ])
+    ).rows[0].ok,
+    false,
+  );
+  pass("Pix com CRC válido mas sem moeda é recusado");
+  const filtered = (
+    await user(
+      admin,
+      "select commercial_metrics(now()-interval '1 day',now()+interval '1 day',$1) as v",
+      [service],
+    )
+  ).rows[0].v;
+  const empty = (
+    await user(
+      admin,
+      "select commercial_metrics(now()-interval '1 day',now()+interval '1 day',$1) as v",
+      [randomUUID()],
+    )
+  ).rows[0].v;
+  assert.equal(filtered.gross_cents, metric.gross_cents);
+  assert.equal(filtered.refund_cents, 8000);
+  assert.equal(empty.gross_cents, 0);
+  assert.equal(empty.refund_cents, 0);
+  assert.equal(empty.active_customers, 0);
+  pass("filtro financeiro separa serviço e devoluções sem inventar receita");
+  // Only synthetic data in this embedded database; rollback preserves earlier fixtures.
+  await owner.query("begin");
+  try {
+    await owner.query("select set_config('request.jwt.claim.sub',$1,true)", [
+      admin,
+    ]);
+    await owner.query(
+      "delete from availability; delete from availability_exceptions; delete from blocked_dates",
+    );
+    await owner.query(
+      "insert into availability(weekday,starts_at,ends_at) values(extract(dow from current_date+100),'09:00','12:00'),(extract(dow from current_date+100),'11:00','14:00')",
+    );
+    await owner.query(
+      "insert into blocked_dates(starts_at,ends_at,reason) values(((current_date+100)+time '12:00') at time zone 'America/Sao_Paulo',((current_date+100)+time '13:00') at time zone 'America/Sao_Paulo','Bloqueio sintético')",
+    );
+    const capacity = (
+      await owner.query(
+        "select agenda_capacity(current_date+100,current_date+100) as v",
+      )
+    ).rows[0].v;
+    assert.equal(capacity.minutes, 240);
+    assert.equal(capacity.free_minutes, 240);
+    assert.equal(capacity.occupied_minutes, 0);
+    pass("capacidade une faixas sobrepostas e desconta bloqueio uma única vez");
+  } finally {
+    await owner.query("rollback");
+  }
   console.log(
     `RESULTADO: ${checks} verificações passaram em PostgreSQL real. Nenhum serviço externo foi usado.`,
   );

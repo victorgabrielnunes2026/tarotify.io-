@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import { serviceCategory, categories } from "@/lib/service-presentation";
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Sparkles, X } from "lucide-react";
@@ -20,21 +22,30 @@ export function ServiceCatalog({
     "Todas as leituras",
     "Perguntas avulsas",
     "Consultas especiais",
+    ...new Set([...categories, ...items.map(serviceCategory)]),
   ];
   const normalized = (s: string) =>
     s
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
-  const services = items.filter(
-    (s) =>
-      s.active &&
-      (filter === "Todas as leituras" ||
-        (filter === "Perguntas avulsas"
-          ? s.question_limit > 0
-          : s.question_limit === 0)) &&
-      normalized(s.name + " " + s.description).includes(normalized(query)),
-  );
+  const services = [...items]
+    .sort(
+      (a, b) =>
+        (a.display_order ?? 0) - (b.display_order ?? 0) ||
+        a.price_cents - b.price_cents,
+    )
+    .filter(
+      (s) =>
+        s.active &&
+        (filter === "Todas as leituras" ||
+          (filter === "Perguntas avulsas"
+            ? s.question_limit > 0
+            : filter === "Consultas especiais"
+              ? s.question_limit === 0
+              : serviceCategory(s) === filter)) &&
+        normalized(s.name + " " + s.description).includes(normalized(query)),
+    );
   return (
     <div className="catalog">
       <p className="info-box">
@@ -42,57 +53,72 @@ export function ServiceCatalog({
         Entrega somente por foto + áudio. Emergências: acréscimo de 50%,
         mediante disponibilidade confirmada.
       </p>
-      <div className="catalog-toolbar">
-        <div
-          className="filter-tabs"
-          role="group"
-          aria-label="Filtrar consultas"
-        >
-          {options.map((o) => (
-            <button
-              key={o}
-              aria-pressed={filter === o}
-              onClick={() => setFilter(o)}
-            >
-              {o}
-            </button>
-          ))}
-        </div>
-        {!compact && (
-          <label className="search-input">
-            <Search size={17} />
-            <span className="sr-only">Buscar consulta</span>
-            <input
-              placeholder="Encontre sua leitura"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button onClick={() => setQuery("")} aria-label="Limpar busca">
-                <X size={16} />
+      {!compact && (
+        <div className="catalog-toolbar">
+          <div
+            className="filter-tabs"
+            role="group"
+            aria-label="Filtrar consultas"
+          >
+            {options.map((o) => (
+              <button
+                key={o}
+                aria-pressed={filter === o}
+                onClick={() => setFilter(o)}
+              >
+                {o}
               </button>
-            )}
-          </label>
-        )}
-      </div>
+            ))}
+          </div>
+          {!compact && (
+            <label className="search-input">
+              <Search size={17} />
+              <span className="sr-only">Buscar consulta</span>
+              <input
+                placeholder="Encontre sua leitura"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              {query && (
+                <button onClick={() => setQuery("")} aria-label="Limpar busca">
+                  <X size={16} />
+                </button>
+              )}
+            </label>
+          )}
+        </div>
+      )}
       <div className="service-grid" aria-live="polite">
         {services.map((s) => (
           <article
-            className={`service-card ${s.slug === "consulta-completa" ? "service-featured" : ""}`}
+            className={`service-card ${(s.featured ?? s.slug === "consulta-completa") ? "service-featured" : ""}`}
             key={s.id}
           >
             <div
               className={`service-visual visual-${serviceDetails[s.slug]?.symbol || "star"}`}
             >
-              <svg viewBox="0 0 200 190" aria-hidden="true">
-                <CelestialSymbol
-                  kind={serviceDetails[s.slug]?.symbol || "star"}
+              {s.image_path ? (
+                <Image
+                  src={s.image_path}
+                  alt={s.name}
+                  width={400}
+                  height={300}
+                  className="service-photo"
                 />
-              </svg>
+              ) : (
+                <svg viewBox="0 0 200 190" aria-hidden="true">
+                  <CelestialSymbol
+                    kind={serviceDetails[s.slug]?.symbol || "star"}
+                  />
+                </svg>
+              )}
               <span className="visual-orbit" />
-              {s.slug === "consulta-completa" && (
+              {(s.featured ?? s.slug === "consulta-completa") && (
                 <span className="service-badge">
-                  <Sparkles size={12} /> UM OLHAR COMPLETO
+                  <Sparkles size={12} />{" "}
+                  {s.slug === "a-chave-dos-caminhos"
+                    ? "TIRAGEM EXCLUSIVA"
+                    : "EM DESTAQUE"}
                 </span>
               )}
             </div>
@@ -107,6 +133,7 @@ export function ServiceCatalog({
               <h3>
                 <Link href={`/consultas/${s.slug}`}>{s.name}</Link>
               </h3>
+              <p className="service-category">{serviceCategory(s)}</p>
               <p>{s.description}</p>
               <p className="service-format">
                 {s.duration_minutes} min · áudio + foto

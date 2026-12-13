@@ -6,10 +6,12 @@ const auth = vi.hoisted(() => ({
   getUser: vi.fn(),
   updateUser: vi.fn(),
   resetPasswordForEmail: vi.fn(),
+  exchangeCodeForSession: vi.fn(),
 }));
 vi.mock("@/lib/supabase/server", () => ({ db: async () => ({ auth }) }));
 vi.mock("server-only", () => ({}));
 import { POST } from "../../src/app/api/auth/route";
+import { GET as callback } from "../../src/app/auth/callback/route";
 const request = (
   mode: string,
   origin = "https://tarotify.site",
@@ -27,6 +29,66 @@ describe("Rotas de autenticação com provedor Supabase simulado", () => {
     vi.clearAllMocks();
   });
   afterEach(() => vi.unstubAllEnvs());
+  it("recuperação usa callback fechado e não revela existência da conta", async () => {
+    auth.resetPasswordForEmail.mockResolvedValue({
+      error: { message: "private diagnostic" },
+    });
+    const r = await POST(
+      request("reset", undefined, { email: "test@example.invalid" }),
+    );
+    expect(r.status).toBe(200);
+    expect((await r.json()).message).toContain("Se houver uma conta");
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith(
+      "test@example.invalid",
+      {
+        redirectTo:
+          "https://tarotify.site/auth/callback?next=/entrar?recuperar=1",
+      },
+    );
+  });
+  it("troca de senha exige sessão autenticada", async () => {
+    auth.getUser.mockResolvedValue({ data: { user: null } });
+    expect(
+      (
+        await POST(
+          request("password", undefined, { password: "new-password-test" }),
+        )
+      ).status,
+    ).toBe(400);
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+  it("callback confirma sessão sem aceitar redirect externo", async () => {
+    auth.exchangeCodeForSession.mockResolvedValue({ error: null });
+    const r = await callback(
+      new Request(
+        "https://tarotify.site/auth/callback?code=TEST&next=https://evil.invalid",
+      ),
+    );
+    expect(r.headers.get("location")).toBe("https://tarotify.site/conta");
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith("TEST");
+  });
+  it("callback de recuperação preserva destino permitido", async () => {
+    auth.exchangeCodeForSession.mockResolvedValue({ error: null });
+    const r = await callback(
+      new Request(
+        "https://tarotify.site/auth/callback?code=TEST&next=/entrar?recuperar=1",
+      ),
+    );
+    expect(r.headers.get("location")).toBe(
+      "https://tarotify.site/entrar?recuperar=1",
+    );
+  });
+  it("callback expirado não confirma sessão", async () => {
+    auth.exchangeCodeForSession.mockResolvedValue({
+      error: { message: "expired" },
+    });
+    const r = await callback(
+      new Request("https://tarotify.site/auth/callback?code=EXPIRED"),
+    );
+    expect(r.headers.get("location")).toBe(
+      "https://tarotify.site/entrar?erro=confirmacao",
+    );
+  });
   it("aceita cadastro no domínio oficial e usa callback canônico", async () => {
     auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
     const r = await POST(

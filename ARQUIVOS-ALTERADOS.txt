@@ -1,116 +1,74 @@
-Comparação com origin/main (5e13fd8), atualizada em 11/12/2026.
-A = adicionado; M = modificado; D = removido; R = renomeado.
+TAROTIFY — REVISÃO LOCAL DE 13/12/2026
+Branch: feat/homologacao-comercial-tarotify
+Base: bea49b2ebaffe6fc51080a69d55ed80c7493c58c
+Sem push, deploy ou migration remota nesta revisão.
+Migrations novas: 006/007; 001–005 e seed preservados.
+Relatório: app/docs/RELATORIO-ENTREGA.md
 
-M	.gitignore
-M	404.html
-A	ARQUIVOS-ALTERADOS.txt
-A	LEIA-ME.txt
-M	README.md
-A	app/.dev.vars.example
-M	app/.env.example
-M	app/.gitignore
-M	app/.prettierignore
-M	app/README.md
-A	app/docs/ALTERACOES.md
-M	app/docs/CLOUDFLARE.md
-M	app/docs/CONFIGURACAO.md
-A	app/docs/ESTADO-PUBLICACAO.txt
-M	app/docs/VALIDACAO.md
-M	app/eslint.config.mjs
-M	app/next.config.ts
-M	app/open-next.config.ts
-M	app/package-lock.json
-M	app/package.json
-A	app/playwright.cloudflare.config.ts
-A	app/playwright.components.config.ts
-A	app/public/_headers
-A	app/public/imagens/compartilhamento.png
-A	app/scripts/check-deployment-env.mjs
-M	app/src/app/[page]/page.tsx
-M	app/src/app/admin/[section]/page.tsx
-M	app/src/app/admin/layout.tsx
-M	app/src/app/admin/page.tsx
-M	app/src/app/admin/pedidos/[id]/page.tsx
-M	app/src/app/api/action/route.ts
-M	app/src/app/api/auth/route.ts
-A	app/src/app/api/manage/route.ts
-A	app/src/app/api/payment-files/route.ts
-M	app/src/app/api/report/route.ts
-M	app/src/app/api/upload/route.ts
-M	app/src/app/consultas/[slug]/page.tsx
-M	app/src/app/conta/page.tsx
-M	app/src/app/conta/pedidos/[id]/page.tsx
-A	app/src/app/opengraph-image.png
-D	app/src/app/opengraph-image.tsx
-M	app/src/app/page.tsx
-M	app/src/app/platform.css
-M	app/src/components/admin-calendar.tsx
-M	app/src/components/admin-forms.tsx
-A	app/src/components/admin/manual-booking.tsx
-A	app/src/components/admin/order-management.tsx
-A	app/src/components/admin/sections.tsx
-M	app/src/components/checkout-form.tsx
-A	app/src/components/customer/booking-button.tsx
-A	app/src/components/customer/overview.tsx
-A	app/src/components/export-report.tsx
-A	app/src/components/payments/file-upload.tsx
-A	app/src/components/payments/history.tsx
-A	app/src/components/pix-qr.tsx
-M	app/src/components/platform-ui.tsx
-M	app/src/components/service-catalog.tsx
-A	app/src/components/ui/manage-form.tsx
-M	app/src/lib/catalog.ts
-A	app/src/lib/csv.ts
-A	app/src/lib/file-header.ts
-M	app/src/lib/platform.ts
-M	app/src/lib/security.ts
-M	app/src/lib/site.ts
-A	app/src/lib/trusted-origins.ts
-M	app/src/lib/types.ts
-M	app/src/lib/validation.ts
-R086	app/src/proxy.ts	app/src/middleware.ts
-A	app/supabase/migrations/202612100003_platform_enhancements.sql
-A	app/supabase/migrations/202612100004_new_readings.sql
-A	app/supabase/migrations/202612100005_private_payment_files.sql
-A	app/tests/components/flows.spec.ts
-M	app/tests/e2e/security.spec.ts
-M	app/tests/e2e/site.spec.ts
-A	app/tests/e2e/worker-compatibility.spec.ts
-M	app/tests/integration/database.mjs
-A	app/tests/ui/fixture.tsx
-A	app/tests/ui/index.html
-A	app/tests/ui/link.tsx
-A	app/tests/ui/navigation.ts
-A	app/tests/ui/vite.config.mjs
-A	app/tests/unit/auth-route.test.ts
-M	app/tests/unit/catalog.test.ts
-A	app/tests/unit/csv.test.ts
-A	app/tests/unit/emergency.test.ts
-A	app/tests/unit/file-header.test.ts
-A	app/tests/unit/origins.test.ts
-M	app/tsconfig.json
-M	app/vitest.config.ts
-M	app/wrangler.jsonc
-M	cancelamento.html
-M	consultas.html
-A	consultas/a-chave-dos-caminhos.html
-A	consultas/alem-do-silencio.html
-M	consultas/consulta-completa.html
-A	consultas/destino-profissional.html
-M	consultas/duas-perguntas.html
-A	consultas/entre-dois-caminhos.html
-A	consultas/espelho-da-alma.html
-M	consultas/mandala-anual.html
-M	consultas/mandala-mensal.html
-A	consultas/portal-das-estrelas.html
-A	consultas/quebra-de-ciclos.html
-M	consultas/templo-de-afrodite.html
-M	consultas/tres-perguntas.html
-M	consultas/uma-pergunta.html
-M	contato.html
-M	css/estilos.css
-M	index.html
-M	perguntas-frequentes.html
-M	politica-de-privacidade.html
-M	sobre.html
-M	termos-de-uso.html
+Arquivos adicionados/modificados em relação à base:
+ARQUIVOS-ALTERADOS.txt
+README.md
+app/.dev.vars.example
+app/.env.example
+app/README.md
+app/docs/ALTERACOES.md
+app/docs/AUDITORIA.md
+app/docs/BACKUP-E-RESTAURACAO.md
+app/docs/CHECKLIST-LANCAMENTO.md
+app/docs/CLOUDFLARE.md
+app/docs/CONFIGURACAO.md
+app/docs/EMAILS.md
+app/docs/GUIA-DE-HOMOLOGACAO.md
+app/docs/MANUAL-ADMINISTRADOR.md
+app/docs/RELATORIO-ENTREGA.md
+app/docs/SEGURANCA.md
+app/docs/VALIDACAO.md
+app/next.config.ts
+app/package-lock.json
+app/package.json
+app/src/app/admin/comercial/page.tsx
+app/src/app/admin/diagnostico/page.tsx
+app/src/app/admin/emails/page.tsx
+app/src/app/admin/layout.tsx
+app/src/app/admin/page.tsx
+app/src/app/api/action/route.ts
+app/src/app/api/auth/route.ts
+app/src/app/api/mail/route.ts
+app/src/app/api/manage/route.ts
+app/src/app/api/payment-files/route.ts
+app/src/app/api/public-contacts/route.ts
+app/src/app/api/upload/route.ts
+app/src/app/consultas/[slug]/page.tsx
+app/src/app/consultas/page.tsx
+app/src/app/conta/pedidos/[id]/page.tsx
+app/src/app/contato/page.tsx
+app/src/app/globals.css
+app/src/app/layout.tsx
+app/src/app/page.tsx
+app/src/app/platform.css
+app/src/app/sobre/page.tsx
+app/src/components/admin/mail-dispatch.tsx
+app/src/components/customer/order-timeline.tsx
+app/src/components/footer.tsx
+app/src/components/payments/file-upload.tsx
+app/src/components/public-contacts.tsx
+app/src/components/reading-guide.tsx
+app/src/components/service-catalog.tsx
+app/src/lib/data.ts
+app/src/lib/mail.ts
+app/src/lib/qr-validation.ts
+app/src/lib/request-body.ts
+app/src/lib/service-presentation.ts
+app/src/lib/site.ts
+app/src/lib/types.ts
+app/src/middleware.ts
+app/supabase/migrations/202612120006_operational_security.sql
+app/supabase/migrations/202612120007_commercial_metrics_mail.sql
+app/supabase/templates/confirmation.html
+app/supabase/templates/email-change.html
+app/supabase/templates/recovery.html
+app/tests/e2e/commercial.spec.ts
+app/tests/e2e/site.spec.ts
+app/tests/integration/database.mjs
+app/tests/unit/auth-route.test.ts
+app/tests/unit/operational.test.ts

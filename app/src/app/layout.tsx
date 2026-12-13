@@ -13,7 +13,7 @@ import "./platform.css";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Tarotify — A sabedoria dos arcanos, conectada a você",
+    default: "Tarotify — Desvende seus caminhos. Transforme seus ciclos.",
     template: "%s | Tarotify",
   },
   description:
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     type: "website",
     siteName: "Tarotify",
-    title: "Tarotify — O universo tem uma mensagem para você.",
+    title: "Tarotify — Desvende seus caminhos. Transforme seus ciclos.",
     description:
       "Leituras de Tarot, novas perspectivas e um encontro com o seu universo.",
   },

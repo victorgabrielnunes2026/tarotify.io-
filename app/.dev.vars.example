@@ -6,3 +6,10 @@ RECEIPT_WHATSAPP=
 TRUSTED_ORIGINS=
 # Local Wrangler only. Never enable on the hosted Worker.
 ALLOW_LOCAL_HTTP_ORIGIN=true
+
+# Optional transactional email adapter, SERVER ONLY. Disabled until homologated.
+# Different from Supabase Auth SMTP. No provider is required for internal notifications.
+TRANSACTIONAL_EMAIL_ENABLED=false
+MAIL_HTTP_ENDPOINT=
+# Configure MAIL_HTTP_TOKEN only as a Cloudflare secret; never commit its real value.
+MAIL_HTTP_TOKEN=

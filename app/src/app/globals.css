@@ -6,12 +6,12 @@
   --color-primary: #d4af37;
 }
 :root {
-  --bg: #100b19;
+  --bg: #190d2d;
   --surface: #191222;
   --purple: #542478;
   --lilac: #b996df;
-  --gold: #d5b77b;
-  --text: #f8f4ff;
+  --gold: #c6a36c;
+  --text: #f4e5d3;
   --muted: #b8afc5;
   --line: rgba(210, 184, 139, 0.18);
   --font-title: "Cinzel", Georgia, serif;

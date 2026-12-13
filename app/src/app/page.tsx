@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ReadingGuide } from "@/components/reading-guide";
+import { categories } from "@/lib/service-presentation";
+export const metadata = { alternates: { canonical: "/" } };
 import {
   Heart,
   LockKeyhole,
@@ -26,24 +29,22 @@ export default async function Home() {
               <span /> UM TEMPO PARA OUVIR A SUA INTUIÇÃO
             </div>
             <h1>
-              O universo tem
+              Desvende seus caminhos.
               <br />
-              uma mensagem
-              <br />
-              <em>para você.</em>
+              <em>Transforme seus ciclos.</em>
             </h1>
             <p>
-              Descubra novas perspectivas, compreenda seus caminhos e encontre
-              clareza através da sabedoria dos arcanos.
+              Consultas personalizadas de Tarot para compreender suas dúvidas,
+              seus relacionamentos e as possibilidades diante de você.
             </p>
             <div className="hero-actions">
               <Button asChild>
                 <Link href="/consultas">
-                  <Sparkles size={17} /> Encontre sua leitura
+                  <Sparkles size={17} /> Conhecer as consultas
                 </Link>
               </Button>
               <Button asChild variant="ghost">
-                <Link href="#como-funciona">Como funciona</Link>
+                <Link href="/consultas">Agendar minha leitura</Link>
               </Button>
             </div>
             <div className="hero-note">
@@ -93,12 +94,35 @@ export default async function Home() {
               </h2>
             </div>
             <p>
-              Uma dúvida, uma conexão, um novo ciclo.
-              <br />
+              Uma dúvida, uma conexão, um novo ciclo. <br />
               Encontre a leitura que conversa com você.
             </p>
           </div>
-          <ServiceCatalog compact items={services} />
+          <div className="commercial-themes">
+            {[...categories.slice(0, 3), "Quebra de ciclos"].map((name) => (
+              <div className="info-box" key={name}>
+                <h3>{name}</h3>
+                <Link href="/consultas">Explorar consultas</Link>
+              </div>
+            ))}
+          </div>
+          <ReadingGuide items={services} />
+          <h2>Serviços em destaque</h2>
+          {services.some(
+            (s) => s.featured ?? s.slug === "consulta-completa",
+          ) ? (
+            <ServiceCatalog
+              compact
+              items={services.filter(
+                (s) => s.featured ?? s.slug === "consulta-completa",
+              )}
+            />
+          ) : (
+            <p>
+              Nenhuma leitura em destaque no momento.{" "}
+              <Link href="/consultas">Veja o catálogo completo.</Link>
+            </p>
+          )}
         </Reveal>
       </section>
       <section className="how-section" id="como-funciona">
@@ -113,13 +137,13 @@ export default async function Home() {
               {[
                 {
                   icon: Star,
-                  title: "Encontre sua leitura",
+                  title: "Conhecer as consultas",
                   text: "Explore as consultas e escolha a que mais se conecta com o seu momento.",
                 },
                 {
                   icon: Instagram,
                   title: "Pague e agende na plataforma",
-                  text: "Crie seu pedido, pague por Pix e, após a confirmação manual, escolha seu horário aqui na plataforma.",
+                  text: "Escolha a consulta → pague por Pix → envie o comprovante → aguarde a confirmação manual → agende na plataforma → receba foto e áudio.",
                 },
                 {
                   icon: Moon,
@@ -157,15 +181,16 @@ export default async function Home() {
             </small>
           </div>
           <div>
-            <span className="eyebrow">A ESSÊNCIA DA TAROTIFY</span>
+            <span className="eyebrow">CONHEÇA O CARTOMANTE VICTOR</span>
             <h2>
               Mais do que respostas,
               <br />
               <em>novas perspectivas.</em>
             </h2>
             <p>
-              Acreditamos no Tarot como um espaço de escuta e autoconhecimento.
-              Uma linguagem de símbolos que acolhe as perguntas e convida você a
+              Victor é o responsável pelos atendimentos da Tarotify. O Tarot é
+              apresentado como um espaço de escuta e autoconhecimento. Uma
+              linguagem de símbolos que acolhe as perguntas e convida você a
               reconhecer os seus próprios caminhos.
             </p>
             <p>
@@ -187,8 +212,7 @@ export default async function Home() {
             de <em>clareza.</em>
           </h2>
           <p>
-            Antes da sua leitura, tire um momento
-            <br />
+            Antes da sua leitura, tire um momento <br />
             para esclarecer suas dúvidas.
           </p>
           <Link className="text-link" href="/perguntas-frequentes">

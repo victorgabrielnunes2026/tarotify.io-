@@ -54,6 +54,29 @@ export default async function ServicePage({
   }[d.symbol];
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: s.name,
+            description: s.description,
+            url: `https://tarotify.site/consultas/${s.slug}`,
+            provider: {
+              "@type": "Organization",
+              name: "Tarotify",
+              url: "https://tarotify.site",
+            },
+            offers: {
+              "@type": "Offer",
+              price: (s.price_cents / 100).toFixed(2),
+              priceCurrency: "BRL",
+              url: `https://tarotify.site/consultas/${s.slug}`,
+            },
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="container service-detail">
         <nav className="breadcrumbs" aria-label="Caminho da página">
           <Link href="/">Início</Link>
@@ -75,6 +98,11 @@ export default async function ServicePage({
             <h1>{s.name}</h1>
             <div className="detail-subtitle">{d.subtitle}</div>
             <p>{s.description}</p>
+            {s.consultation_instructions && (
+              <p className="info-box preserve-lines">
+                {s.consultation_instructions}
+              </p>
+            )}
             <div className="detail-price">
               <strong>{money(effectivePrice(s))}</strong>
               <span>{s.duration_minutes} minutos · áudio + foto</span>

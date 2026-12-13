@@ -1,6 +1,6 @@
 export const site = {
   name: "Tarotify",
-  tagline: "A sabedoria dos arcanos, conectada a você.",
+  tagline: "Desvende seus caminhos. Transforme seus ciclos.",
   instagram: "https://www.instagram.com/tarotify__/",
   instagramHandle: "@tarotify__",
   email: "tarotify7@gmail.com",

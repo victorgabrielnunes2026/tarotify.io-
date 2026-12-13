@@ -1,3 +1,4 @@
+import { OrderTimeline } from "@/components/customer/order-timeline";
 import { CustomerBooking } from "@/components/customer/booking-button";
 import { PaymentFileUpload } from "@/components/payments/file-upload";
 import { PaymentHistory } from "@/components/payments/history";
@@ -14,7 +15,7 @@ import {
   type Order,
 } from "@/lib/platform";
 import { money } from "@/lib/utils";
-import { site } from "@/lib/site";
+import { getContacts } from "@/lib/data";
 export const metadata = {
   title: "Acompanhar consulta",
   robots: { index: false, follow: false },
@@ -46,13 +47,23 @@ export default async function OrderPage({
         .order("created_at", { ascending: false }),
       s.client.from("consultation_files").select("*").eq("order_id", id),
     ]);
-  const whatsapp = process.env.RECEIPT_WHATSAPP?.replace(/\D/g, "");
+  const contacts = await getContacts();
+  const whatsapp =
+    contacts.whatsapp || process.env.RECEIPT_WHATSAPP?.replace(/\D/g, "");
   const message = `Olá! Comprovante do pedido #${o.number} (${o.id}), ${o.service_name}, ${money(o.amount_cents)}. Nome: ${o.name}.`;
   return (
     <div className="container content-page">
       <span className="eyebrow">PEDIDO #{o.number}</span>
       <h1>{o.service_name}</h1>
       <span className="status-pill">{orderStatus[o.status]}</span>
+      <OrderTimeline
+        order={o}
+        payment={payment?.status}
+        startsAt={
+          appointments?.find((a) => a.status === "scheduled")?.starts_at
+        }
+        now={new Date().getTime()}
+      />
       <div className="info-box">
         <strong>{money(o.amount_cents)}</strong> · {o.duration_minutes} minutos
         · somente áudio e foto.
@@ -107,7 +118,7 @@ export default async function OrderPage({
             )}
             <Button asChild variant="outline">
               <a
-                href={`mailto:${site.email}?subject=${encodeURIComponent("Comprovante pedido #" + o.number)}&body=${encodeURIComponent(message)}`}
+                href={`mailto:${contacts.contact_email}?subject=${encodeURIComponent("Comprovante pedido #" + o.number)}&body=${encodeURIComponent(message)}`}
               >
                 Enviar comprovante por e-mail
               </a>
@@ -171,22 +182,31 @@ export default async function OrderPage({
             temporários.
           </p>
           {files?.map((f) => (
-            <a
-              className="button button-outline"
-              key={f.id}
-              href={`/api/files/${f.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {f.kind === "audio" ? "Ouvir áudio" : "Ver foto"} · {f.name}
-            </a>
+            <div key={f.id}>
+              {f.kind === "audio" && (
+                <audio
+                  controls
+                  preload="none"
+                  src={`/api/files/${f.id}`}
+                  aria-label={`Áudio da consulta: ${f.name}`}
+                />
+              )}
+              <a
+                className="button button-outline"
+                href={`/api/files/${f.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {f.kind === "audio" ? "Abrir áudio" : "Ver foto"} · {f.name}
+              </a>
+            </div>
           ))}
         </section>
       )}
       <p className="detail-note">
         Para reagendamento, cancelamento ou suporte, fale pelo e-mail{" "}
-        {site.email} ou pelas redes sociais. Reagendamentos seguem os limites
-        configurados e dependem de disponibilidade.
+        {contacts.contact_email} ou pelas redes sociais. Reagendamentos seguem
+        os limites configurados e dependem de disponibilidade.
       </p>
     </div>
   );

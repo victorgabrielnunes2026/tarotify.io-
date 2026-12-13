@@ -1,3 +1,29 @@
+# Revisão comercial — 13/12/2026
+
+Base bea49b2, branch local feat/homologacao-comercial-tarotify. Sem push/deploy ou SQL remoto. O relatório RELATORIO-ENTREGA.md distingue entrega, configuração e homologação.
+
+## Novas funcionalidades e correções
+
+- Home com posicionamento solicitado, quatro temas, destaque configurável e apresentação de Victor sem credenciais inventadas; logo e identidade preservadas.
+- Categorias editáveis, ordem, imagem por asset existente, instruções, filtros e recomendação de serviços ativos.
+- Contatos editáveis por painel; TikTok/WhatsApp opcionais. Rodapé atualiza somente contatos públicos, inclusive em páginas estáticas.
+- Diagnóstico, central de pendências, ocupação/capacidade e receita filtrada por serviço, clientes pagantes/recorrentes.
+- Linha do tempo derivada dos estados reais e reprodução de áudio privado.
+- Validação de QR contra payload/valor, leitura limitada de JSON, admin confirmado, sincronização de e-mail e noindex de áreas privadas.
+- Templates Auth e fila opcional de dez eventos com claim transacional, tratamento de falha/incerteza e lembretes obsoletos suprimidos. Desativada por padrão, sem cron.
+- Migrations 006 e 007; preservadas 001–005, seed, place_order_v2, preços históricos, Worker e domínio.
+- Manuais, segurança, backup/rollback, checklist e roteiro de 30 cenários. Testes ampliados para 35 unitários, 90 verificações PostgreSQL e 30 Playwright workerd; 12 testes de componentes preservados.
+
+## Limites deliberados
+
+Sem fotografia de Victor fornecida, avaliações inventadas, vídeo ou carta do dia. Avaliações pós-homologação; cupons/fidelidade/indicação aguardam compatibilidade Pix; analytics aguardam configuração/base aplicável. Nenhum desses módulos é apresentado como pronto para ativar. Imagem de catálogo aceita asset existente; novo asset requer publicação. E-mails exigem SMTP/adapter externos, não configurados. A lista exata de arquivos está na raiz em ARQUIVOS-ALTERADOS.txt.
+
+---
+
+## Histórico da entrega anterior (10/12/2026)
+
+O conteúdo abaixo descreve a evolução anterior, publicada em 11/12; não é instrução para reaplicar migrations antigas.
+
 # Alterações implementadas
 
 ## Negócio e experiência

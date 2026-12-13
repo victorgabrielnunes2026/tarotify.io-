@@ -8,7 +8,11 @@ const config: NextConfig = {
   turbopack: { root: process.cwd() },
   async redirects() {
     return [
-      { source: "/opengraph-image", destination: "/imagens/compartilhamento.png", permanent: true },
+      {
+        source: "/opengraph-image",
+        destination: "/imagens/compartilhamento.png",
+        permanent: true,
+      },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/:slug.html", destination: "/:slug", permanent: true },
       {
@@ -32,7 +36,7 @@ const config: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${storageOrigin}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`,
+            value: `default-src 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${storageOrigin}; media-src 'self' ${storageOrigin}; font-src 'self'; connect-src 'self' ${storageOrigin}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`,
           },
         ],
       },

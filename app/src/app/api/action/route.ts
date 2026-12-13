@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/request-body";
 import { NextResponse } from "next/server";
 import { session, admin } from "@/lib/supabase/server";
 import { actionSchema } from "@/lib/validation";
@@ -6,11 +7,7 @@ import { revalidatePath } from "next/cache";
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
-    if (Number(request.headers.get("content-length") || 0) > 30000)
-      throw new Error("Solicitação muito grande.");
-    const raw = await request.text();
-    if (raw.length > 30000) throw new Error("Solicitação muito grande.");
-    const parsed = actionSchema.safeParse(JSON.parse(raw));
+    const parsed = actionSchema.safeParse(await readJson(request, 30000));
     if (!parsed.success)
       return NextResponse.json(
         { error: "Revise os campos informados." },

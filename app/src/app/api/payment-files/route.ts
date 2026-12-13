@@ -1,3 +1,5 @@
+import { verifyQRResponse } from "@/lib/qr-validation";
+import { readJson } from "@/lib/request-body";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -15,9 +17,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
-    const raw = await request.text();
-    if (raw.length > 2000) throw new Error("Solicitação inválida.");
-    const input = schema.parse(JSON.parse(raw));
+    const input = schema.parse(await readJson(request, 2000));
     const s = await (input.kind === "qr" ? admin() : session());
     const bucket = input.kind === "qr" ? "pix-qr" : "receipts";
     if (input.kind === "receipt") {
@@ -77,9 +77,27 @@ export async function POST(request: Request) {
         "Formato ou tamanho inválido. QR: imagem até 5 MB; comprovante: imagem ou PDF até 10 MB.",
       );
     }
+    let validatedPayload = "";
+    if (input.kind === "qr") {
+      const { data: pi, error } = await s.client
+        .from("payment_instructions")
+        .select("pix_payload,emergency_payload")
+        .eq("service_id", input.id)
+        .single();
+      if (error || !pi)
+        throw new Error("Cadastre o Pix antes de enviar a imagem.");
+      validatedPayload = input.emergency
+        ? pi.emergency_payload
+        : pi.pix_payload;
+      await verifyQRResponse(
+        await fetch(signed.signedUrl, { cache: "no-store" }),
+        validatedPayload,
+      );
+    }
     const saved =
       input.kind === "qr"
-        ? await s.client.rpc("set_pix_image", {
+        ? await s.client.rpc("set_verified_pix_image", {
+            p_payload: validatedPayload,
             p_service: input.id,
             p_path: path,
             p_emergency: input.emergency,
@@ -148,6 +166,18 @@ export async function GET(request: Request) {
       .from(bucket)
       .createSignedUrl(path, 60, { download: true });
     if (error || !data) throw error;
+    if (q.get("kind") === "order-qr") {
+      const { data: order } = await client
+        .from("orders")
+        .select("pix_payload")
+        .eq("id", id)
+        .single();
+      if (!order) throw new Error("Acesso negado.");
+      await verifyQRResponse(
+        await fetch(data.signedUrl, { cache: "no-store" }),
+        order.pix_payload,
+      );
+    }
     return new Response(null, {
       status: 302,
       headers: {

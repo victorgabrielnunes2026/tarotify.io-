@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getServices } from "@/lib/data";
+import { ReadingGuide } from "@/components/reading-guide";
 import { ServiceCatalog } from "@/components/service-catalog";
 export const metadata: Metadata = {
   title: "Consultas e leituras de Tarot",
@@ -24,6 +25,7 @@ export default async function Consultas() {
           para acolher as suas perguntas.
         </p>
       </div>
+      <ReadingGuide items={services} />
       <ServiceCatalog items={services} />
       <div className="info-box">
         Consultas somente por áudio e foto. Após a confirmação manual do Pix,

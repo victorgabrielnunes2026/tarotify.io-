@@ -21,6 +21,12 @@ export default function About() {
         perguntas que fazem parte da vida.
       </p>
       <div className="prose">
+        <h2>Victor, responsável pela Tarotify</h2>
+        <p>
+          Victor conduz as consultas de Tarot e cartomancia da Tarotify,
+          entregues por fotografia e áudio. A proposta é acolher dúvidas e
+          explorar possibilidades com respeito à sua liberdade de escolha.
+        </p>
         <p>
           Há momentos em que uma nova perspectiva faz diferença. Uma dúvida que
           insiste, uma relação que nos mobiliza, um ciclo que começa. Nossa
