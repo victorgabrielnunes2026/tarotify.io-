@@ -7,7 +7,14 @@ import { checkOrigin } from "@/lib/security";
 const id = z.uuid(),
   text = z.string().trim(),
   date = z.iso.datetime({ offset: true });
+import { mercadoPagoReady } from "@/lib/mercadopago";
 const schema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("checkout_enabled"), p_enabled: z.boolean() }),
+  z.object({
+    op: z.literal("checkout_emergency"),
+    p_service: id,
+    p_enabled: z.boolean(),
+  }),
   z.object({ op: z.literal("mail_config"), p_enabled: z.boolean() }),
   z.object({ op: z.literal("mail_retry"), p_id: id }),
   z.object({
@@ -71,6 +78,8 @@ const schema = z.discriminatedUnion("op", [
   }),
 ]);
 const rpcs = {
+  checkout_enabled: "configure_checkout",
+  checkout_emergency: "set_checkout_emergency",
   mail_config: "configure_mail",
   mail_retry: "retry_mail",
   presentation: "save_service_presentation",
@@ -95,6 +104,14 @@ export async function POST(request: Request) {
     const { client } = await (["profile", "read_notification"].includes(op)
       ? session()
       : admin());
+    if (
+      op === "checkout_enabled" &&
+      result.data.p_enabled &&
+      !mercadoPagoReady()
+    )
+      throw new Error(
+        "Configure primeiro as credenciais do Mercado Pago no servidor.",
+      );
     const { error } = await client.rpc(rpcs[op], args);
     if (error)
       throw new Error(
@@ -102,7 +119,14 @@ export async function POST(request: Request) {
           ? error.message
           : "Não foi possível salvar. Revise os dados e a configuração.",
       );
-    if (["contacts", "presentation"].includes(op))
+    if (
+      [
+        "contacts",
+        "presentation",
+        "checkout_emergency",
+        "checkout_enabled",
+      ].includes(op)
+    )
       revalidatePath("/", "layout");
     return NextResponse.json(
       { ok: true },

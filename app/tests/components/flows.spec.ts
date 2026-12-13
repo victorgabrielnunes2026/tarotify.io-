@@ -46,7 +46,7 @@ test("contratação mostra emergência +50% e envia modalidade sem preço", asyn
     .getByLabel("Contato para o atendimento")
     .fill("teste@example.invalid");
   await page.getByRole("checkbox").last().check();
-  await page.getByRole("button", { name: "Continuar para o Pix" }).click();
+  await page.getByRole("button", { name: "Criar pedido para pagamento" }).click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-navigation",
     "/conta/pedidos/order-test",

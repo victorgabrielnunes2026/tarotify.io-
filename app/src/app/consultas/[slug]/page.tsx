@@ -118,7 +118,7 @@ export default async function ServicePage({
             <p className="info-box">
               Emergência: {money(emergencyPrice(s.price_cents))} (+50%), após
               confirmação de disponibilidade. Agendamento na plataforma após
-              confirmação manual do pagamento. Somente foto + áudio.
+              confirmação verificada do pagamento. Somente foto + áudio.
             </p>
             <div className="detail-actions">
               <Button asChild>
@@ -130,8 +130,8 @@ export default async function ServicePage({
             </div>
             <p className="detail-note">
               Entrega somente por áudio e foto. Agendamento liberado após a
-              confirmação manual do Pix. Para tirar dúvidas, fale por{" "}
-              <Link href="/contato">e-mail ou redes sociais</Link>.
+              confirmação verificada do Mercado Pago. Para tirar dúvidas, fale
+              por <Link href="/contato">e-mail ou redes sociais</Link>.
             </p>
             <ShareButton
               title={`${s.name} | Tarotify`}

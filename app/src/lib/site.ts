@@ -10,7 +10,7 @@ export const faqs = [
   {
     question: "Como funcionam os atendimentos de emergência?",
     answer:
-      "Atendimentos de emergência têm acréscimo de 50% sobre o valor normal e dependem de confirmação prévia de disponibilidade. Após a liberação, crie o pedido, pague o Pix e agende pela plataforma após a confirmação manual do pagamento. A entrega é somente por foto e áudio.",
+      "Atendimentos de emergência têm acréscimo de 50% sobre o valor normal e dependem de confirmação prévia de disponibilidade. Após a autorização, crie o pedido e pague pelo Mercado Pago. A confirmação verificada libera o agendamento pela plataforma. A entrega é somente por foto e áudio.",
   },
   {
     question: "Como escolho a leitura ideal para mim?",
@@ -20,7 +20,7 @@ export const faqs = [
   {
     question: "Como funciona o atendimento online?",
     answer:
-      "Você escolhe um serviço, cria seu pedido e paga por Pix. Após a conferência manual do crédito, abre a agenda na sua conta e escolhe um horário disponível pela plataforma. A entrega é somente por áudio e foto.",
+      "Você escolhe um serviço, cria seu pedido e paga no Checkout Pro do Mercado Pago. Após a confirmação verificada do pagamento, abre a agenda na sua conta e escolhe um horário disponível pela plataforma. A entrega é somente por áudio e foto.",
   },
   {
     question: "O Tarot prevê o futuro com certeza?",
@@ -45,7 +45,7 @@ export const faqs = [
   {
     question: "Posso pagar ou agendar por este site?",
     answer:
-      "Sim, quando a contratação online estiver configurada. O Pix é conferido manualmente no banco. Somente depois da aprovação você recebe um link de agendamento. Enviar um comprovante não confirma o pagamento.",
+      "Sim, quando o Checkout Pro estiver ativado. O pagamento é feito pelo Mercado Pago e verificado pela plataforma. Depois da aprovação, você pode gerar um link seguro para escolher seu horário na sua conta. O retorno do checkout, sozinho, não confirma o pagamento.",
   },
 ];
 export const serviceDetails: Record<

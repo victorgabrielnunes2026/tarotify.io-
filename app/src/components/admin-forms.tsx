@@ -149,25 +149,30 @@ export function ServiceEditor({
         />
         Ativo no catálogo
       </label>
-      <label>
-        Favorecido exibido no banco
-        <input name="beneficiary" defaultValue={beneficiary} maxLength={120} />
-      </label>
-      <label>
-        Pix Copia e Cola original do Nubank
-        <textarea
-          name="pix"
-          defaultValue={pix}
-          maxLength={1024}
-          placeholder="Cole o código estático com o valor exato deste serviço"
-        />
-      </label>
-      <p>
-        O QR Code é renderizado a partir deste conteúdo, sem alterar os dados
-        bancários. Ao mudar o preço, cadastre um novo código de mesmo valor.
-        Deixe vazio para impedir novas contratações até configurar. Pedidos
-        existentes preservam o código e o preço originais.
-      </p>
+      <details>
+        <summary>Dados do Pix direto anterior</summary>
+        <label>
+          Favorecido exibido no banco
+          <input
+            name="beneficiary"
+            defaultValue={beneficiary}
+            maxLength={120}
+          />
+        </label>
+        <label>
+          Pix Copia e Cola original do Nubank
+          <textarea
+            name="pix"
+            defaultValue={pix}
+            maxLength={1024}
+            placeholder="Cole o código estático com o valor exato deste serviço"
+          />
+        </label>
+        <p>
+          O Checkout Pro dispensa QR manual. Pedidos antigos preservam o código
+          e o preço originais.
+        </p>
+      </details>
     </AdminForm>
   );
 }

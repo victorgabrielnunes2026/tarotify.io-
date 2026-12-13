@@ -12,7 +12,7 @@ const pages: Record<
     sections: [
       {
         title: "Sobre este site",
-        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e Pix. A administração confere o crédito no banco antes de liberar o agendamento pela plataforma, na conta do cliente. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
+        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento pelo Checkout Pro do Mercado Pago. A plataforma verifica a confirmação diretamente com o provedor antes de liberar o agendamento na conta do cliente. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
       },
       {
         title: "Natureza das leituras",
@@ -34,11 +34,11 @@ const pages: Record<
     sections: [
       {
         title: "Navegação no catálogo",
-        text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do Pix, agendamento e arquivos da consulta. Informe apenas dados necessários. O sistema não coleta dados de cartão de crédito nem usa ferramentas de análise de audiência.",
+        text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do pagamento, agendamento e arquivos da consulta. Informe apenas dados necessários. Os dados de cartão são informados diretamente ao Mercado Pago; a Tarotify não os recebe nem armazena. O sistema não usa ferramentas de análise de audiência.",
       },
       {
         title: "Dados técnicos",
-        text: "Supabase fornece autenticação, banco de dados e armazenamento privado. A hospedagem pode processar endereço IP e registros técnicos para funcionamento e segurança. Cookies de sessão são utilizados para manter a autenticação. Acesso a pedidos e arquivos é restrito ao cliente titular e aos administradores autorizados.",
+        text: "Supabase fornece autenticação, banco de dados e armazenamento privado. Mercado Pago processa o pagamento e recebe identificador do pedido, serviço e valor; as perguntas e o contexto privado da leitura não são enviados ao provedor de pagamento. A hospedagem pode processar endereço IP e registros técnicos para funcionamento e segurança. Cookies de sessão são utilizados para manter a autenticação. Acesso a pedidos e arquivos é restrito ao cliente titular e aos administradores autorizados.",
       },
       {
         title: "Contato e links externos",
@@ -56,7 +56,7 @@ const pages: Record<
     sections: [
       {
         title: "Contratação pelo canal de atendimento",
-        text: "O pagamento é realizado por Pix no banco do cliente. A confirmação do crédito e qualquer devolução são feitas manualmente pela administração. Cancelar o pedido no sistema libera o horário, mas não executa uma transferência de reembolso no banco.",
+        text: "O pagamento é realizado no Checkout Pro do Mercado Pago, com Pix e meios disponíveis no checkout. A confirmação é verificada pela plataforma. Devoluções são realizadas pela administração no Mercado Pago e conciliadas no pedido. Cancelar o pedido no sistema libera o horário, mas não executa um reembolso. Pedidos antigos por Pix direto mantêm a conferência manual.",
       },
       {
         title: "Como solicitar atendimento",

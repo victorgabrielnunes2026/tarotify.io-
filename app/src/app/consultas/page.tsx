@@ -28,9 +28,9 @@ export default async function Consultas() {
       <ReadingGuide items={services} />
       <ServiceCatalog items={services} />
       <div className="info-box">
-        Consultas somente por áudio e foto. Após a confirmação manual do Pix,
-        você recebe um link seguro para agendar. Dúvidas? Fale por e-mail ou
-        redes sociais.
+        Consultas somente por áudio e foto. Após a confirmação verificada do
+        Mercado Pago, você recebe um link seguro para agendar. Dúvidas? Fale por
+        e-mail ou redes sociais.
       </div>
     </div>
   );

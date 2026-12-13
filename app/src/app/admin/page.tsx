@@ -143,7 +143,7 @@ export default async function Dashboard({
       <section className="platform-form">
         <h2>Recebimentos por dia</h2>
         <p>
-          Considera a data da conferência manual dos pagamentos aprovados. Os
+          Considera a data da confirmação dos pagamentos aprovados. Os
           indicadores de clientes e agenda são totais atuais.
         </p>
         {!daily.length && <p>Nenhum pagamento confirmado no período.</p>}
@@ -211,9 +211,9 @@ export default async function Dashboard({
         período de criação e inclui todos os serviços. Não há cálculo líquido de
         taxas bancárias desconhecidas.
         <br />
-        Cancelar um pedido não executa um reembolso no Nubank. Confira
-        obrigações de atendimento e trate qualquer devolução diretamente no
-        banco. Nenhuma aprovação é automática.
+        Cancelar um pedido não executa um reembolso no provedor de pagamento.
+        Confira obrigações de atendimento e trate qualquer devolução diretamente
+        no banco. Nenhuma aprovação é automática.
       </div>
     </>
   );

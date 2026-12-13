@@ -1,6 +1,8 @@
-# Manual do administrador — revisão de 12/12/2026
+> Atualização de 13/12/2026: para novos pagamentos, siga [MERCADO-PAGO.md](MERCADO-PAGO.md). As referências a Pix direto/conferência manual abaixo são do fluxo anterior. A conciliação Checkout Pro usa uma chave Supabase privada **somente no servidor**, nunca no frontend. Consulte o [estado da publicação](PUBLICACAO-2026-12-13.md); registros de testes anteriores são históricos.
 
-Estas telas novas exigem publicação autorizada e migrations 006/007. A versão hospedada anterior não contém esta revisão. Comece em Diagnóstico e pendências; uma indicação “configurado” não substitui o teste real.
+# Manual do administrador
+
+A versão publicada em 13/12 inclui o diagnóstico de pendências. A seção Mercado Pago depende da atualização 008 e do código correspondente. Confira a versão em uso no [registro de publicação](PUBLICACAO-2026-12-13.md).
 
 ## Primeiro acesso
 
@@ -17,7 +19,7 @@ begin
   if not exists (
     select 1 from auth.users
     where id=chosen_id and lower(email)=lower(chosen_email)
-      and email_confirmed_at is not null
+      and email_confirmed_at is not null and deleted_at is null
   ) then raise exception 'Conta não corresponde ou não está confirmada'; end if;
   insert into public.admin_profiles(user_id) values(chosen_id)
     on conflict do nothing;
@@ -35,16 +37,12 @@ Em Catálogo e redes sociais, edite categoria, posição, destaque e instruçõe
 
 Configure Instagram, TikTok e e-mail. Vazio oculta a rede opcional. WhatsApp aceita DDI/DDD/número reais; para ocultar, limpe também a variável legada RECEIPT_WHATSAPP. Links UTM servem para campanhas, mas não há relatório de origem nem rastreadores ativos.
 
-## Configurar Pix e atualizar preços
+## Configurar Checkout Pro e atualizar preços
 
-1. Em Configuração Pix, habilite as instruções globais somente quando prontas.
-2. No Nubank, obtenha um Copia e Cola estático de valor fixo para cada preço normal. Cole o código completo, confira favorecido e ative o serviço.
-3. Envie a imagem original em PNG/JPG, até 5 MB e 1 milhão de pixels. A aplicação compara o QR decodificado ao texto salvo. Código errado ou preço alterado durante o envio impedem a associação. A imagem é privada; o QR gerado a partir do payload continua disponível no pedido.
-4. Abra no app bancário sem concluir uma transferência e confira valor e destinatário. CRC e igualdade do QR não provam titularidade da conta.
-5. Para emergência, obtenha outro código com +50% exatos. Habilite a modalidade, confirme a disponibilidade e autorize a conta/serviço. A autorização vale 24 horas, um pedido, e não reserva horário.
-6. Ao mudar preço, revise imediatamente os Pix fixos. O código incompatível bloqueia contratação; a emergência precisa de nova configuração. Não use cupons para reduzir preço sem uma cobrança compatível.
-
-Diagnóstico mostra códigos ausentes/inválidos e imagens originais não enviadas. “Imagem cadastrada” não garante que um arquivo antigo já tenha passado na nova validação; ele é conferido antes do acesso do cliente.
+1. Termine a configuração descrita no [guia de ativação](MERCADO-PAGO.md). Abra /admin/mercadopago e mantenha novas vendas fechadas durante a preparação. Verifique os pagamentos pendentes mesmo com novas vendas fechadas.
+2. Em Serviços, edite o preço e confira o valor normal e de emergência. A cobrança será criada com o valor salvo no pedido. Não é preciso obter um novo QR.
+3. Se houver disponibilidade, habilite emergência no serviço. Em Emergências e Pix anterior, autorize a conta e a leitura. A autorização vale 24 horas, para um pedido, e não reserva horário.
+4. Antes de abrir, teste pagamento pendente, aprovado e devolvido, a agenda e a entrega. Use o botão de abertura de vendas somente depois de conferir também o expediente.
 
 ## Preparar agenda
 
@@ -55,12 +53,14 @@ Agenda oferece dia, semana, mês e próximos. Reservas manuais também exigem pa
 ## Operação diária
 
 1. Abra Diagnóstico e pendências. Confira comprovantes, pedidos pagos sem horário, consultas próximas e entregas atrasadas.
-2. Em Pedidos/Pagamentos, abra o comprovante e **confira o recebimento no Nubank**. Aprovar exige identificador real da transferência. Não aprove pelo documento ou mensagem do cliente.
-3. Se não houver confirmação, rejeite com justificativa clara. O cliente vê o motivo e pode comprovar novamente; o envio não muda o pagamento para aprovado.
+2. Em Mercado Pago, confira eventos e alertas. Para consultar um pagamento atrasado, informe o ID fornecido pelo Mercado Pago. O sistema verifica os dados na API. Nunca libere consulta por imagem de comprovante.
+3. Somente em pedidos antigos por Pix direto, confirme o crédito no Nubank e informe o identificador real para aprovar. Se o crédito não existir, rejeite o comprovante e explique o motivo ao titular.
+
 4. Após aprovação, o cliente agenda pela conta. Link vale 48 horas, é de uso único e exige o titular autenticado. Se expirar, gere outro; o anterior deixa de funcionar.
 5. Remarque pelo pedido ou conforme as regras do cliente. Horário ocupado é recusado; a tentativa falha preserva o anterior. Cancelar não devolve dinheiro automaticamente.
 6. Envie fotografia e áudio privados pelo pedido (até 20 MB por arquivo). Conclua somente após enviar ambos. O cliente acessa os arquivos após conclusão e pode reproduzir o áudio. Se a assinatura temporária expirar, recarregue a página autenticada.
-7. Para reembolso, primeiro efetue a devolução real no banco. Depois registre valor, identificador e motivo no pedido. Integral cancela reserva ativa e impede novo agendamento. Nunca registre devolução não realizada.
+7. O titular faz devoluções no Mercado Pago e verifica o registro pelo webhook ou pela consulta do ID. Mesmo uma devolução parcial bloqueia a agenda e cancela reservas ativas. Confira disputas diretamente no provedor. Somente para Pix direto antigo registre devolução manual após devolução bancária real.
+
 8. Confira relatórios e exporte CSV somente para local protegido. O export usa criação de pedidos e todos os serviços; gráficos podem usar aprovação/serviço. Valores brutos menos reembolsos não são lucro nem receita líquida de taxas.
 9. Atenda suporte/privacidade após verificar identidade. Marcar atendida não apaga automaticamente dados; aplique a política de retenção definida pelo responsável.
 

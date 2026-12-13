@@ -4,6 +4,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
+import { testMercadoPago } from "./mercadopago.mjs";
 
 const directory =
   process.env.TEST_DATABASE_DIR ||
@@ -943,6 +944,7 @@ try {
   } finally {
     await owner.query("rollback");
   }
+  await testMercadoPago({owner,user,reject,pass,alice,bob,admin,service});
   console.log(
     `RESULTADO: ${checks} verificações passaram em PostgreSQL real. Nenhum serviço externo foi usado.`,
   );

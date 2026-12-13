@@ -49,7 +49,7 @@ export function ServiceCatalog({
   return (
     <div className="catalog">
       <p className="info-box">
-        Agendamento pela plataforma após confirmação manual do pagamento.
+        Agendamento pela plataforma após confirmação verificada do pagamento.
         Entrega somente por foto + áudio. Emergências: acréscimo de 50%,
         mediante disponibilidade confirmada.
       </p>

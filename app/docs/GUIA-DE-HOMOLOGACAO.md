@@ -1,8 +1,10 @@
+> Atualização de 13/12/2026: para novos pagamentos, siga [MERCADO-PAGO.md](MERCADO-PAGO.md). As referências a Pix direto/conferência manual abaixo são do fluxo anterior. A conciliação Checkout Pro usa uma chave Supabase privada **somente no servidor**, nunca no frontend. Consulte o [estado da publicação](PUBLICACAO-2026-12-13.md); registros de testes anteriores são históricos.
+
 # Roteiro de homologação — revisão de 13/12/2026
 
 Executar primeiro em ambiente isolado. A coluna local descreve cobertura disponível, não aceite em produção. A etapa hospedada permanece pendente em todas as linhas. Registrar data, commit, ambiente, operador, resultado e evidência sem PII. Não criar pagamentos, comprovantes ou clientes fictícios em produção.
 
-Preparação: banco separado com 001–007 e catálogo, duas contas de teste A/B confirmadas, admin separado, SMTP de teste autorizado, horários controlados e Pix real somente na etapa bancária autorizada. PostgreSQL embarcado reproduz estruturas de Auth/Storage, não os serviços hospedados. Playwright de componentes usa APIs simuladas. Não apontar fixtures para o projeto real.
+Preparação: banco separado com 001–008 e catálogo, duas contas de teste A/B confirmadas, admin separado, SMTP de teste autorizado, horários controlados e aplicação Checkout Pro de teste e Pix real somente na etapa bancária autorizada. PostgreSQL embarcado reproduz estruturas de Auth/Storage, não os serviços hospedados. Playwright de componentes usa APIs simuladas. Não apontar fixtures para o projeto real.
 
 | # | Cenário / resultado esperado | Evidência local / passo hospedado pendente |
 |---|---|---|
@@ -37,9 +39,19 @@ Preparação: banco separado com 001–007 e catálogo, duas contas de teste A/B
 | 29 | Migrations preservam pedido antigo e preços/durações | PostgreSQL com pedido pré-003; comparar contagens/snapshots antes/depois em homologação |
 | 30 | Rede/provedor indisponíveis não confirmam sucesso indevido | Vitest de Auth/mail e componentes; desligar integração isolada e conferir recuperação |
 
+## Testes do Checkout Pro
+
+Os cenários 10–13 da tabela original são de regressão do Pix direto e devem usar pedidos históricos sintéticos em ambiente isolado. Para pedidos novos, siga [o guia Mercado Pago](MERCADO-PAGO.md) e registre também os resultados abaixo.
+
+1. Desligue novas vendas, tente criar pedido e confira o bloqueio. Reabra apenas em homologação e confira a cobrança normal e a emergência autorizada com adicional de 50%.
+2. Volte ao site antes da aprovação. A agenda deve continuar bloqueada, mesmo que a URL indique sucesso. A aprovação manual deve falhar.
+3. Faça um pagamento de teste, valide assinatura e consulte o ID na API. A aprovação deve liberar a agenda apenas ao titular. Repita a notificação e confirme que o crédito não foi duplicado.
+4. Confira eventos pendentes, recusados, antigos e com valor ou recebedor divergente nos testes isolados. Nenhum deve liberar indevidamente a agenda. Confira as tentativas simultâneas e o uso único do link.
+5. Teste devolução parcial e total, contestação, segunda cobrança, pedido cancelado e conciliação após indisponibilidade. Confira os registros e as reservas antes de reabrir vendas.
+
 ## Critérios de aceite
 
-Não abrir operação se falhar controle de autorização, valor, comprovação manual, isolamento de arquivos ou concorrência. Corrigir e repetir o cenário afetado e regressões relacionadas. Evidências locais não validam PostgREST, SMTP, banco Nubank, Storage hospedado ou limites reais de CPU.
+Não abrir operação se falhar controle de autorização, valor, aprovação verificada, isolamento de arquivos ou concorrência. Corrigir e repetir o cenário afetado e regressões relacionadas. Evidências locais não validam PostgREST, SMTP, banco Nubank, Storage hospedado ou limites reais de CPU.
 
 Conferir também as melhorias: diagnóstico sem segredos, edição de contatos/categorias, destaque configurável, assistência com serviço inativo, capacidade sem duplicar faixas, filtro financeiro por serviço, ausência de rastreadores, QR de imagem comparado ao payload vigente, fila desligada inicialmente e lembrete obsoleto suprimido.
 

@@ -1,6 +1,8 @@
+> **Atualização Checkout Pro — 13/12/2026:** novos pagamentos usarão o Mercado Pago, com liberação da agenda após confirmação verificada. Integração desativada até criar a aplicação e configurar os segredos. [Guia de ativação](app/docs/MERCADO-PAGO.md) · [Estado da publicação](app/docs/PUBLICACAO-2026-12-13.md). As instruções Pix Nubank abaixo são históricas.
+
 # Tarotify
 
-Plataforma de consultas de Tarot, somente foto + áudio, com Pix Nubank aprovado manualmente e agendamento pela plataforma. Site oficial: https://tarotify.site.
+Serviços de Tarot com entrega exclusiva de foto e áudio. O cliente agenda na plataforma depois que o servidor verifica a aprovação do Mercado Pago. [Site oficial](https://tarotify.site).
 
 ## Aplicação completa
 
@@ -19,13 +21,9 @@ npm run dev
 
 Configure ambiente e Supabase antes de contratar consultas. O frontend não usa service_role. Migrations novas são incrementais; não apague nem recrie o banco existente. Emergência custa +50% e depende de autorização prévia de disponibilidade. As sete novas tiragens têm duração inicial de 30 minutos, editável no painel.
 
-## Revisão de 12/12/2026
-
-As novas alterações estão na branch local `feat/homologacao-comercial-tarotify`, sem push/deploy. [Relatório e pendências](app/docs/RELATORIO-ENTREGA.md). A publicação anterior descrita abaixo não inclui esta revisão.
-
 ## Histórico da publicação
 
-A atualização autorizada está na branch main, com migrations 003/004/005 aplicadas no Supabase existente. Publicação e conexão de tarotify.site concluídas em 11/12/2026. Consulte app/docs/ESTADO-PUBLICACAO.txt para pendências operacionais.
+A versão 4a9a2b8 entrou em produção em 13/12/2026 com as migrations 006 e 007. A atualização seguinte introduz o Checkout Pro com a migration 008. Veja o [registro de publicação](app/docs/PUBLICACAO-2026-12-13.md) antes de atualizar.
 
 Os HTMLs da raiz são uma vitrine estática legada, também atualizada. Abra index.html para visualizar o catálogo. Login, Pix, arquivos privados e agenda dependem da aplicação em app/, não desses arquivos HTML. O CNAME histórico não configura o Worker.
 

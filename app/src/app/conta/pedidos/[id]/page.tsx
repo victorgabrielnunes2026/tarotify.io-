@@ -16,6 +16,8 @@ import {
 } from "@/lib/platform";
 import { money } from "@/lib/utils";
 import { getContacts } from "@/lib/data";
+import { MercadoPagoCheckout } from "@/components/payments/mercadopago-checkout";
+import { mercadoPagoReady } from "@/lib/mercadopago";
 export const metadata = {
   title: "Acompanhar consulta",
   robots: { index: false, follow: false },
@@ -75,7 +77,10 @@ export default async function OrderPage({
           Emergência: valor normal {money(o.base_amount_cents || 0)} + 50%.
         </p>
       )}
-      {o.status === "pending" && (
+      {o.status === "pending" && o.payment_provider === "mercadopago" && (
+        <MercadoPagoCheckout orderId={id} enabled={mercadoPagoReady()} />
+      )}
+      {o.status === "pending" && o.payment_provider !== "mercadopago" && (
         <section className="platform-form">
           <h2>Pagamento Pix</h2>
           <p>
@@ -136,8 +141,10 @@ export default async function OrderPage({
           )}
         </section>
       )}
-      {o.status === "pending" && <PaymentFileUpload kind="receipt" id={id} />}
-      <PaymentHistory orderId={id} />
+      {o.status === "pending" && o.payment_provider !== "mercadopago" && (
+        <PaymentFileUpload kind="receipt" id={id} />
+      )}
+      {o.payment_provider !== "mercadopago" && <PaymentHistory orderId={id} />}
       {payment && (
         <div className="info-box">
           Pagamento: {paymentStatus[payment.status]}

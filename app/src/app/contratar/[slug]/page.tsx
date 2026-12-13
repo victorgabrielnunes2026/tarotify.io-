@@ -3,6 +3,7 @@ import { getService } from "@/lib/data";
 import { pageSession } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/setup-notice";
 import { CheckoutForm } from "@/components/checkout-form";
+import { mercadoPagoReady } from "@/lib/mercadopago";
 export const metadata = {
   title: "Contratar consulta",
   robots: { index: false, follow: false },
@@ -17,13 +18,19 @@ export default async function Checkout({
   const { slug } = await params;
   const service = await getService(slug);
   if (!service) notFound();
+  const open =
+    mercadoPagoReady() && (await s.client.rpc("checkout_open")).data === true;
   return (
     <div className="container content-page">
       <span className="eyebrow">SUA CONSULTA COMEÇA AQUI</span>
       <h1>
         Um novo <em>olhar.</em>
       </h1>
-      <CheckoutForm service={service} email={s.user.email || ""} />
+      <CheckoutForm
+        service={service}
+        email={s.user.email || ""}
+        enabled={open}
+      />
     </div>
   );
 }

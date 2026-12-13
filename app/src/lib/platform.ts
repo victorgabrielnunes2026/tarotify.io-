@@ -1,5 +1,5 @@
 export const orderStatus: Record<string, string> = {
-  pending: "Aguardando confirmação do Pix",
+  pending: "Aguardando confirmação do pagamento",
   paid: "Pagamento aprovado · escolha um horário",
   scheduled: "Consulta agendada",
   completed: "Consulta concluída",
@@ -12,6 +12,7 @@ export const paymentStatus: Record<string, string> = {
   refunded: "Reembolso registrado",
 };
 export type Order = {
+  payment_provider?: "manual_pix" | "mercadopago";
   id: string;
   number: number;
   customer_id: string;

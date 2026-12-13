@@ -1,0 +1,322 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+export async function testMercadoPago({
+  owner,
+  user,
+  reject,
+  pass,
+  alice,
+  bob,
+  admin,
+  service,
+}) {
+  await owner.query(
+    "create role service_role bypassrls;create function auth.role() returns text language sql stable as $$ select nullif(current_setting('request.jwt.claim.role',true),'') $$;grant usage on schema public,auth to service_role;",
+  );
+  await owner.query(
+    await readFile(
+      "supabase/migrations/202612130008_mercadopago_checkout.sql",
+      "utf8",
+    ),
+  );
+  const key = randomUUID();
+  const sql =
+    "select place_order_checkout($1,'Cliente teste','test@example.invalid','[]','',$2,true,false) as id";
+  await owner.query("delete from rate_limits");
+  await reject("banco impede pedidos com checkout fechado", () =>
+    user(alice, sql, [service, key]),
+  );
+  await reject("cliente não ativa vendas", () =>
+    user(alice, "select configure_checkout(true)"),
+  );
+  await user(admin, "select configure_checkout(true)");
+  await reject("cliente não habilita emergência", () =>
+    user(alice, "select set_checkout_emergency($1,true)", [service]),
+  );
+  await user(admin, "select set_checkout_emergency($1,true)", [service]);
+  await user(admin, "select authorize_emergency($1,$2)", [alice, service]);
+  const urgent = sql.replace("true,false", "true,true");
+  const urgentId = (await user(alice, urgent, [service, randomUUID()])).rows[0]
+    .id;
+  const emergencyOrder = (
+    await owner.query(
+      "select amount_cents,base_amount_cents from orders where id=$1",
+      [urgentId],
+    )
+  ).rows[0];
+  assert.equal(
+    emergencyOrder.amount_cents,
+    Math.round(emergencyOrder.base_amount_cents * 1.5),
+  );
+  pass("emergência por Checkout Pro sem QR manual calcula adicional de 50%");
+  await reject("autorização de emergência do checkout só vale uma vez", () =>
+    user(alice, urgent, [service, randomUUID()]),
+  );
+  const id = (await user(alice, sql, [service, key])).rows[0].id;
+  assert.equal((await user(alice, sql, [service, key])).rows[0].id, id);
+  pass("Checkout Pro mantém idempotência e calcula o preço no banco");
+  const amount = (
+    await owner.query("select amount_cents from orders where id=$1", [id])
+  ).rows[0].amount_cents;
+  await reject("cliente não aprova nem chama conciliação privilegiada", () =>
+    user(
+      alice,
+      "select apply_mp_payment($1,'123','456',true,$2,0,'approved',now())",
+      [id, amount],
+    ),
+  );
+  await reject("administrador não aprova manualmente Mercado Pago", () =>
+    user(admin, "select review_payment($1,true,'reference-test','Teste')", [
+      id,
+    ]),
+  );
+  await reject("cliente não agenda antes da confirmação", () =>
+    user(alice, "select customer_booking_link($1,repeat('a',64))", [id]),
+  );
+  assert.equal(
+    (await user(bob, "select * from orders where id=$1", [id])).rows.length,
+    0,
+  );
+  pass("pedido de outro cliente não vaza");
+  async function backend(query, args = []) {
+    await owner.query("begin");
+    try {
+      await owner.query("set local role service_role");
+      await owner.query(
+        "select set_config('request.jwt.claim.role','service_role',true)",
+      );
+      const r = await owner.query(query, args);
+      await owner.query("commit");
+      return r;
+    } catch (e) {
+      await owner.query("rollback");
+      throw e;
+    }
+  }
+  const claim = randomUUID();
+  await reject("checkout de terceiro recusado no backend", () =>
+    backend("select claim_mp_checkout($1,$2,$3,'456',true)", [id, bob, claim]),
+  );
+  await backend("select claim_mp_checkout($1,$2,$3,'456',true)", [
+    id,
+    alice,
+    claim,
+  ]);
+  const recovery = await backend(
+    "select c.claim_id,c.collector_id,c.live_mode,c.preference_id,c.expires_at,o.status,o.amount_cents,o.service_id from mp_checkouts c join orders o on o.id=c.order_id where c.order_id=$1",
+    [id],
+  );
+  assert.equal(recovery.rows[0].claim_id, claim);
+  assert.equal(recovery.rows[0].amount_cents, amount);
+  pass("recuperação lê os campos necessários sem permissões implícitas");
+  assert.equal(
+    (await user(alice, "select * from mp_checkouts where order_id=$1", [id]))
+      .rows.length,
+    0,
+  );
+  pass("cliente não lê a referência interna de recuperação");
+  await reject("segunda preferência bloqueada enquanto criação é incerta", () =>
+    backend("select claim_mp_checkout($1,$2,$3,'456',true)", [
+      id,
+      alice,
+      randomUUID(),
+    ]),
+  );
+  await backend(
+    "select save_mp_checkout($1,$2,'pref-test','https://www.mercadopago.com.br/checkout?pref_id=pref-test')",
+    [id, claim],
+  );
+  const resumed = (
+    await backend("select claim_mp_checkout($1,$2,$3,'456',true) as v", [
+      id,
+      alice,
+      randomUUID(),
+    ])
+  ).rows[0].v;
+  assert.match(resumed.checkout_url, /pref-test/);
+  pass("retentativa reutiliza o mesmo checkout");
+  const apply = "select apply_mp_payment($1,$2,$3,$4,$5,$6,$7,$8)";
+  const values = [
+    id,
+    "123",
+    "456",
+    true,
+    amount,
+    0,
+    "approved",
+    "2026-12-13T12:00:00Z",
+  ];
+  for (const [index, value] of [
+    [2, "999"],
+    [3, false],
+    [4, amount - 1],
+  ]) {
+    const wrong = [...values];
+    wrong[index] = value;
+    await reject(
+      "pagamento com valor, recebedor ou ambiente divergente recusado",
+      () => backend(apply, wrong),
+    );
+  }
+  await backend(apply, values);
+  await backend(apply, values);
+  assert.equal(
+    (await owner.query("select status from orders where id=$1", [id])).rows[0]
+      .status,
+    "paid",
+  );
+  assert.equal(
+    (
+      await owner.query(
+        "select count(*)::int as n from mp_payment_events where order_id=$1",
+        [id],
+      )
+    ).rows[0].n,
+    1,
+  );
+  pass("aprovação verificada libera agenda uma única vez");
+  await user(alice, "select customer_booking_link($1,repeat('a',64))", [id]);
+  pass("cliente pago recebe link seguro para agendar");
+  await backend(apply, [
+    id,
+    "123",
+    "456",
+    true,
+    amount,
+    0,
+    "pending",
+    "2026-12-13T11:00:00Z",
+  ]);
+  assert.equal(
+    (await owner.query("select status from payments where order_id=$1", [id]))
+      .rows[0].status,
+    "approved",
+  );
+  pass("notificação antiga não desfaz aprovação");
+  await backend(apply, [
+    id,
+    "124",
+    "456",
+    true,
+    amount,
+    0,
+    "approved",
+    "2026-12-13T12:05:00Z",
+  ]);
+  assert.equal(
+    (
+      await owner.query(
+        "select outcome from mp_payment_events where payment_id='124'",
+      )
+    ).rows[0].outcome,
+    "additional_payment_requires_review",
+  );
+  pass("pagamento adicional é sinalizado sem segunda liberação");
+  await reject(
+    "administrador não registra devolução manual de Mercado Pago",
+    () =>
+      user(
+        admin,
+        "select record_refund($1,100,'reference-refund','Teste de devolução')",
+        [id],
+      ),
+  );
+  await backend(apply, [
+    id,
+    "123",
+    "456",
+    true,
+    amount,
+    100,
+    "approved",
+    "2026-12-13T12:30:00Z",
+  ]);
+  assert.equal(
+    (await owner.query("select status from payments where order_id=$1", [id]))
+      .rows[0].status,
+    "refunded",
+  );
+  assert.equal(
+    (
+      await owner.query(
+        "select sum(amount_cents)::int as n from refunds where order_id=$1",
+        [id],
+      )
+    ).rows[0].n,
+    100,
+  );
+  pass(
+    "devolução parcial preserva receita bruta e registra apenas o valor devolvido",
+  );
+  await backend(apply, [
+    id,
+    "123",
+    "456",
+    true,
+    amount,
+    0,
+    "approved",
+    "2026-12-13T12:40:00Z",
+  ]);
+  assert.equal(
+    (await owner.query("select status from payments where order_id=$1", [id]))
+      .rows[0].status,
+    "refunded",
+  );
+  pass("resposta sem devolução anterior não libera agenda novamente");
+  await backend(apply, [
+    id,
+    "123",
+    "456",
+    true,
+    amount,
+    amount,
+    "refunded",
+    "2026-12-13T13:00:00Z",
+  ]);
+  await backend(apply, [
+    id,
+    "123",
+    "456",
+    true,
+    amount,
+    amount,
+    "refunded",
+    "2026-12-13T13:00:00Z",
+  ]);
+  assert.equal(
+    (await owner.query("select status from orders where id=$1", [id])).rows[0]
+      .status,
+    "cancelled",
+  );
+  assert.equal(
+    (
+      await owner.query(
+        "select sum(amount_cents)::int as n from refunds where order_id=$1",
+        [id],
+      )
+    ).rows[0].n,
+    amount,
+  );
+  pass("devolução verificada cancela acesso e não duplica registro");
+  await reject("link não funciona após reembolso", () =>
+    user(alice, "select available_slots($1,repeat('a',64),current_date)", [id]),
+  );
+  await backend(apply, [
+    id,
+    "123",
+    "456",
+    true,
+    amount,
+    0,
+    "approved",
+    "2026-12-13T14:00:00Z",
+  ]);
+  assert.equal(
+    (await owner.query("select status from payments where order_id=$1", [id]))
+      .rows[0].status,
+    "refunded",
+  );
+  pass("replay posterior não reabre pagamento devolvido");
+}

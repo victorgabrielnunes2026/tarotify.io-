@@ -1,4 +1,5 @@
 import { AdvancedAdminSection } from "@/components/admin/sections";
+import { ManageForm } from "@/components/ui/manage-form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
@@ -38,7 +39,7 @@ export default async function AdminSection({
       <>
         <h1>Serviços</h1>
         <p>
-          Cadastre o Pix real de cada valor e revise o favorecido. A entrega de
+          O Checkout Pro usa o preço cadastrado para cada leitura. A entrega de
           todas as consultas é somente por áudio e foto.
         </p>
         {(services as Service[]).map((s) => {
@@ -53,6 +54,20 @@ export default async function AdminSection({
                 service={s}
                 pix={pix?.pix_payload}
                 beneficiary={pix?.beneficiary}
+              />
+              <ManageForm
+                title="Atendimento de emergência"
+                op="checkout_emergency"
+                fixed={{ p_service: s.id }}
+                fields={[
+                  {
+                    name: "p_enabled",
+                    type: "checkbox",
+                    label: "Permitir emergência com acréscimo de 50%",
+                    value: !!s.emergency_enabled,
+                  },
+                ]}
+                description="A autorização individual vale por 24 horas e permite um pedido. Configure a disponibilidade antes de autorizar."
               />
             </details>
           );

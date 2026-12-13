@@ -1,26 +1,23 @@
+> Atualização de 13/12/2026: para novos pagamentos, siga [MERCADO-PAGO.md](MERCADO-PAGO.md). As referências a Pix direto/conferência manual abaixo são do fluxo anterior. A conciliação Checkout Pro usa uma chave Supabase privada **somente no servidor**, nunca no frontend. Consulte o [estado da publicação](PUBLICACAO-2026-12-13.md); registros de testes anteriores são históricos.
+
 # Atualização e operação da Tarotify
 
-Revisão de 12/12/2026 na branch local `feat/homologacao-comercial-tarotify`. A versão anterior (bea49b2) foi publicada em 11/12/2026. As migrations 001–005 já estão no projeto existente. Esta revisão não foi publicada e não executou SQL remoto.
+## 1. Atualizar o Supabase existente
 
-## 1. Atualizar o Supabase existente, somente após autorização
+As migrations 006 e 007 foram aplicadas em 13/12/2026. A primeira reforçou permissões, validações, catálogo e contatos. A segunda adicionou métricas, capacidade e uma fila opcional de mensagens.
 
-1. Faça backup protegido do banco e dos objetos privados; ensaie a restauração conforme [BACKUP-E-RESTAURACAO.md](BACKUP-E-RESTAURACAO.md).
-2. Homologue em um projeto separado, com dados sintéticos. O plano gratuito tem cotas: confira se há vaga para esse projeto antes de criar; não contrate plano automaticamente.
-3. Na atualização do projeto existente, execute **somente** os arquivos completos, em ordem, uma vez cada:
-   - `supabase/migrations/202612120006_operational_security.sql`
-   - `supabase/migrations/202612120007_commercial_metrics_mail.sql`
-4. Não reaplique 001, 002, 003, 004, 005 ou seed; não use `db reset`. Não execute `db push` indiscriminadamente: o histórico remoto não foi estabelecido pelo CLI. Confira objetos e registros de aplicação no SQL Editor antes de qualquer sincronização de histórico.
-5. A 006 corrige validação Pix, exige admin confirmado, sincroniza e-mail confirmado, acrescenta apresentação/contatos, diagnóstico e índices. A 007 acrescenta métricas/capacidade e fila opcional desativada. Nenhuma altera valores/durações dos serviços ou pedidos existentes.
-6. Coordene a atualização em janela autorizada: a 006 revoga o setter antigo de imagem QR. O frontend antigo continua usando a função revogada nesse upload até a publicação do código novo; suspenda alterações de QR durante a janela. `place_order_v2` permanece preservada.
-7. Verifique RLS, RPCs, painel e o roteiro de homologação. Registre versão, data, operador e resultados. Publique código somente após autorização específica; não remova colunas/tabelas para desfazer problemas.
+1. Confira o [registro de publicação](PUBLICACAO-2026-12-13.md) e o projeto correto no SQL Editor. Não reaplique 001–007, seed nem execute db reset. O histórico remoto foi gerenciado manualmente.
+2. Faça um [backup protegido](BACKUP-E-RESTAURACAO.md) do banco e dos objetos privados. Ensaie a restauração em outro projeto. Confira as cotas antes de criar ambientes adicionais.
+3. Verifique se public.mp_checkouts já existe. Se existir, confira as funções e permissões antes de continuar. Se estiver ausente, revise e execute o arquivo completo supabase/migrations/202612130008_mercadopago_checkout.sql uma única vez, apenas na janela autorizada. O script contém sua própria transação.
+4. A 008 retira a permissão para novos pedidos pelo fluxo antigo. Publique em seguida a versão compatível com a abertura de vendas desligada. Teste permissões, autenticação, horários, [pagamentos e notificações](MERCADO-PAGO.md) antes da abertura.
 
-Em um projeto **novo e vazio de homologação**, a estrutura histórica pode ser reproduzida por 001, 002, seed, 003, 004, 005, 006 e 007. Isso não é uma instrução para o banco existente. Fixtures de teste nunca vão para produção.
+Apenas para um projeto novo e vazio de homologação, a sequência é 001, 002, seed, 003, 004, 005, 006, 007 e 008. Dados de teste devem ficar isolados.
 
 ## 2. Ambiente e autenticação
 
 Copie `.env.example` para `.env.local` apenas no computador. Em desenvolvimento, use `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000`. Na Cloudflare, configure as variáveis de build e execução descritas no [guia de publicação](CLOUDFLARE.md).
 
-Use a URL do projeto e a chave **publishable**; a aplicação também aceita chave legada `anon` válida. Nunca use `service_role`, chave `sb_secret`, senha do banco ou token administrativo. As chamadas ao Supabase usam a sessão do usuário e políticas RLS. As funções de backend são RPCs PostgreSQL e Route Handlers do Next.js; não há servidor adicional nem Edge Function obrigatória.
+Use a URL do projeto e a chave **publishable**; a aplicação também aceita chave legada `anon` válida. Nunca inclua chaves privadas ou senhas no cliente. As operações do usuário usam a sessão com RLS. O servidor mantém uma chave privada separada para a integração de pagamentos. As funções de backend são RPCs PostgreSQL e Route Handlers do Next.js; não há servidor adicional nem Edge Function obrigatória.
 
 No Supabase Auth, habilite e-mail/senha e confirmação do e-mail. Configure **Site URL** como `https://tarotify.site`. Autorize `https://tarotify.site/auth/callback` e o callback de recuperação `https://tarotify.site/auth/callback?next=/entrar?recuperar=1`; inclua origens equivalentes de desenvolvimento/homologação apenas quando usadas. Configure SMTP adequado para usuários reais e limites de Auth. O serviço de e-mail padrão é restrito e não substitui SMTP de produção. [Documentação SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
@@ -49,23 +46,15 @@ Siga o procedimento por UUID e e-mail confirmado do [manual](MANUAL-ADMINISTRADO
 | Destino Profissional | R$ 40,00 | R$ 60,00 | 30 min* |
 | Portal das Estrelas | R$ 55,00 | R$ 82,50 | 30 min* |
 
-*A migration histórica 004 usou 30 minutos como duração inicial das sete tiragens; não foi reaplicada. As propostas atuais para revisão são 30/30/30/40/45/30/45 minutos, na ordem da tabela. Não foram aplicadas automaticamente. Revise antes de ativar a contratação. Todos os preços e durações são editados em `/admin/servicos`, sem deploy. Valores são inteiros em centavos. O preço do pedido é calculado no banco e preservado, junto com a duração e o Pix, mesmo após edição do serviço. A duração reserva tempo para produzir a leitura; não representa chamada ao vivo ou duração garantida dos arquivos.
+*A migration histórica 004 usou 30 minutos como duração inicial das sete tiragens; não foi reaplicada. As propostas atuais para revisão são 30/30/30/40/45/30/45 minutos, na ordem da tabela. Não foram aplicadas automaticamente. Revise antes de ativar a contratação. Todos os preços e durações são editados em `/admin/servicos`, sem deploy. Valores são inteiros em centavos. O preço do pedido é calculado no banco e preservado, junto com a duração e a modalidade, mesmo após edição do serviço. A duração reserva tempo para produzir a leitura; não representa chamada ao vivo ou duração garantida dos arquivos.
 
-## 5. Cadastrar Pix e imagens
+## 5. Configurar pagamentos
 
-1. Abra `/admin/pix`. Salve a chave Pix, instruções gerais e ativação. A chave de referência fica restrita à administração; o cliente paga pelo código do pedido.
-2. Para cada serviço, gere no Nubank o **Pix Copia e Cola estático com valor fixo**. Copie integralmente, informe o favorecido e ative o Pix desse serviço. Códigos dinâmicos, sem valor, corrompidos ou com valor diferente são recusados. O CRC valida integridade, não prova titularidade: confira favorecido e conta no banco.
-3. Salve primeiro o código. Depois envie a imagem correspondente do QR Code (JPG ou PNG, até 5 MB e 1 milhão de pixels). O servidor decodifica a imagem e exige correspondência exata com o payload; alteração concorrente do código é recusada no banco. Abra o arquivo cadastrado e confira no app bancário se imagem e Copia e Cola apontam ao mesmo favorecido e valor. A aplicação também desenha um QR fiel ao payload e oferece a imagem original para acesso privado.
-4. Ao trocar o código, a associação da imagem é limpa para novos pedidos. Ao alterar preço, configure novo Pix; a modalidade de emergência é desabilitada até cadastrar seu código atualizado. Pedidos anteriores preservam suas instruções e imagens.
-5. Para emergência, cadastre um **segundo Pix**, com exatamente o preço normal +50%, e ative a modalidade. Antes de o cliente contratar, confira a disponibilidade e autorize sua conta para o serviço em `/admin/pix`. A autorização vale por 24 horas, para um único pedido. Ela não bloqueia um horário nem aprova pagamento. O agendamento posterior continua respeitando a disponibilidade real.
+Siga [o guia do Checkout Pro](MERCADO-PAGO.md). Em /admin/mercadopago confira o ambiente, as credenciais, o webhook e a conciliação. Novos pedidos dispensam QR cadastrado. O preço vigente no banco determina o valor de cada nova cobrança. Ative emergência no serviço e autorize o cliente em /admin/pix#emergencias depois de confirmar disponibilidade. A autorização vale para um pedido por até 24 horas.
 
-Desativar Pix global ou por serviço impede novos pedidos, mas não modifica cobranças já criadas. O botão opcional de WhatsApp usa o número real de `/admin/comercial`, com fallback para `RECEIPT_WHATSAPP` se preenchido. Para ocultá-lo, limpe ambos. Contatos padrão: e-mail e redes sociais.
+## 6. Pedido e atendimento
 
-## 6. Pedido, comprovante e atendimento
-
-O cliente cria conta, escolhe o serviço e cria o pedido com identificador único. Paga o Pix e anexa comprovante privado em imagem ou PDF (até 10 MB). O pedido permanece pendente. Há alternativas de envio pelo e-mail e, se configurado, WhatsApp; informar envio externo também não aprova pagamento.
-
-Em Pedidos ou Pagamentos, abra o pedido e o comprovante. Confira o **crédito efetivo no Nubank**, valor e pagador. Aprove informando o identificador real da transferência, ou rejeite com motivo. Uma referência bancária não pode aprovar dois pedidos. O histórico registra decisão, responsável, data e motivo. Depois da rejeição o pedido continua pendente, permitindo nova comprovação e revisão.
+O cliente confirma a conta, escolhe a leitura e abre o checkout pelo pedido. O retorno ao site permite conferir o estado. Apenas a aprovação verificada na API do Mercado Pago libera a agenda. Em caso de atraso, consulte o ID do pagamento em /admin/mercadopago. A revisão de comprovantes em Pedidos aplica-se exclusivamente ao Pix direto anterior.
 
 Após aprovação, o cliente recebe notificação interna e pode clicar **Agendar minha consulta** na sua conta. A plataforma cria um link individual, vinculado à conta, de uso único e válido por 48 horas. Novo link revoga o anterior; o banco guarda somente hash. O administrador também pode gerar um link para encaminhar, mas não é necessário enviar e-mail para liberar a agenda.
 
@@ -103,7 +92,7 @@ Solicitações de acesso, correção e exclusão ficam em Suporte e privacidade.
 
 ## 10. Verificação antes de publicar
 
-Siga [VALIDACAO.md](VALIDACAO.md) e o [guia Cloudflare](CLOUDFLARE.md). Teste em homologação cadastro, confirmação de e-mail, login/logout, Pix original, upload, aprovação/rejeição, dois clientes disputando horário, privacidade de arquivos, remarcação, emergência e reembolso. Os testes locais não substituem a integração na sua conta hospedada. Publique somente com autorização do responsável.
+Siga [VALIDACAO.md](VALIDACAO.md) e o [guia Cloudflare](CLOUDFLARE.md). Teste em homologação cadastro, confirmação de e-mail, login/logout, Checkout Pro, envio de arquivos privados, aprovação verificada e recusa, dois clientes disputando horário, privacidade de arquivos, remarcação, emergência e reembolso. Os testes locais não substituem a integração na sua conta hospedada. Publique somente com autorização do responsável.
 
 ## 11. Apresentação, capacidade e limites
 

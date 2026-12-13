@@ -1,3 +1,9 @@
+# Checkout Pro
+
+A revisão 4a9a2b8 está publicada. A etapa seguinte introduz a migration 008, cobrança por pedido, verificação no servidor e tratamento de devoluções. Veja [estado atualizado e testes](PUBLICACAO-2026-12-13.md), [ativação](MERCADO-PAGO.md) e [arquivos modificados](../../ARQUIVOS-ALTERADOS.txt).
+
+## Registro anterior à publicação
+
 # Revisão comercial — 13/12/2026
 
 Base bea49b2, branch local feat/homologacao-comercial-tarotify. Sem push/deploy ou SQL remoto. O relatório RELATORIO-ENTREGA.md distingue entrega, configuração e homologação.

@@ -1,11 +1,81 @@
-TAROTIFY — REVISÃO LOCAL DE 13/12/2026
-Branch: feat/homologacao-comercial-tarotify
-Base: bea49b2ebaffe6fc51080a69d55ed80c7493c58c
-Sem push, deploy ou migration remota nesta revisão.
-Migrations novas: 006/007; 001–005 e seed preservados.
-Relatório: app/docs/RELATORIO-ENTREGA.md
+TAROTIFY • 13/12/2026
 
-Arquivos adicionados/modificados em relação à base:
+Consulte app/docs/PUBLICACAO-2026-12-13.md para o estado de cada etapa.
+
+Etapa Checkout Pro e migration 008 a partir de 4a9a2b8 • 71 arquivos
+ARQUIVOS-ALTERADOS.txt
+README.md
+app/.env.example
+app/README.md
+app/docs/ALTERACOES.md
+app/docs/BACKUP-E-RESTAURACAO.md
+app/docs/CHECKLIST-LANCAMENTO.md
+app/docs/CLOUDFLARE.md
+app/docs/CONFIGURACAO.md
+app/docs/ESTADO-PUBLICACAO.txt
+app/docs/GUIA-DE-HOMOLOGACAO.md
+app/docs/MANUAL-ADMINISTRADOR.md
+app/docs/MERCADO-PAGO.md
+app/docs/PUBLICACAO-2026-12-13.md
+app/docs/RELATORIO-ENTREGA.md
+app/docs/SEGURANCA.md
+app/docs/VALIDACAO.md
+app/src/app/[page]/page.tsx
+app/src/app/admin/[section]/page.tsx
+app/src/app/admin/diagnostico/page.tsx
+app/src/app/admin/layout.tsx
+app/src/app/admin/mercadopago/page.tsx
+app/src/app/admin/page.tsx
+app/src/app/admin/pedidos/[id]/page.tsx
+app/src/app/api/action/route.ts
+app/src/app/api/manage/route.ts
+app/src/app/api/payments/mercadopago/checkout/route.ts
+app/src/app/api/payments/mercadopago/reconcile/route.ts
+app/src/app/api/payments/mercadopago/webhook/route.ts
+app/src/app/consultas/[slug]/page.tsx
+app/src/app/consultas/page.tsx
+app/src/app/conta/pedidos/[id]/page.tsx
+app/src/app/contratar/[slug]/page.tsx
+app/src/app/page.tsx
+app/src/components/admin-forms.tsx
+app/src/components/admin/mercadopago-reconcile.tsx
+app/src/components/admin/order-management.tsx
+app/src/components/admin/sections.tsx
+app/src/components/checkout-form.tsx
+app/src/components/customer/order-timeline.tsx
+app/src/components/payments/mercadopago-checkout.tsx
+app/src/components/service-catalog.tsx
+app/src/lib/mercadopago-validation.ts
+app/src/lib/mercadopago.ts
+app/src/lib/platform.ts
+app/src/lib/site.ts
+app/supabase/migrations/202612130008_mercadopago_checkout.sql
+app/tests/components/flows.spec.ts
+app/tests/integration/database.mjs
+app/tests/integration/mercadopago.mjs
+app/tests/unit/mercadopago.test.ts
+cancelamento.html
+consultas.html
+consultas/a-chave-dos-caminhos.html
+consultas/alem-do-silencio.html
+consultas/consulta-completa.html
+consultas/destino-profissional.html
+consultas/duas-perguntas.html
+consultas/entre-dois-caminhos.html
+consultas/espelho-da-alma.html
+consultas/mandala-anual.html
+consultas/mandala-mensal.html
+consultas/portal-das-estrelas.html
+consultas/quebra-de-ciclos.html
+consultas/templo-de-afrodite.html
+consultas/tres-perguntas.html
+consultas/uma-pergunta.html
+index.html
+perguntas-frequentes.html
+politica-de-privacidade.html
+termos-de-uso.html
+
+Publicação 4a9a2b8 e migrations 006 e 007 desde bea49b2 • 66 arquivos
 ARQUIVOS-ALTERADOS.txt
 README.md
 app/.dev.vars.example

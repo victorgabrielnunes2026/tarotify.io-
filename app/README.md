@@ -1,8 +1,8 @@
 # Tarotify — consultas, Pix e agenda
 
-Aplicação Next.js + Supabase, adaptada para **Cloudflare Workers com OpenNext**. Preserve o diretório `app/` no repositório e o domínio `tarotify.site`. Atendimento exclusivamente por **foto + áudio**, com agendamento na plataforma após aprovação manual do Pix Nubank. Emergências custam **50% a mais** e exigem autorização prévia de disponibilidade.
+Aplicação Next.js + Supabase, adaptada para **Cloudflare Workers com OpenNext**. Preserve o diretório `app/` no repositório e o domínio `tarotify.site`. Atendimento exclusivamente por **foto + áudio**, com agendamento na plataforma após confirmação verificada do Mercado Pago. Emergências custam **50% a mais** e exigem autorização prévia de disponibilidade.
 
-Revisão local de 12/12/2026: **não publicada**. Base hospedada: bea49b2, com migrations 001–005 já aplicadas. Novas migrations: somente 006/007, após autorização. [Relatório desta revisão](docs/RELATORIO-ENTREGA.md).
+Atualização de 13/12/2026: Checkout Pro preparado, desativado até configurar a aplicação e os segredos. [Estado da publicação](docs/PUBLICACAO-2026-12-13.md) · [Ativar Mercado Pago](docs/MERCADO-PAGO.md).
 
 ## Comece aqui
 
@@ -26,9 +26,11 @@ npm run check:cloudflare
 npm run test:cloudflare
 ```
 
-O sistema inclui autenticação, pedidos, comprovantes privados, revisão manual, agenda transacional, painel, notificações internas, relatórios CSV, reembolsos registrados e entrega privada. Nenhuma API bancária paga é necessária. Os arquivos HTML da raiz são uma vitrine legada: o sistema completo está em `app/` e não funciona no GitHub Pages.
+O sistema inclui autenticação, pedidos, Checkout Pro, revisão manual apenas de Pix anteriores, agenda transacional, painel, notificações internas, relatórios CSV, reembolsos registrados e entrega privada. O Mercado Pago cobra taxas por transação; nenhum plano pago foi contratado. Os arquivos HTML da raiz são uma vitrine legada: o sistema completo está em `app/` e não funciona no GitHub Pages.
 
-**Não faça merge/publicação antes de aplicar e homologar as migrations novas.** Esta entrega não executa deploy, migração remota ou alteração de DNS. Nenhuma chave `service_role` é utilizada. Contatos: tarotify7@gmail.com e [redes sociais](https://www.instagram.com/tarotify__/).
+Antes de publicar a atualização do Checkout Pro, confira a migration 008 e a configuração da Cloudflare. A conciliação exige SUPABASE_SECRET_KEY exclusivamente no servidor.
+
+Contatos: tarotify7@gmail.com e [redes sociais](https://www.instagram.com/tarotify__/).
 
 - [Manual administrativo](docs/MANUAL-ADMINISTRADOR.md)
 - [Segurança](docs/SEGURANCA.md)

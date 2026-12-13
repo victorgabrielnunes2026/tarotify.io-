@@ -70,7 +70,16 @@ export default async function AdminOrder({
           Emergência: valor normal +50%, total {money(o.amount_cents)}.
         </p>
       )}
-      {o.status === "pending" && <PaymentReview order={o} />}
+      {o.payment_provider === "mercadopago" && (
+        <p className="info-box">
+          Mercado Pago · {payment?.provider_status || "Aguardando pagamento"}. A
+          aprovação é feita pela conciliação verificada. Devoluções devem ser
+          realizadas no Mercado Pago.
+        </p>
+      )}
+      {o.status === "pending" && o.payment_provider !== "mercadopago" && (
+        <PaymentReview order={o} />
+      )}
       <OrderManagement order={o} />
       <OrderAdminActions order={o} />
       {appointments?.map((a) => (

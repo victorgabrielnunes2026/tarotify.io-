@@ -23,7 +23,13 @@ Supabase recomenda exportações regulares e cópias externas no Free; backups d
 
 Crie destino isolado autorizado, com custos revisados. Restaure estrutura/dados conforme guia do Supabase e não sobrescreva schemas gerenciados indiscriminadamente. Reponha objetos preservando os caminhos. Confira extensões, grants, RLS, triggers, funções, índices, usuários confirmados, vínculos e ausência de órfãos. Configure Auth/URLs/SMTP próprios do destino, sem enviar mensagens a clientes reais. Teste acesso de dois clientes, pagamentos, token e sobreposição. Documente contagens e checksums, não dados privados, no relatório.
 
-## Rollback da revisão
+## Interromper vendas depois da 008
+
+Feche novas vendas em /admin/mercadopago. Mantenha o webhook e os segredos de execução disponíveis para conciliar pagamentos em andamento. Verifique também as preferências já emitidas e os eventos pendentes no Mercado Pago. Em caso de falha de credenciais, proteja e substitua o segredo comprometido e concilie os eventos afetados.
+
+A versão anterior 4a9a2b8 não processa notificações do Mercado Pago. A 008 revoga a criação de pedidos antigos. Reverter somente o Worker para f9a8e092 não reabre vendas com segurança. Preserve o banco, os eventos e as reservas. Prefira um ajuste incremental que mantenha a conciliação e valide o estado dos pedidos antes de reabrir. Nunca apague a 008 para desfazer um deploy.
+
+## Histórico de reversão da revisão 006 e 007
 
 Base anterior: `bea49b2ebaffe6fc51080a69d55ed80c7493c58c`. Antes da publicação, basta manter a revisão local sem merge/deploy. Depois de publicada, interrompa a abertura comercial se um controle essencial falhar e preserve dados/evidências.
 

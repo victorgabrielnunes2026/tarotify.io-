@@ -1,12 +1,16 @@
+> Atualização de 13/12/2026: para novos pagamentos, siga [MERCADO-PAGO.md](MERCADO-PAGO.md). As referências a Pix direto/conferência manual abaixo são do fluxo anterior. A conciliação Checkout Pro usa uma chave Supabase privada **somente no servidor**, nunca no frontend. Consulte o [estado da publicação](PUBLICACAO-2026-12-13.md); registros de testes anteriores são históricos.
+
 # Segurança e privacidade
 
 Revisão de 12/12/2026. Achados classificados em [AUDITORIA.md](AUDITORIA.md); testes e limites em [VALIDACAO.md](VALIDACAO.md). Não equivale a certificação, pentest independente ou conformidade jurídica integral.
 
 ## Fronteiras de confiança
 
-Auth identifica usuários; servidor usa getUser e cookie SSR. Painel e APIs verificam administrador e banco exige admin_profiles mais confirmação de e-mail. Atribuição é manual por UUID. Chave publishable é pública por desenho; RLS e RPCs são a autorização, não o sigilo dessa chave. Service_role e senhas não são usadas no frontend nem necessárias ao runtime da aplicação.
+Auth identifica usuários; servidor usa getUser e cookie SSR. Painel e APIs verificam administrador e banco exige admin_profiles mais confirmação de e-mail. Atribuição é manual por UUID. Chave publishable é pública por desenho; RLS e RPCs são a autorização, não o sigilo dessa chave. A chave privilegiada do Supabase fica em segredo de execução do Worker para funções específicas de checkout e conciliação. Não a inclua em builds públicos, mensagens, logs ou no navegador. Os módulos do servidor verificam o titular ou o administrador antes de operações iniciadas pelo usuário.
 
-Entradas monetárias não comandam preço de pedido. place_order_v2 calcula valores/50% no PostgreSQL e preserva snapshots. Somente administrador confirma crédito, com referência única, após conferência bancária. Recibo nunca aprova. Links de agenda vinculam conta/pedido, guardam hash, expiram em 48h e são consumidos atomicamente. Locks e exclusão GiST impedem reservas sobrepostas, inclusive simultâneas; remarcação falha mantém reserva original.
+place_order_checkout calcula o preço e o adicional de 50% no PostgreSQL. A assinatura HMAC da notificação e a consulta autenticada do pagamento protegem a conciliação. A validação cobre recebedor, ambiente, BRL, referência, metadados e valor. A aprovação manual fica restrita ao Pix anterior. Repetições, pagamentos adicionais, devoluções e eventos atrasados têm tratamento no banco.
+
+Links de agenda vinculam conta/pedido, guardam hash, expiram em 48h e são consumidos atomicamente. Locks e exclusão GiST impedem reservas sobrepostas, inclusive simultâneas; remarcação falha mantém reserva original.
 
 Buckets consultations, receipts e pix-qr são privados. Cada consulta de arquivo exige titular ou admin conforme RLS; entrega requer conclusão. URLs assinadas são capacidades temporárias e podem funcionar até expirar após compartilhamento: não enviar a terceiros nem registrar em logs. Links de entrega duram cinco minutos, comprovante/QR um minuto. Limites: entrega 20 MB, comprovante 10 MB, QR 5 MB/1 milhão de pixels. Cabeçalho/MIME não substituem antivírus. Imagens QR são decodificadas sem seguir URLs embutidas; igualdade técnica não comprova favorecido ou recebimento.
 

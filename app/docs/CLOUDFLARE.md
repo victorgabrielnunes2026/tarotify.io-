@@ -1,3 +1,5 @@
+> Atualização de 13/12/2026: para novos pagamentos, siga [MERCADO-PAGO.md](MERCADO-PAGO.md). As referências a Pix direto/conferência manual abaixo são do fluxo anterior. A conciliação Checkout Pro usa uma chave Supabase privada **somente no servidor**, nunca no frontend. Consulte o [estado da publicação](PUBLICACAO-2026-12-13.md); registros de testes anteriores são históricos.
+
 # Cloudflare Workers, GitHub Desktop e domínio
 
 ## Arquitetura preservada
@@ -58,7 +60,7 @@ npm run cf:preview
 
 Variáveis `NEXT_PUBLIC_*` são públicas e incorporadas no build. Mudá-las exige reconstrução. Configure-as nas variáveis de **Builds** e nas **Variables and Secrets** do Worker; somente configurar runtime não corrige um bundle já construído com outro projeto. Não coloque segredos em `NEXT_PUBLIC_*` ou em `wrangler.jsonc`. O validador de deploy recusa chaves secretas e URLs públicas inválidas sem imprimir seus valores.
 
-O script de deploy precisa enxergar as três variáveis públicas no ambiente onde é executado. A integração Builds deve fornecê-las. Para CLI local, o validador carrega os arquivos de ambiente pelo `@next/env`, incluindo `.env.local`. Use a configuração de produção correta no momento da publicação autorizada; não cole segredos no histórico. Não há necessidade de service_role em nenhuma etapa da aplicação.
+O script de deploy precisa enxergar as três variáveis públicas no ambiente onde é executado. A integração Builds deve fornecê-las. Para CLI local, o validador carrega os arquivos de ambiente pelo `@next/env`, incluindo `.env.local`. Use a configuração de produção correta no momento da publicação autorizada; não cole segredos no histórico. Para habilitar pagamentos, grave SUPABASE_SECRET_KEY, MERCADOPAGO_ACCESS_TOKEN e MERCADOPAGO_WEBHOOK_SECRET como segredos de execução no Worker. Veja as demais variáveis em [Mercado Pago](MERCADO-PAGO.md#3-cloudflare-workers).
 
 ## Configuração do Worker existente
 

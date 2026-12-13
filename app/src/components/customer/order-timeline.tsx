@@ -37,7 +37,9 @@ export function OrderTimeline({
   const labels = [
     "Pedido realizado",
     "Aguardando pagamento",
-    "Comprovante recebido",
+    order.payment_provider === "mercadopago"
+      ? "Validação pelo Mercado Pago"
+      : "Comprovante recebido",
     "Pagamento confirmado",
     "Aguardando agendamento",
     "Atendimento agendado",
@@ -56,7 +58,10 @@ export function OrderTimeline({
           >
             <span>{label}</span>
             <small>
-              {i === 2 && !order.receipt_notified_at && stage > 2
+              {i === 2 &&
+              order.payment_provider !== "mercadopago" &&
+              !order.receipt_notified_at &&
+              stage > 2
                 ? "Envio não registrado na plataforma"
                 : i < stage
                   ? "Etapa ultrapassada"

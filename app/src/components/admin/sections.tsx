@@ -47,127 +47,137 @@ export async function AdvancedAdminSection({
       throw new Error("Erro ao carregar configuração Pix.");
     return (
       <>
-        <h1>Configuração Pix Nubank</h1>
+        <h1>Emergências e Pix anterior</h1>
         <p>
-          Cadastre códigos reais gerados no seu banco, com valor exato e
-          favorecido conferido. Os pagamentos são aprovados manualmente.
+          Habilite a modalidade em Serviços e{" "}
+          <a href="#emergencias">autorize o cliente</a> para uma leitura
+          específica.
         </p>
-        <ManageForm
-          title="Chave e disponibilidade do Pix"
-          op="payment_settings"
-          description="A chave fica restrita à administração. O cliente recebe o código Copia e Cola do pedido. Desativar Pix impede novas contratações; pedidos já criados preservam os dados originais."
-          fields={[
-            {
-              name: "p_key",
-              label: "Chave Pix",
-              value: settings.data.pix_key,
-              max: 200,
-            },
-            {
-              name: "p_active",
-              label: "Receber novos pedidos por Pix",
-              type: "checkbox",
-              value: settings.data.active,
-            },
-            {
-              name: "p_instructions",
-              label: "Instruções gerais de pagamento",
-              type: "textarea",
-              value: settings.data.instructions,
-              max: 2000,
-            },
-          ]}
-        />
-        {services.data.map((s) => {
-          const pi = instructions.data.find((x) => x.service_id === s.id);
-          return (
-            <details className="admin-disclosure" key={s.id}>
-              <summary>
-                {s.name} · {money(s.price_cents)}
-              </summary>
-              <ManageForm
-                title="Códigos e instruções do serviço"
-                op="pix"
-                fixed={{ p_service: s.id }}
-                fields={[
-                  {
-                    name: "p_beneficiary",
-                    label: "Nome do favorecido no banco",
-                    value: pi?.beneficiary || "",
-                    required: true,
-                    max: 120,
-                  },
-                  {
-                    name: "p_payload",
-                    label: `Copia e Cola normal · ${money(s.price_cents)}`,
-                    type: "textarea",
-                    value: pi?.pix_payload || "",
-                    max: 1024,
-                  },
-                  {
-                    name: "p_active",
-                    label: "Pix ativo para este serviço",
-                    type: "checkbox",
-                    value: pi?.active ?? false,
-                  },
-                  {
-                    name: "p_emergency",
-                    label: `Copia e Cola de emergência · ${money(Math.round(s.price_cents * 1.5))}`,
-                    type: "textarea",
-                    value: pi?.emergency_payload || "",
-                    max: 1024,
-                  },
-                  {
-                    name: "p_enabled",
-                    label:
-                      "Permitir emergência após autorização de disponibilidade",
-                    type: "checkbox",
-                    value: s.emergency_enabled,
-                  },
-                  {
-                    name: "p_instructions",
-                    label: "Instruções deste serviço",
-                    type: "textarea",
-                    value: pi?.instructions || "",
-                    max: 2000,
-                  },
-                ]}
-              />
-              <p>
-                Salve os códigos primeiro. Depois envie a imagem correspondente
-                do Nubank. A imagem deve conter exatamente o mesmo valor e
-                destino do Copia e Cola. Alterar o código remove a associação da
-                imagem para novos pedidos.
-              </p>
-              <PaymentFileUpload kind="qr" id={s.id} />
-              {pi?.qr_path && (
-                <a
-                  className="text-link"
-                  href={`/api/payment-files?kind=qr&id=${s.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Ver QR normal cadastrado
-                </a>
-              )}
-              {s.emergency_enabled && (
-                <>
-                  <PaymentFileUpload kind="qr" id={s.id} emergency />
-                  {pi?.emergency_qr_path && (
-                    <a
-                      className="text-link"
-                      href={`/api/payment-files?kind=qr&id=${s.id}&emergency=1`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Ver QR de emergência
-                    </a>
-                  )}
-                </>
-              )}
-            </details>
-          );
-        })}
+        <details>
+          <summary>Configuração antiga do Pix direto</summary>
+          <p>
+            Cadastre códigos reais gerados no seu banco, com valor exato e
+            favorecido conferido. Esta configuração é legada. Novas contratações
+            usam o Checkout Pro do Mercado Pago.
+          </p>
+          <ManageForm
+            title="Chave e disponibilidade do Pix"
+            op="payment_settings"
+            description="A chave fica restrita à administração. O cliente recebe o código Copia e Cola do pedido. Este controle antigo não altera o Checkout Pro."
+            fields={[
+              {
+                name: "p_key",
+                label: "Chave Pix",
+                value: settings.data.pix_key,
+                max: 200,
+              },
+              {
+                name: "p_active",
+                label: "Pix direto legado",
+                type: "checkbox",
+                value: settings.data.active,
+              },
+              {
+                name: "p_instructions",
+                label: "Instruções gerais de pagamento",
+                type: "textarea",
+                value: settings.data.instructions,
+                max: 2000,
+              },
+            ]}
+          />
+          {services.data.map((s) => {
+            const pi = instructions.data.find((x) => x.service_id === s.id);
+            return (
+              <details className="admin-disclosure" key={s.id}>
+                <summary>
+                  {s.name} · {money(s.price_cents)}
+                </summary>
+                <ManageForm
+                  title="Códigos e instruções do serviço"
+                  op="pix"
+                  fixed={{ p_service: s.id }}
+                  fields={[
+                    {
+                      name: "p_beneficiary",
+                      label: "Nome do favorecido no banco",
+                      value: pi?.beneficiary || "",
+                      required: true,
+                      max: 120,
+                    },
+                    {
+                      name: "p_payload",
+                      label: `Copia e Cola normal · ${money(s.price_cents)}`,
+                      type: "textarea",
+                      value: pi?.pix_payload || "",
+                      max: 1024,
+                    },
+                    {
+                      name: "p_active",
+                      label: "Pix ativo para este serviço",
+                      type: "checkbox",
+                      value: pi?.active ?? false,
+                    },
+                    {
+                      name: "p_emergency",
+                      label: `Copia e Cola de emergência · ${money(Math.round(s.price_cents * 1.5))}`,
+                      type: "textarea",
+                      value: pi?.emergency_payload || "",
+                      max: 1024,
+                    },
+                    {
+                      name: "p_enabled",
+                      label:
+                        "Permitir emergência após autorização de disponibilidade",
+                      type: "checkbox",
+                      value: s.emergency_enabled,
+                    },
+                    {
+                      name: "p_instructions",
+                      label: "Instruções deste serviço",
+                      type: "textarea",
+                      value: pi?.instructions || "",
+                      max: 2000,
+                    },
+                  ]}
+                />
+                <p>
+                  Salve os códigos primeiro. Depois envie a imagem
+                  correspondente do Nubank. A imagem deve conter exatamente o
+                  mesmo valor e destino do Copia e Cola. Alterar o código remove
+                  a associação da imagem para novos pedidos.
+                </p>
+                <PaymentFileUpload kind="qr" id={s.id} />
+                {pi?.qr_path && (
+                  <a
+                    className="text-link"
+                    href={`/api/payment-files?kind=qr&id=${s.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ver QR normal cadastrado
+                  </a>
+                )}
+                {s.emergency_enabled && (
+                  <>
+                    <PaymentFileUpload kind="qr" id={s.id} emergency />
+                    {pi?.emergency_qr_path && (
+                      <a
+                        className="text-link"
+                        href={`/api/payment-files?kind=qr&id=${s.id}&emergency=1`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Ver QR de emergência
+                      </a>
+                    )}
+                  </>
+                )}
+              </details>
+            );
+          })}
+        </details>
+        <h2 id="emergencias">Autorizações de emergência</h2>
         <ManageForm
           title="Autorizar emergência por identificador"
           description="Para clientes fora da lista recente. Copie o identificador exibido na área Clientes."
@@ -393,7 +403,7 @@ export async function AdvancedAdminSection({
           <h2>Atendimento Tarotify</h2>
           <p>
             Consultas somente por foto + áudio. Agendamento após confirmação
-            manual do pagamento. Emergências têm acréscimo de 50%.
+            verificada do pagamento. Emergências têm acréscimo de 50%.
           </p>
           <p>Contato: tarotify7@gmail.com · redes sociais: @tarotify__</p>
           <p>Fuso horário: America/Sao_Paulo.</p>

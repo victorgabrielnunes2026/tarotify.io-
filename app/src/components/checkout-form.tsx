@@ -9,9 +9,11 @@ import { action } from "./platform-ui";
 export function CheckoutForm({
   service,
   email,
+  enabled = true,
 }: {
   service: Service;
   email: string;
+  enabled?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -23,6 +25,7 @@ export function CheckoutForm({
       className="platform-form"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (!enabled) return;
         setBusy(true);
         setError("");
         const f = new FormData(e.currentTarget);
@@ -64,8 +67,9 @@ export function CheckoutForm({
           áudio e foto.
         </p>
         <p>
-          Primeiro, crie o pedido. Depois do Pix e da conferência manual, você
-          poderá escolher o horário disponível na sua conta, aqui na plataforma.
+          Primeiro, crie o pedido. Depois do pagamento pelo Mercado Pago e da
+          confirmação verificada, você poderá escolher o horário disponível na
+          sua conta, aqui na plataforma.
         </p>
       </div>
       <div className="info-box">
@@ -85,7 +89,7 @@ export function CheckoutForm({
           Confirme a disponibilidade pelo e-mail ou pelas redes sociais antes de
           contratar uma emergência. A administração precisa autorizar a
           modalidade para sua conta. O agendamento continua sendo feito pela
-          plataforma após aprovação do Pix.
+          plataforma após aprovação do pagamento.
         </p>
         {!service.emergency_enabled && (
           <p>Emergência indisponível para contratação neste momento.</p>
@@ -136,8 +140,8 @@ export function CheckoutForm({
           <Link href="/politica-de-privacidade" target="_blank">
             política de privacidade
           </Link>
-          . Entendo que o agendamento depende da confirmação manual do pagamento
-          e que a entrega é por áudio e foto.
+          . Entendo que o agendamento depende da confirmação verificada do
+          pagamento e que a entrega é por áudio e foto.
         </span>
       </label>
       {error && (
@@ -145,8 +149,14 @@ export function CheckoutForm({
           {error}
         </p>
       )}
-      <Button disabled={busy}>
-        {busy ? "Criando seu pedido…" : "Continuar para o Pix"}
+      {!enabled && (
+        <p role="status" className="info-box">
+          O Checkout Pro está em configuração. As contratações serão liberadas
+          após a ativação do Mercado Pago. Fale por e-mail ou redes sociais.
+        </p>
+      )}
+      <Button disabled={busy || !enabled}>
+        {busy ? "Criando seu pedido…" : "Criar pedido para pagamento"}
       </Button>
     </form>
   );

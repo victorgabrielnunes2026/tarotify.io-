@@ -1,6 +1,8 @@
+> Atualização de 13/12/2026: para novos pagamentos, siga [MERCADO-PAGO.md](MERCADO-PAGO.md). As referências a Pix direto/conferência manual abaixo são do fluxo anterior. A conciliação Checkout Pro usa uma chave Supabase privada **somente no servidor**, nunca no frontend. Consulte o [estado da publicação](PUBLICACAO-2026-12-13.md); registros de testes anteriores são históricos.
+
 # Tarotify — relatório da revisão de 13/12/2026
 
-Código em `app/`, branch local `feat/homologacao-comercial-tarotify`, baseada em `bea49b2ebaffe6fc51080a69d55ed80c7493c58c`. **Esta revisão não foi enviada ao GitHub nem publicada.** Nenhum SQL remoto, DNS, plano pago, e-mail real ou pagamento foi executado. O site hospedado conserva a versão anterior.
+Código em `app/`, branch local `feat/homologacao-comercial-tarotify`, baseada em `bea49b2ebaffe6fc51080a69d55ed80c7493c58c`. A tabela abaixo registra a revisão local antes da publicação de 4a9a2b8. Consulte o [relatório atualizado](PUBLICACAO-2026-12-13.md) para a publicação, banco e Checkout Pro.
 
 ## Estado dos recursos
 

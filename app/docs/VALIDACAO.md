@@ -1,6 +1,12 @@
+> Atualização de 13/12/2026: para novos pagamentos, siga [MERCADO-PAGO.md](MERCADO-PAGO.md). As referências a Pix direto/conferência manual abaixo são do fluxo anterior. A conciliação Checkout Pro usa uma chave Supabase privada **somente no servidor**, nunca no frontend. Consulte o [estado da publicação](PUBLICACAO-2026-12-13.md); registros de testes anteriores são históricos.
+
 # Validação da entrega — 13/12/2026
 
-## Resultados executados localmente
+## Checkout Pro
+
+Foram aprovados 118 testes de banco, 40 unitários, 30 no Worker local e 12 de componentes. Build OpenNext, simulação do Wrangler, verificação de tipos e lint concluídos. Consulte [publicação e limites da validação](PUBLICACAO-2026-12-13.md).
+
+## Resultados anteriores ao Checkout Pro
 
 | Verificação | Resultado |
 |---|---|

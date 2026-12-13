@@ -143,7 +143,7 @@ export default async function Home() {
                 {
                   icon: Instagram,
                   title: "Pague e agende na plataforma",
-                  text: "Escolha a consulta → pague por Pix → envie o comprovante → aguarde a confirmação manual → agende na plataforma → receba foto e áudio.",
+                  text: "Escolha a consulta → pague pelo Mercado Pago → aguarde a confirmação verificada → agende na plataforma → receba foto e áudio.",
                 },
                 {
                   icon: Moon,
