@@ -1,8 +1,28 @@
 # SMTP e mensagens comerciais
 
-A Tarotify tem uma conta gratuita no Resend. O subdomínio `auth.tarotify.site` foi cadastrado na região de São Paulo. A verificação de DNS e a ativação do SMTP estão pendentes. Nenhuma mensagem foi enviada nesta etapa.
+## Situação em 14/12/2026
 
-### Ativação do Resend
+O Resend verificou `auth.tarotify.site` e habilitou o envio na região de São Paulo. A Cloudflare publicou os três registros de envio abaixo. Os registros do domínio principal, o Worker e os servidores de nomes foram preservados.
+
+| Nome relativo a tarotify.site | Tipo | Conteúdo |
+| --- | --- | --- |
+| resend._domainkey.auth | TXT | Chave pública DKIM conferida no painel do Resend |
+| rsend.auth | CNAME | rsend-sae1.forge.rmta.net |
+| send.auth | CNAME | send.forge.rmta.net |
+
+Os dois CNAME usam **DNS only**. O Supabase confirmou a atualização do SMTP e manteve a configuração após recarregar o painel. A chave tem permissão de envio apenas para `auth.tarotify.site`. O Supabase indicou um limite inicial de 30 e-mails por hora ao ativar o SMTP personalizado. Os limites do Resend também se aplicam.
+
+O Resend registrou a entrega de uma única prévia de **Tarotify | Teste de entrega de e-mail**, enviada pelo editor para o endereço autorizado. O rascunho privado **Tarotify - Teste de entrega** ficou sem publicação. A entrega confirma a aceitação pelo servidor de destino. A prévia não passou pelo Supabase e não comprova leitura, chegada à caixa principal ou funcionamento dos links do site.
+
+### Próxima validação pelo titular
+
+1. Abra [Entrar](https://tarotify.site/entrar), escolha **Criar uma conta** e cadastre o e-mail do titular com uma senha privada.
+2. Abra a confirmação no mesmo navegador, verifique o retorno ao site e confira a conta confirmada no Supabase. Em caso de falha, compare os registros do Supabase Auth com o histórico do Resend. Não compartilhe links, códigos ou senhas.
+3. Use **Esqueci minha senha** para verificar a recuperação. A concessão de privilégios administrativos é separada do cadastro e exige confirmar o identificador da conta.
+
+### Referência para reconfiguração
+
+A configuração já foi aplicada ao projeto atual. Não repita a criação dos registros ou da chave durante a validação.
 
 1. Em Domains, abra `auth.tarotify.site` no Resend. Após autorização, copie para a zona `tarotify.site` na Cloudflare o TXT de assinatura e os dois CNAME de envio indicados pelo painel. Copie os valores atuais do provedor. Use **DNS only** nos CNAME. Preserve os registros do domínio principal, o Worker e os servidores de nomes.
 2. Confira os três registros no Resend e aguarde a verificação. Mantenha o rastreamento desativado para preservar os links de autenticação.
@@ -11,7 +31,7 @@ A Tarotify tem uma conta gratuita no Resend. O subdomínio `auth.tarotify.site` 
 
 ## Supabase Auth
 
-O SMTP padrão é restrito a testes e membros autorizados, com limite divulgado de duas mensagens/hora; custom SMTP funciona também no plano gratuito. Configure um fornecedor com franquia compatível. O plano gratuito do Resend tem limite de 3.000 mensagens por mês e 100 por dia. Nenhum plano pago foi contratado. Fontes: [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Resend](https://resend.com/pricing).
+O [SMTP padrão do Supabase](https://supabase.com/docs/guides/auth/testing-auth-flows) restringe destinatários à equipe e tem limite de duas mensagens por hora. A Tarotify usa SMTP personalizado. O plano gratuito do Resend tem limite de 3.000 mensagens por mês e 100 por dia. Nenhum plano pago foi contratado. Fontes: [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Resend](https://resend.com/pricing).
 
 1. Escolha o fornecedor, verifique franquia, remetente autorizado e políticas. Cadastre o domínio de envio seguindo exatamente os registros fornecidos. Preserve DNS do site; não duplique registros SPF nem remova MX/DMARC sem analisar. A zona anteriormente tinha SPF restritivo e MX nulo: remetente de domínio próprio exige revisão específica, não basta trocar o nome exibido.
 2. No Supabase → Authentication → Email/SMTP, configure host, porta, usuário, senha e endereço/nome do remetente. Senha SMTP fica ali; não vai no frontend, GitHub, wrangler.jsonc ou arquivo distribuído.

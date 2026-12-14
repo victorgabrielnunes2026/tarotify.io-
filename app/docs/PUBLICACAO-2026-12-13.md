@@ -1,5 +1,5 @@
 # Tarotify • Publicação e pagamentos
-13 de dezembro de 2026 · America/Sao_Paulo
+Publicação em 13/12/2026 · Atualização de e-mail em 14/12/2026 · America/Sao_Paulo
 
 ## O que está no ar
 
@@ -14,7 +14,8 @@ O [catálogo da Tarotify](https://tarotify.site/consultas) e o código do Checko
 | Site | Verificado sem sessão | A página inicial e o catálogo exibiram Mercado Pago. As 14 páginas de leitura responderam com HTTP 200 e exibiram Mercado Pago, foto e áudio e o adicional de 50% para emergência. A área do cliente, a contratação e a administração de pagamentos direcionaram para /entrar. |
 | Dados | Conferidos antes e depois | Zero pedidos, pagamentos e reservas. Nenhuma transação real ou lançamento fictício. |
 | Agenda semanal | Configurada e conferida no Supabase | Dez faixas ativas de segunda a sexta, das 08h às 12h e das 13h às 20h, no horário de Brasília. Mantido o intervalo existente de 10 minutos entre consultas. Sábado e domingo sem atendimento regular. |
-| E-mail | Aguardando verificação | Conta gratuita do Resend criada com Google e domínio de envio auth.tarotify.site adicionado na região de São Paulo. DNS pendente, SMTP personalizado desligado e nenhum teste de entrega enviado. |
+| E-mail | Domínio verificado e SMTP configurado | O Resend validou os três registros DNS de auth.tarotify.site. O Supabase manteve o remetente Tarotify <conta@auth.tarotify.site> após recarregar o painel. A chave é restrita ao envio pelo subdomínio. |
+| Teste de entrega | Entregue pelo Resend | Uma prévia foi aceita pelo servidor de destino. O envio partiu do editor do Resend. Cadastro, confirmação e recuperação de senha pelo Supabase ainda aguardam teste. |
 | Administração | Aguardando cadastro confirmado | O endereço indicado ainda não tinha conta na Tarotify no momento da consulta. Nenhum administrador autorizado. |
 | Mercado Pago | Aplicação criada | O painel confirmou a criação da Tarotify com Checkout Pro e API de Preferences, separada das outras integrações. A criação incluiu o aceite autorizado da [Declaração de Privacidade](https://www.mercadopago.com.br/privacidade) e dos [Termos e Condições](https://www.mercadopago.com.br/termos-e-condicoes). |
 | Notificações | URL de produção cadastrada | Somente o evento Pagamentos (legacy) foi selecionado. O painel confirmou o destino https://tarotify.site/api/payments/mercadopago/webhook e disponibilizou a assinatura. Nenhum evento de teste foi enviado para produção. |
@@ -39,7 +40,7 @@ As nove verificações acrescentadas exercitam o código de checkout e o recebim
 
 ## Antes de abrir vendas
 
-1. Configure o [SMTP do projeto](https://supabase.com/dashboard/project/byychxykyzmwxqtrxwqr/auth/smtp) para permitir o envio de confirmação aos clientes. O [envio padrão](https://supabase.com/docs/guides/auth/auth-smtp) é limitado à equipe do projeto. Verifique o cadastro e a recuperação de senha.
+1. Confira o [histórico de envios](https://resend.com/emails) e os registros do Supabase Auth durante o próximo cadastro real autorizado. Verifique a confirmação e a recuperação de senha no mesmo navegador. Preserve o SMTP já configurado.
 2. Cadastre o endereço administrativo indicado em [Entrar](https://tarotify.site/entrar) e confirme o e-mail antes de atribuir privilégios. Confira o UUID antes de conceder acesso. Revise os feriados e a duração das sete leituras novas, inicialmente de 30 minutos.
 3. A integração já está configurada em produção com vendas desativadas. Use um projeto Supabase e um Worker isolados para homologação, com credenciais de teste próprias. Preserve a separação entre produção e teste. O [guia de ativação](https://github.com/victorgabrielnunes2026/tarotify.io-/blob/508f36690273913ebeb2636f0f82496e6392c172/app/docs/MERCADO-PAGO.md) descreve a configuração original. Não repita a criação da aplicação ou das chaves.
 4. Teste um ambiente isolado antes de abrir as vendas. Confira recebedor, valor, Pix, pagamento pendente, devolução e disponibilidade após aprovação verificada. O Pix é pré-selecionado e o provedor pode oferecer outros meios habilitados na conta. Confira tarifas na conta antes de ativar. Nenhum plano pago foi contratado.

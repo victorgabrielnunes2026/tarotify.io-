@@ -1,3 +1,10 @@
+TAROTIFY • 14/12/2026
+
+Atualização da documentação após configurar o SMTP • sem nova migration ou deploy
+ARQUIVOS-ALTERADOS.txt
+app/docs/EMAILS.md
+app/docs/PUBLICACAO-2026-12-13.md
+
 TAROTIFY • 13/12/2026
 
 Consulte app/docs/PUBLICACAO-2026-12-13.md para o estado de cada etapa.
