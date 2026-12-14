@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, useRef } from "react";
+import { useState, useRef, useTransition } from "react";
 import Link from "next/link";
 import type { Service } from "@/lib/types";
 import { money } from "@/lib/utils";
@@ -12,11 +12,15 @@ export function CheckoutForm({
   catalog = [initial],
   email,
   enabled = true,
+  emergencyGrants,
+  contactEmail,
 }: {
   service: Service;
   catalog?: Service[];
   email: string;
   enabled?: boolean;
+  emergencyGrants: string[] | null;
+  contactEmail: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -31,6 +35,23 @@ export function CheckoutForm({
     new Map(units.map(({ reading }) => [reading.id, reading])).values(),
   );
   const multiple = units.length > 1;
+  const [refreshing, startRefresh] = useTransition();
+  const [checked, setChecked] = useState(false);
+  const authorized =
+    service.emergency_enabled && emergencyGrants?.includes(service.id);
+  const waiting = emergency && !authorized;
+  const emailLink =
+    "mailto:" +
+    contactEmail +
+    "?subject=" +
+    encodeURIComponent("Emergência · " + service.name) +
+    "&body=" +
+    encodeURIComponent(
+      "Olá! Gostaria de confirmar a disponibilidade para atendimento de emergência na leitura " +
+        service.name +
+        ".",
+    );
+
   const full = units.length >= 8;
   const total = units.reduce((sum, u) => sum + u.reading.price_cents, 0);
   const due = emergency ? Math.round(total * 1.5) : total;
@@ -47,7 +68,7 @@ export function CheckoutForm({
       className="platform-form"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!enabled || busy || due > 1500000) return;
+        if (!enabled || busy || waiting || refreshing || due > 1500000) return;
         setBusy(true);
         setError("");
         const f = new FormData(e.currentTarget);
@@ -153,6 +174,91 @@ export function CheckoutForm({
         {full && (
           <p role="status">Você atingiu o limite de 8 leituras por compra.</p>
         )}
+        {multiple ? (
+          <p>
+            O atendimento de emergência é individual. Mantenha uma só leitura no
+            carrinho para selecionar essa opção.
+          </p>
+        ) : service.emergency_enabled ? (
+          <div className={"urgency-choice" + (emergency ? " selected" : "")}>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={emergency}
+                disabled={busy}
+                onChange={(e) => {
+                  setEmergency(e.target.checked);
+                  setError("");
+                  setChecked(false);
+                }}
+              />
+              <span>
+                Atendimento de emergência <b>+50%</b>
+                <small>
+                  {money(service.price_cents)} +{" "}
+                  {money(
+                    Math.round(service.price_cents * 1.5) - service.price_cents,
+                  )}{" "}
+                  de acréscimo · Total{" "}
+                  {money(Math.round(service.price_cents * 1.5))}
+                </small>
+              </span>
+            </label>
+            {!emergency && (
+              <small>
+                Selecione para consultar a disponibilidade antes de pagar.
+              </small>
+            )}
+            {emergency &&
+              (authorized ? (
+                <p role="status">
+                  Emergência autorizada para esta leitura. A autorização vale
+                  para um pedido. Agende após a confirmação do pagamento.
+                </p>
+              ) : (
+                <>
+                  <p role="status">
+                    {refreshing
+                      ? "Verificando autorização…"
+                      : emergencyGrants === null
+                        ? "Não foi possível consultar sua autorização. Tente novamente."
+                        : checked
+                          ? "Ainda não há autorização para esta leitura."
+                          : "Aguardando autorização da Tarotify."}
+                  </p>
+                  <p>
+                    Confirme a disponibilidade por e-mail ou pelas redes
+                    sociais. Informe o e-mail da sua conta e o nome da leitura.
+                    Depois, verifique a autorização aqui. Nenhuma cobrança foi
+                    feita.
+                  </p>
+                  <div className="detail-actions">
+                    <a href={emailLink}>Solicitar por e-mail</a>
+                    <Link
+                      href="/contato"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Redes sociais
+                    </Link>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={refreshing}
+                      onClick={() => {
+                        setChecked(true);
+                        startRefresh(() => router.refresh());
+                      }}
+                    >
+                      Verificar autorização
+                    </Button>
+                  </div>
+                </>
+              ))}
+          </div>
+        ) : (
+          <p>Atendimento de emergência indisponível para esta leitura.</p>
+        )}
         <div className="cart-line cart-total" aria-live="polite">
           <span>Total a pagar</span>
           <strong>{money(due)}</strong>
@@ -167,36 +273,6 @@ export function CheckoutForm({
           por áudio e foto.
         </p>
       </div>
-      {multiple ? (
-        <p>
-          Para solicitar atendimento de emergência com acréscimo de 50%,
-          contrate uma leitura por vez.
-        </p>
-      ) : (
-        <div className="info-box">
-          <label className="checkbox-row">
-            <input
-              type="checkbox"
-              checked={emergency}
-              disabled={busy || !service.emergency_enabled}
-              onChange={(e) => setEmergency(e.target.checked)}
-            />
-            <span>
-              Atendimento de emergência · acréscimo de 50% (
-              {money(Math.round(service.price_cents * 1.5))})
-            </span>
-          </label>
-          <p>
-            Confirme a disponibilidade pelo e-mail ou pelas redes sociais antes
-            de contratar uma emergência. A administração precisa autorizar a
-            modalidade para sua conta. O agendamento continua sendo feito pela
-            plataforma após aprovação do pagamento.
-          </p>
-          {!service.emergency_enabled && (
-            <p>Emergência indisponível para contratação neste momento.</p>
-          )}
-        </div>
-      )}
       <label>
         Seu nome
         <input
@@ -278,8 +354,14 @@ export function CheckoutForm({
           após a ativação do Mercado Pago. Fale por e-mail ou redes sociais.
         </p>
       )}
-      <Button disabled={busy || !enabled || due > 1500000}>
-        {busy ? "Criando seu pedido…" : "Criar pedido para pagamento"}
+      <Button
+        disabled={busy || !enabled || waiting || refreshing || due > 1500000}
+      >
+        {busy
+          ? "Criando seu pedido…"
+          : waiting
+            ? "Aguardando autorização de emergência"
+            : "Criar pedido para pagamento"}
       </Button>
     </form>
   );

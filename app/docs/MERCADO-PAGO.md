@@ -14,6 +14,21 @@ Para pausar novos pedidos, desmarque **Aceitar novos pedidos** e salve. Mantenha
 
 **Estornos** são feitos no Mercado Pago. O estorno parcial acumulado é atribuído da última leitura para a primeira, em ordem de número de pedido. O sistema cancela as reservas atingidas, inclusive se o valor devolvido cobrir somente parte de uma leitura. Confira os casos marcados `partial_refund_requires_review` antes de combinar outra distribuição com o cliente. Um estorno integral ou uma contestação pode interromper todas as reservas da compra.
 
+## Atendimento de emergência
+
+Em **Administração → Serviços**, abra a leitura, marque **Permitir emergência com acréscimo de 50%** e salve. A opção é individual por serviço. Habilitar a seleção não concede autorização de compra.
+
+1. Com uma única leitura no carrinho, a pessoa marca **Atendimento de emergência** e confere o total. Por exemplo, uma leitura de R$ 7,00 passa a R$ 10,50.
+2. Se ainda não houver autorização, a pessoa pode abrir o e-mail ou as redes sociais. A seleção por si só não envia mensagens. Confirme se há atendimento disponível antes de autorizar.
+3. Em [Autorizações de emergência](https://tarotify.site/admin/pix#emergencias), escolha a conta e a leitura corretas. A autorização vale por 24 horas e para a criação de um único pedido.
+4. A pessoa clica em **Verificar autorização** e prossegue com o pedido. O banco revalida a autorização e recalcula o preço. O agendamento depende da confirmação do pagamento. Desmarcar a opção restaura o preço normal antes de criar o pedido.
+
+## Crédito e conta administrativa
+
+A conta administradora também pode iniciar o checkout dos próprios pedidos na área do cliente. No pedido, abra **Como pagar com cartão de crédito?** e clique em **Continuar para escolher crédito**. O atalho usa a mesma preferência do Mercado Pago. A seleção do meio e a autorização da cobrança ocorrem no provedor. A permissão administrativa da Tarotify não concede permissão especial para pagar ao próprio recebedor.
+
+Para testar a integração sem movimentar dinheiro, use o ambiente separado com [contas de teste de comprador e vendedor](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/test-accounts) e siga as [instruções de compra de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/integration-test/test-purchases). Não use os dados de um cartão real para simular pagamentos.
+
 ## Pix e cartões
 
 O cliente escolhe o meio no Mercado Pago. A Tarotify envia uma preferência por compra, sem pré-selecionar Pix nem excluir tipos ou bandeiras. Mantém o limite de uma parcela no crédito. O débito depende da elegibilidade do cartão e da transação. Se uma opção estiver ausente, confira os [meios de pagamento](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/additional-settings/payment-methods) disponíveis para a conta e os [custos do checkout](https://www.mercadopago.com.br/ferramentas-para-vender/check-out). Outros meios habilitados pelo provedor podem aparecer.

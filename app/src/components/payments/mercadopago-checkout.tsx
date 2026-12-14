@@ -35,6 +35,22 @@ export function MercadoPagoCheckout({
     <section className="platform-form">
       <h2>Pagamento pelo Mercado Pago</h2>
       <PaymentOptions />
+      <details className="credit-help">
+        <summary>Como pagar com cartão de crédito?</summary>
+        <p>
+          Abra o Mercado Pago e escolha cartão de crédito à vista, se
+          disponível. Confira o valor e o recebedor antes de confirmar. O botão
+          abre o mesmo checkout do pedido, com todas as formas disponíveis.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy || !enabled}
+          onClick={open}
+        >
+          {busy ? "Abrindo checkout…" : "Continuar para escolher crédito"}
+        </Button>
+      </details>
       <p>
         Informe os dados do cartão somente no Mercado Pago. A agenda será
         liberada neste pedido quando a Tarotify verificar a aprovação.

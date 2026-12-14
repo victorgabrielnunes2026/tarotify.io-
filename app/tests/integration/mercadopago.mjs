@@ -452,19 +452,21 @@ export async function testMercadoPago({
   for (const [type, method, paymentId] of [
     ["bank_transfer", "pix", 81234],
     ["credit_card", "visa", 81235],
+    ["credit_card", "master", 81237],
     ["debit_card", "debvisa", 81236],
   ]) {
     await exerciseCheckout({
       owner,
       user,
       backend,
-      alice,
+      alice: paymentId === 81237 ? admin : alice,
       service,
       sql,
       type,
       method,
       paymentId,
-      pass: (name) => pass(type + " • " + name),
+      pass: (name) =>
+        pass((paymentId === 81237 ? "admin • " : "") + type + " • " + name),
       reject: (name, fn) => reject(type + " • " + name, fn),
     });
   }

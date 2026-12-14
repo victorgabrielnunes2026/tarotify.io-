@@ -64,10 +64,12 @@ createRoot(document.getElementById("root")!).render(
     <h1>Tarotify</h1>
     {view === "calendar" ? (
       <AdminCalendar appointments={appointments} />
-    ) : view === "checkout" ? (
+    ) : view === "checkout" || view === "emergency-request" ? (
       <CheckoutForm
         catalog={catalog}
         service={{ ...catalog[3], emergency_enabled: true }}
+        emergencyGrants={view === "checkout" ? [catalog[3].id] : []}
+        contactEmail="contato@example.invalid"
         email="teste@example.invalid"
       />
     ) : view === "payment" ? (

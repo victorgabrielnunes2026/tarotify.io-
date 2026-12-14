@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getService, getServices } from "@/lib/data";
+import { getService, getServices, getContacts } from "@/lib/data";
 import { pageSession } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/setup-notice";
 import { CheckoutForm } from "@/components/checkout-form";
@@ -18,6 +18,15 @@ export default async function Checkout({
   const { slug } = await params;
   const service = await getService(slug);
   if (!service) notFound();
+  const [contacts, grants] = await Promise.all([
+    getContacts(),
+    s.client
+      .from("emergency_authorizations")
+      .select("service_id")
+      .eq("customer_id", s.user.id)
+      .is("used_order_id", null)
+      .gt("expires_at", new Date().toISOString()),
+  ]);
   const open =
     mercadoPagoReady() && (await s.client.rpc("checkout_open")).data === true;
   return (
@@ -31,6 +40,10 @@ export default async function Checkout({
         catalog={await getServices()}
         email={s.user.email || ""}
         enabled={open}
+        emergencyGrants={
+          grants.error ? null : (grants.data || []).map((row) => row.service_id)
+        }
+        contactEmail={contacts.contact_email}
       />
     </div>
   );

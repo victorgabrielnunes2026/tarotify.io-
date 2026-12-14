@@ -286,3 +286,50 @@ test("carrinho soma unidades e preserva perguntas ao remover uma leitura", async
     },
   ]);
 });
+
+test("emergência selecionável calcula acréscimo e aguarda autorização antes do pedido", async ({
+  page,
+}) => {
+  await page.goto("/?view=emergency-request");
+  const urgency = page.getByLabel(/Atendimento de emergência/);
+  await expect(urgency).toBeEnabled();
+  await urgency.check();
+  await expect(page.locator(".cart-total")).toContainText("120,00");
+  await expect(
+    page.getByRole("button", { name: "Aguardando autorização de emergência" }),
+  ).toBeDisabled();
+  const mail = await page
+    .getByRole("link", { name: "Solicitar por e-mail" })
+    .getAttribute("href");
+  expect(mail).toContain("mailto:contato@example.invalid?");
+  expect(mail).not.toContain("teste@");
+  await expect(
+    page.getByRole("link", { name: "Redes sociais" }),
+  ).toHaveAttribute("href", "/contato");
+  await page.getByRole("button", { name: "Verificar autorização" }).click();
+  await expect(
+    page.getByText("Ainda não há autorização para esta leitura."),
+  ).toBeVisible();
+  await urgency.uncheck();
+  await expect(page.locator(".cart-total")).toContainText("80,00");
+  await expect(
+    page.getByRole("button", { name: "Criar pedido para pagamento" }),
+  ).toBeEnabled();
+});
+test("atalho de crédito abre o mesmo checkout sem receber dados do cartão", async ({
+  page,
+}) => {
+  await page.goto("/?view=payment");
+  await page.route("**/api/payments/mercadopago/checkout", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      order: "10000000-0000-4000-8000-000000000001",
+    });
+    await route.fulfill({ status: 503, json: { error: "Indisponível" } });
+  });
+  await page.getByText("Como pagar com cartão de crédito?").click();
+  await page
+    .getByRole("button", { name: "Continuar para escolher crédito" })
+    .click();
+  await expect(page.getByRole("alert")).toHaveText("Indisponível");
+  await expect(page.locator("iframe,input")).toHaveCount(0);
+});

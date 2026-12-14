@@ -626,3 +626,53 @@ th {
   padding-top: 12px;
   overflow-wrap: anywhere;
 }
+
+.urgency-choice {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: #120d1b;
+  border-radius: 10px;
+}
+.urgency-choice.selected {
+  background: #25182f;
+  border-color: var(--gold);
+}
+.urgency-choice .checkbox-row {
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--text);
+  line-height: 1.4;
+}
+.urgency-choice b {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.urgency-choice small {
+  display: block;
+  margin-top: 6px;
+  line-height: 1.55;
+}
+.urgency-choice [role="status"] {
+  color: var(--gold);
+}
+.urgency-choice .detail-actions {
+  margin-top: 16px;
+  gap: 16px;
+}
+.urgency-choice .detail-actions a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.credit-help {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.credit-help summary {
+  color: var(--gold);
+  cursor: pointer;
+}
+.credit-help p {
+  margin: 12px 0;
+}
