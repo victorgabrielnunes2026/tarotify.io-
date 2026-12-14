@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   try {
     checkOrigin(request);
     const { order } = z
-      .object({ order: z.string().uuid() })
+      .strictObject({ order: z.string().uuid() })
       .parse(await readJson(request, 1024));
     const { client, user } = await session();
     const { error } = await client.rpc("check_checkout_rate");

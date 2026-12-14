@@ -93,7 +93,9 @@ export async function createCheckout(orderId: string, customerId: string) {
       notification_url: `${cfg.origin}/api/payments/mercadopago/webhook?source_news=webhooks`,
       expires: true,
       expiration_date_to: new Date(Date.now() + 24 * 3600_000).toISOString(),
-      payment_methods: { default_payment_method_id: "pix", installments: 1 },
+      // The hosted checkout offers eligible Pix, credit and debit methods.
+      // Do not prefer a method, exclude card brands or accept payment data here.
+      payment_methods: { installments: 1 },
     }),
   });
   if (

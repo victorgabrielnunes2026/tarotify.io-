@@ -320,14 +320,23 @@ export async function testMercadoPago({
     "refunded",
   );
   pass("replay posterior não reabre pagamento devolvido");
-  await exerciseCheckout({
-    owner,
-    user,
-    backend,
-    pass,
-    reject,
-    alice,
-    service,
-    sql,
-  });
+  for (const [type, method, paymentId] of [
+    ["bank_transfer", "pix", 81234],
+    ["credit_card", "visa", 81235],
+    ["debit_card", "debvisa", 81236],
+  ]) {
+    await exerciseCheckout({
+      owner,
+      user,
+      backend,
+      alice,
+      service,
+      sql,
+      type,
+      method,
+      paymentId,
+      pass: (name) => pass(type + " • " + name),
+      reject: (name, fn) => reject(type + " • " + name, fn),
+    });
+  }
 }

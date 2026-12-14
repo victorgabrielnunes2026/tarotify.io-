@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { effectivePrice, emergencyPrice } from "@/lib/catalog";
 import { serviceDetails } from "@/lib/site";
 import { money } from "@/lib/utils";
+import { PaymentOptions } from "@/components/payments/payment-options";
 import { Button } from "@/components/ui/button";
 import { TarotCard } from "@/components/tarot-art";
 import { CopyMessage, ShareButton } from "@/components/share";
@@ -117,9 +118,9 @@ export default async function ServicePage({
             </ul>
             <p className="info-box">
               Emergência: {money(emergencyPrice(s.price_cents))} (+50%), após
-              confirmação de disponibilidade. Agendamento na plataforma após
-              confirmação verificada do pagamento. Somente foto + áudio.
+              confirmação de disponibilidade.
             </p>
+            <PaymentOptions />
             <div className="detail-actions">
               <Button asChild>
                 <Link href={`/contratar/${s.slug}`}>

@@ -43,6 +43,11 @@ export const faqs = [
       "Você escolhe um horário disponível após a aprovação do pagamento. O tempo reservado considera a duração do serviço. A entrega é somente por áudio e foto; tire dúvidas por tarotify7@gmail.com ou pelas redes sociais.",
   },
   {
+    question: "Quais formas de pagamento posso usar?",
+    answer:
+      "No Mercado Pago, escolha Pix, cartão de crédito à vista ou cartão de débito entre as opções disponíveis para sua compra. Se o débito não aparecer, escolha outra forma disponível. Digite os dados do cartão somente no Mercado Pago.",
+  },
+  {
     question: "Posso pagar ou agendar por este site?",
     answer:
       "Sim, quando o Checkout Pro estiver ativado. O pagamento é feito pelo Mercado Pago e verificado pela plataforma. Depois da aprovação, você pode gerar um link seguro para escolher seu horário na sua conta. O retorno do checkout, sozinho, não confirma o pagamento.",

@@ -39,6 +39,9 @@ test("contratação mostra emergência +50% e envia modalidade sem preço", asyn
     await route.fulfill({ json: { data: "order-test" } });
   });
   await page.goto("/?view=checkout");
+  await expect(
+    page.getByRole("list", { name: /Formas de pagamento/ }),
+  ).toContainText("Cartão de débito");
   await page.getByLabel(/Atendimento de emergência/).check();
   await expect(page.locator(".order-summary")).toContainText("120,00");
   await page.getByLabel("Seu nome", { exact: true }).fill("Cliente teste");
@@ -46,7 +49,9 @@ test("contratação mostra emergência +50% e envia modalidade sem preço", asyn
     .getByLabel("Contato para o atendimento")
     .fill("teste@example.invalid");
   await page.getByRole("checkbox").last().check();
-  await page.getByRole("button", { name: "Criar pedido para pagamento" }).click();
+  await page
+    .getByRole("button", { name: "Criar pedido para pagamento" })
+    .click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-navigation",
     "/conta/pedidos/order-test",
@@ -76,13 +81,11 @@ test("upload envia comprovante e mantém mensagem de análise manual", async ({
   );
   await page.goto("/?view=receipt");
   await expect(page.locator("canvas")).toBeVisible();
-  await page
-    .getByLabel(/Enviar comprovante/)
-    .setInputFiles({
-      name: "teste.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4 test only"),
-    });
+  await page.getByLabel(/Enviar comprovante/).setInputFiles({
+    name: "teste.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 test only"),
+  });
   await page
     .getByRole("button", { name: "Enviar arquivo", exact: true })
     .click();
@@ -150,7 +153,9 @@ test("formulários de cadastro e login exibem confirmação", async ({ page }) =
   await page.getByLabel(/^Senha/).fill("senha-teste-1234");
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("confirmar a conta");
+  await expect(page.getByRole("status")).toContainText("pasta de spam");
   await page.getByRole("button", { name: "Já tenho uma conta" }).click();
+  await expect(page.getByRole("status")).toBeEmpty();
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-navigation",
@@ -183,4 +188,48 @@ test("aprovação solicita conferência e rejeição envia motivo", async ({
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect.poll(() => decisions.length).toBe(2);
   expect(decisions[1]).toBe(true);
+});
+
+test("pagamento só envia o identificador e mantém os dados do cartão fora do site", async ({
+  page,
+}) => {
+  await page.route("**/api/payments/mercadopago/checkout", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      order: "10000000-0000-4000-8000-000000000001",
+    });
+    await route.fulfill({
+      status: 503,
+      json: { error: "Checkout indisponível" },
+    });
+  });
+  await page.goto("/?view=payment");
+  const options = page.getByRole("list", { name: /Formas de pagamento/ });
+  await expect(options.getByRole("listitem")).toHaveText([
+    "Pix",
+    "Cartão de crédito à vista",
+    "Cartão de débito",
+  ]);
+  await expect(page.locator("input, iframe")).toHaveCount(0);
+  await page.getByRole("button", { name: "Pagar com Mercado Pago" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Checkout indisponível");
+});
+
+test("recuperação orienta a verificar spam sem revelar se a conta existe", async ({
+  page,
+}) => {
+  await page.route("**/api/auth", (route) =>
+    route.fulfill({
+      json: { message: "Se houver uma conta, enviaremos as instruções." },
+    }),
+  );
+  await page.goto("/?view=auth");
+  await page.getByRole("button", { name: "Esqueci minha senha" }).click();
+  await page
+    .getByLabel("E-mail", { exact: true })
+    .fill("teste@example.invalid");
+  await page.getByRole("button", { name: "Enviar recuperação" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "conta@auth.tarotify.site",
+  );
+  await expect(page.getByRole("status")).toContainText("pasta de spam");
 });

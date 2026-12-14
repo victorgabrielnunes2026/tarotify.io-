@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Service } from "@/lib/types";
 import { money } from "@/lib/utils";
+import { PaymentOptions } from "@/components/payments/payment-options";
 import { Button } from "./ui/button";
 import { action } from "./platform-ui";
 export function CheckoutForm({
@@ -66,10 +67,10 @@ export function CheckoutForm({
           {service.duration_minutes} minutos reservados · entrega somente por
           áudio e foto.
         </p>
+        <PaymentOptions />
         <p>
-          Primeiro, crie o pedido. Depois do pagamento pelo Mercado Pago e da
-          confirmação verificada, você poderá escolher o horário disponível na
-          sua conta, aqui na plataforma.
+          Crie o pedido e pague no Mercado Pago. Depois que a Tarotify verificar
+          a aprovação, escolha um horário na sua conta.
         </p>
       </div>
       <div className="info-box">

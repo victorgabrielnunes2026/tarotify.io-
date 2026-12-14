@@ -1,3 +1,31 @@
+TAROTIFY • 14/12/2026 • Pix, crédito, débito e e-mails
+
+Sem novas migrations.
+ARQUIVOS-ALTERADOS.txt
+app/src/components/payments/payment-options.tsx
+app/docs/EMAILS.md
+app/docs/MERCADO-PAGO.md
+app/docs/PUBLICACAO-2026-12-13.md
+app/docs/VALIDACAO.md
+app/src/app/[page]/page.tsx
+app/src/app/admin/mercadopago/page.tsx
+app/src/app/api/payments/mercadopago/checkout/route.ts
+app/src/app/consultas/[slug]/page.tsx
+app/src/app/consultas/page.tsx
+app/src/app/platform.css
+app/src/components/auth-form.tsx
+app/src/components/checkout-form.tsx
+app/src/components/payments/mercadopago-checkout.tsx
+app/src/lib/mercadopago.ts
+app/src/lib/site.ts
+app/supabase/templates/confirmation.html
+app/supabase/templates/email-change.html
+app/supabase/templates/recovery.html
+app/tests/components/flows.spec.ts
+app/tests/integration/checkout-webhook.mjs
+app/tests/integration/mercadopago.mjs
+app/tests/ui/fixture.tsx
+
 TAROTIFY • 14/12/2026
 
 Atualização da documentação após configurar o SMTP • sem nova migration ou deploy

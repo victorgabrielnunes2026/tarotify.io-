@@ -6,6 +6,7 @@ import {
   AdminCalendar,
   type CalendarAppointment,
 } from "../../src/components/admin-calendar";
+import { MercadoPagoCheckout } from "../../src/components/payments/mercadopago-checkout";
 import { CheckoutForm } from "../../src/components/checkout-form";
 import { BookingCalendar } from "../../src/components/booking-calendar";
 import { AuthForm } from "../../src/components/auth-form";
@@ -68,6 +69,8 @@ createRoot(document.getElementById("root")!).render(
         service={{ ...catalog[3], emergency_enabled: true }}
         email="teste@example.invalid"
       />
+    ) : view === "payment" ? (
+      <MercadoPagoCheckout orderId={id} enabled={true} />
     ) : view === "booking" ? (
       <BookingCalendar order={id} authenticated today="2026-12-10" />
     ) : view === "auth" ? (

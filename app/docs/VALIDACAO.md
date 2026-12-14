@@ -4,7 +4,9 @@
 
 ## Checkout Pro
 
-Foram aprovados 127 verificações de integração, 40 unitários, 30 no Worker local e 12 de componentes. Build OpenNext, simulação do Wrangler, verificação de tipos e lint concluídos. Consulte [publicação e limites da validação](PUBLICACAO-2026-12-13.md).
+Em 14/12/2026, a integração passou a exercitar Pix, crédito e débito com respostas simuladas e um PostgreSQL temporário. A emissão de link continua bloqueada durante autorização ou processamento. A devolução e a contestação cancelaram as reservas nos testes. O teste do navegador verifica a lista de meios de pagamento, o envio exclusivo do identificador do pedido, a mensagem de indisponibilidade e as instruções de e-mail em celular e computador.
+
+Foram aprovados 147 verificações de integração, 40 testes unitários, 30 no Worker local e 16 de componentes. Build OpenNext, simulação do Wrangler, verificação de tipos e lint concluídos. Consulte [publicação e limites da validação](PUBLICACAO-2026-12-13.md).
 
 Para reproduzir a integração, execute `npm ci` e `npm run test:integration` no diretório `app`. O teste usa PostgreSQL temporário e intercepta as requisições de rede do checkout e do webhook. Nenhuma credencial de produção é necessária. Confira os detalhes em `tests/integration/checkout-webhook.mjs`.
 

@@ -55,8 +55,8 @@ const pages: Record<
     intro: "Converse sobre as condições antes de contratar.",
     sections: [
       {
-        title: "Contratação pelo canal de atendimento",
-        text: "O pagamento é realizado no Checkout Pro do Mercado Pago, com Pix e meios disponíveis no checkout. A confirmação é verificada pela plataforma. Devoluções são realizadas pela administração no Mercado Pago e conciliadas no pedido. Cancelar o pedido no sistema libera o horário, mas não executa um reembolso. Pedidos antigos por Pix direto mantêm a conferência manual.",
+        title: "Pagamento da leitura",
+        text: "O pagamento é realizado no Checkout Pro do Mercado Pago, com Pix, cartão de crédito à vista ou cartão de débito, conforme a disponibilidade para a compra. A confirmação é verificada pela plataforma. Devoluções são realizadas pela administração no Mercado Pago e conciliadas no pedido. Cancelar o pedido no sistema libera o horário, mas não executa um reembolso. Pedidos antigos por Pix direto mantêm a conferência manual.",
       },
       {
         title: "Como solicitar atendimento",

@@ -1,11 +1,19 @@
 # Tarotify — ativação do Checkout Pro
 
-Atualização de 13/12/2026. Este guia substitui as instruções de Pix Nubank para **novos pedidos**. A aplicação Mercado Pago ainda não foi criada pelo proprietário. A integração permanece desativada até configurar os segredos e homologar o fluxo. Não há credenciais privadas neste repositório.
+Atualização de 14/12/2026. O Checkout Pro substitui o Pix direto nos novos pedidos. A aplicação e os segredos já foram configurados. As vendas permanecem fechadas durante a homologação. As instruções de criação são para instalações novas.
+
+## Pix e cartões
+
+O cliente escolhe o meio no Mercado Pago. A Tarotify envia uma preferência por pedido, sem pré-selecionar Pix nem excluir tipos ou bandeiras. Mantém o limite de uma parcela no crédito. O débito depende da elegibilidade do cartão e da transação. Se uma opção estiver ausente, confira os [meios de pagamento](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/additional-settings/payment-methods) disponíveis para a conta e os [custos do checkout](https://www.mercadopago.com.br/ferramentas-para-vender/check-out). Outros meios habilitados pelo provedor podem aparecer.
+
+Envie ao endpoint de abertura somente o ID do pedido. Não solicite número do cartão, validade, CVV nem fotos do cartão por site, mensagem ou e-mail. O checkout hospedado coleta os dados. Uma autorização de cartão sem aprovação final mantém o pedido pendente.
+
+Para homologação isolada, confira os meios visíveis no checkout com credenciais de teste, o preço normal e emergencial, a recusa, o processamento, a aprovação, o estorno e a contestação. Em cada caso, valide o status retornado pela API, a liberação do horário e o cancelamento da reserva. Os testes locais simulam a API e não confirmam quais cartões o provedor aceitará em produção.
 
 ## O que foi preparado
 
 - Checkout Pro via Preferences API: uma preferência vinculada ao UUID de cada pedido, com serviço, preço e adicional de emergência calculados no PostgreSQL. Não é necessário cadastrar um link estático para cada leitura.
-- Redirecionamento para a página hospedada pelo Mercado Pago; Pix é o meio inicialmente selecionado, com outros meios que a conta disponibilizar. Não há coleta de cartão na Tarotify.
+- A página de pagamento fica no Mercado Pago. O cliente pode escolher Pix, crédito à vista ou débito conforme a oferta para aquela compra.
 - Webhook com HMAC-SHA256, conferência do horário da assinatura e consulta autenticada a `GET /v1/payments/{id}`. O status enviado pelo navegador ou pelo corpo da notificação não aprova pedidos.
 - Conferência de moeda BRL, valor exato, recebedor, ambiente, identificador e metadados. Somente uma resposta `approved`, sem devolução, libera o agendamento.
 - RPCs de conciliação exclusivas de `service_role`, invocadas somente no servidor. RLS e a sessão do usuário continuam protegendo catálogo, conta, arquivos, pedidos e administração.

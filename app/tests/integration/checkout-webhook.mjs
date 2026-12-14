@@ -14,6 +14,9 @@ export async function exerciseCheckout({
   alice,
   service,
   sql,
+  type,
+  method,
+  paymentId,
 }) {
   const server = await createServer({
     configFile: false,
@@ -53,14 +56,19 @@ export async function exerciseCheckout({
       )
     ).rows[0];
     const amount = order.amount_cents / 100;
+    const preferenceId = "local-test-" + id;
     const sandbox =
-      "https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=local-test";
+      "https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=" +
+      preferenceId;
     let preference,
       created = 0,
       lookups = 0,
       offline = false;
     const payment = {
-      id: 81234,
+      id: paymentId,
+      payment_method_id: method,
+      payment_type_id: type,
+      installments: 1,
       collector_id: 456,
       external_reference: id,
       metadata: { tarotify_order_id: id },
@@ -119,13 +127,13 @@ export async function exerciseCheckout({
         assert.equal(req.headers.get("x-idempotency-key"), id);
         preference = await req.json();
         return Response.json({
-          id: "local-test",
+          id: preferenceId,
           collector_id: 456,
           external_reference: id,
           sandbox_init_point: sandbox,
         });
       }
-      assert.equal(u.pathname, "/v1/payments/81234");
+      assert.equal(u.pathname, "/v1/payments/" + paymentId);
       assert.equal(req.method, "GET");
       lookups++;
       return offline
@@ -142,10 +150,12 @@ export async function exerciseCheckout({
       const ts = String(Math.floor(Date.now() / 1000)),
         requestId = "checkout-13";
       const mac = createHmac("sha256", env.MERCADOPAGO_WEBHOOK_SECRET)
-        .update("id:81234;request-id:" + requestId + ";ts:" + ts + ";")
+        .update(
+          "id:" + paymentId + ";request-id:" + requestId + ";ts:" + ts + ";",
+        )
         .digest("hex");
       const u = new URL(preference.notification_url);
-      u.searchParams.set("data.id", "81234");
+      u.searchParams.set("data.id", String(paymentId));
       u.searchParams.set("type", "payment");
       return POST(
         new Request(u, {
@@ -165,7 +175,7 @@ export async function exerciseCheckout({
     const orderState = async () =>
       (await owner.query("select status from orders where id=$1", [id])).rows[0]
         .status;
-    const token = "8".repeat(64);
+    const token = String(paymentId).padStart(64, "8");
     const getLink = () =>
       user(alice, "select customer_booking_link($1,$2)", [id, token]);
     assert.equal(await createCheckout(id, alice), sandbox);
@@ -173,7 +183,8 @@ export async function exerciseCheckout({
     assert.equal(created, 1);
     assert.equal(preference.items[0].unit_price, amount);
     assert.equal(preference.items[0].currency_id, "BRL");
-    assert.equal(preference.payment_methods.default_payment_method_id, "pix");
+    assert.deepEqual(preference.payment_methods, { installments: 1 });
+    assert.equal(preference.items.length, 1);
     assert.equal(preference.external_reference, id);
     assert.equal(
       preference.notification_url,
@@ -209,6 +220,16 @@ export async function exerciseCheckout({
       "status aprovado no corpo não libera a agenda enquanto API informa pendente",
       getLink,
     );
+    if (type !== "bank_transfer") {
+      payment.status = type === "credit_card" ? "authorized" : "in_process";
+      payment.date_last_updated = "2026-12-13T12:00:30Z";
+      assert.equal((await notify()).status, 200);
+      assert.equal(await orderState(), "pending");
+      await reject(
+        "cartão sem aprovação final não libera agendamento",
+        getLink,
+      );
+    }
     payment.status = "approved";
     payment.date_last_updated = "2026-12-13T12:01:00Z";
     payment.transaction_amount = amount + 1;
@@ -289,8 +310,9 @@ export async function exerciseCheckout({
       reserve,
     );
     payment.date_last_updated = "2026-12-13T12:02:00Z";
-    payment.status = "refunded";
-    payment.transaction_amount_refunded = amount;
+    const chargeback = type === "credit_card";
+    payment.status = chargeback ? "charged_back" : "refunded";
+    payment.transaction_amount_refunded = chargeback ? 0 : amount;
     assert.equal((await notify()).status, 200);
     assert.equal(await orderState(), "cancelled");
     assert.equal(
@@ -302,7 +324,8 @@ export async function exerciseCheckout({
       "cancelled",
     );
     pass(
-      "devolução verificada pelo webhook cancela a reserva ativa no banco isolado",
+      (chargeback ? "chargeback" : "devolução") +
+        " com confirmação do provedor cancela a reserva ativa",
     );
   } finally {
     globalThis.fetch = originalFetch;

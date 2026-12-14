@@ -32,10 +32,10 @@ export default async function MercadoPagoAdmin() {
           : "Checkout desativado ou com configuração incompleta. Cadastre os segredos no Cloudflare e conclua a homologação."}
       </p>
       <p>
-        Uma preferência por pedido; valor e emergência calculados no banco. A
-        agenda é liberada após confirmação verificada da API. Cancelar aqui não
-        devolve dinheiro: efetue o reembolso no Mercado Pago e acompanhe a
-        conciliação.
+        Pix, crédito à vista e débito dependem das opções oferecidas pelo
+        Mercado Pago. O banco calcula o preço e o adicional de emergência.
+        Somente a aprovação verificada libera a agenda. Se cancelar um pedido
+        pago, faça o reembolso no Mercado Pago e acompanhe a conciliação.
       </p>
       <ManageForm
         title="Contratações pelo Checkout Pro"

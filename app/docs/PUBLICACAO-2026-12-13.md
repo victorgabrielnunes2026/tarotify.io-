@@ -1,3 +1,5 @@
+> Histórico da primeira publicação. Consulte a [validação de cartões](VALIDACAO.md) e o [guia de pagamentos](MERCADO-PAGO.md) para a revisão de 14/12/2026.
+
 # Tarotify • Publicação e pagamentos
 Publicação em 13/12/2026 · Atualização de e-mail em 14/12/2026 · America/Sao_Paulo
 
@@ -43,7 +45,7 @@ As nove verificações acrescentadas exercitam o código de checkout e o recebim
 1. Confira o [histórico de envios](https://resend.com/emails) e os registros do Supabase Auth durante o próximo cadastro real autorizado. Verifique a confirmação e a recuperação de senha no mesmo navegador. Preserve o SMTP já configurado.
 2. Cadastre o endereço administrativo indicado em [Entrar](https://tarotify.site/entrar) e confirme o e-mail antes de atribuir privilégios. Confira o UUID antes de conceder acesso. Revise os feriados e a duração das sete leituras novas, inicialmente de 30 minutos.
 3. A integração já está configurada em produção com vendas desativadas. Use um projeto Supabase e um Worker isolados para homologação, com credenciais de teste próprias. Preserve a separação entre produção e teste. O [guia de ativação](https://github.com/victorgabrielnunes2026/tarotify.io-/blob/508f36690273913ebeb2636f0f82496e6392c172/app/docs/MERCADO-PAGO.md) descreve a configuração original. Não repita a criação da aplicação ou das chaves.
-4. Teste um ambiente isolado antes de abrir as vendas. Confira recebedor, valor, Pix, pagamento pendente, devolução e disponibilidade após aprovação verificada. O Pix é pré-selecionado e o provedor pode oferecer outros meios habilitados na conta. Confira tarifas na conta antes de ativar. Nenhum plano pago foi contratado.
+4. Teste um ambiente isolado antes de abrir as vendas. Confira recebedor, valor, Pix, pagamento pendente, devolução e disponibilidade após aprovação verificada. A revisão de 14/12 remove a preferência por Pix. Confira crédito à vista e débito elegível no próprio Mercado Pago. Confira tarifas na conta antes de ativar. Nenhum plano pago foi contratado.
 5. Antes da abertura comercial, valide a entrega privada de foto e áudio, o acréscimo de emergência de 50%, a privacidade e a capacidade da hospedagem. A abertura de pedidos em /admin/mercadopago é uma etapa separada.
 
 ## Segurança e manutenção

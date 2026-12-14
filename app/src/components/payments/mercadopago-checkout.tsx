@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PaymentOptions } from "@/components/payments/payment-options";
 import { Button } from "@/components/ui/button";
 export function MercadoPagoCheckout({
   orderId,
@@ -33,10 +34,10 @@ export function MercadoPagoCheckout({
   return (
     <section className="platform-form">
       <h2>Pagamento pelo Mercado Pago</h2>
+      <PaymentOptions />
       <p>
-        Pague no Checkout Pro, com Pix e os meios disponíveis na sua conta.
-        Assim que o Mercado Pago confirmar o pagamento e a plataforma validar os
-        dados, a opção de agendar será liberada neste pedido.
+        Informe os dados do cartão somente no Mercado Pago. A agenda será
+        liberada neste pedido quando a Tarotify verificar a aprovação.
       </p>
       <p>
         Se você já pagou, aguarde a confirmação e atualize a situação antes de

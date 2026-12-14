@@ -515,3 +515,35 @@ th {
 .table-scroll {
   overflow-x: auto;
 }
+
+.payment-options {
+  margin-block: 0.75rem;
+  text-align: left;
+}
+.payment-options ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.payment-options li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.payment-options svg {
+  flex: none;
+  color: var(--gold);
+}
+.payment-options small {
+  margin-top: 0.5rem;
+  display: block;
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.55;
+}

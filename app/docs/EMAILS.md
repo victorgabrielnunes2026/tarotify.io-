@@ -14,6 +14,12 @@ Os dois CNAME usam **DNS only**. O Supabase confirmou a atualização do SMTP e 
 
 O Resend registrou a entrega de uma única prévia de **Tarotify | Teste de entrega de e-mail**, enviada pelo editor para o endereço autorizado. O rascunho privado **Tarotify - Teste de entrega** ficou sem publicação. A entrega confirma a aceitação pelo servidor de destino. A prévia não passou pelo Supabase e não comprova leitura, chegada à caixa principal ou funcionamento dos links do site.
 
+### Entrega no Gmail
+
+Na verificação de 14/12/2026, o original da prévia passou nas verificações SPF, DKIM e DMARC. A mensagem já estava na caixa de entrada quando foi examinada, após relato de spam. A causa inicial é desconhecida. O resultado da prévia não equivale a uma garantia de entrega futura. Não afrouxe a política DMARC nem duplique SPF. Consulte as [diretrizes do Gmail](https://support.google.com/mail/answer/81126?hl=pt-BR).
+
+Os modelos de cadastro, recuperação e alteração de e-mail em `supabase/templates` usam um único link gerado pelo Supabase, instruções específicas em português e HTML sem imagens remotas. Mantenha o rastreamento de cliques desligado. As configurações do projeto ficam no painel do Supabase e são independentes do deploy do Worker.
+
 ### Próxima validação pelo titular
 
 1. Abra [Entrar](https://tarotify.site/entrar), escolha **Criar uma conta** e cadastre o e-mail do titular com uma senha privada.

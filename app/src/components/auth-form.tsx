@@ -7,12 +7,14 @@ export function AuthForm({ recovery = false }: { recovery?: boolean }) {
   const [mode, setMode] = useState(recovery ? "password" : "login");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [checkEmail, setCheckEmail] = useState(false);
   return (
     <form
       className="platform-form"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
+        setCheckEmail(false);
         setMessage("");
         const f = new FormData(e.currentTarget);
         try {
@@ -28,6 +30,7 @@ export function AuthForm({ recovery = false }: { recovery?: boolean }) {
           const data = await r.json();
           if (!r.ok) throw new Error(data.error);
           setMessage(data.message || "Concluído.");
+          setCheckEmail(!data.ok && (mode === "signup" || mode === "reset"));
           if (data.ok) {
             router.push("/conta");
             router.refresh();
@@ -70,7 +73,16 @@ export function AuthForm({ recovery = false }: { recovery?: boolean }) {
           <small>Mínimo de 10 caracteres.</small>
         </label>
       )}
-      <p role="status">{message}</p>
+      <p role="status">
+        {message}
+        {message && checkEmail && (
+          <span className="block mt-2 text-sm break-words">
+            Se a mensagem não aparecer, procure por conta@auth.tarotify.site
+            na pasta de spam. Abra o link no mesmo navegador em que fez a
+            solicitação.
+          </span>
+        )}
+      </p>
       <Button disabled={busy}>
         {busy
           ? "Aguarde…"
