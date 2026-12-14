@@ -3,26 +3,31 @@
 
 ## O que está no ar
 
-O [catálogo](https://tarotify.site/consultas) está publicado. A abertura comercial segue pendente. A versão em produção ainda tem o fluxo de Pix anterior. A versão do Checkout Pro neste pacote foi testada localmente e mantém novas vendas fechadas por padrão.
+O [catálogo da Tarotify](https://tarotify.site/consultas) e o código do Checkout Pro estão no ar. A abertura comercial permanece desligada. O pacote de homologação acrescenta testes e documentação ao código publicado. Não houve novo deploy nesta etapa.
 
-| Recurso | Situação | Evidência e limite |
+| Recurso | Situação | Verificação |
 |---|---|---|
-| Catálogo público | Implementado e homologado em produção no escopo verificado | 14 leituras em /consultas, página inicial, detalhe de 1 pergunta, entrada e contatos responderam. |
-| GitHub e Cloudflare | Publicação verificada | [4a9a2b8 na main](https://github.com/victorgabrielnunes2026/tarotify.io-/commit/4a9a2b837461c7475b003df2721587b81e8225c5), Worker tarotify, versão f9a8e092 com 100% do tráfego. Build em 1 min e 45 s. Domínio e DNS preservados. |
-| Supabase 006 e 007 | Aplicadas em produção | SQL Editor do projeto byychxykyzmwxqtrxwqr, transação concluída. Tabelas site_settings e mail_outbox verificadas. Sem reaplicar 001 a 005 ou seed. Não foi extraído backup remoto nesta etapa. |
-| Acesso sem sessão | Verificado em produção | /admin, /conta e /contratar/uma-pergunta encaminharam para /entrar. Isso cobre apenas o visitante sem sessão. |
-| Login e administração | Implementados e aguardando configuração | Cadastro e confirmação de e-mail habilitados. Domínio, retorno e recuperação configurados. Nenhum usuário ativo identificado com o e-mail administrativo indicado. Nenhum privilégio concedido. |
-| E-mails de cadastro e recuperação | Bloqueados por dependência externa para o público | Sem SMTP próprio. O [envio padrão do Supabase](https://supabase.com/docs/guides/auth/auth-smtp) restringe os destinatários à equipe do projeto. |
-| Agenda e entregas | Implementadas e testadas localmente | Zero faixas semanais ativas durante a consulta. Faltam expediente, clientes confirmados e entrega privada de foto e áudio em ambiente hospedado. |
-| Checkout Pro e migration 008 | Implementados e testados localmente | Tabela mp_checkouts ausente em produção na consulta. A atualização está separada da versão comercial publicada. Aplicação no banco e publicação desta etapa aguardam autorização específica. |
-| Pagamento real | Bloqueado por dependência externa | Falta entrar na conta vendedora, criar a aplicação, configurar os segredos e o webhook e testar com o provedor. Nenhum pagamento, saque ou reembolso real foi feito. |
-| Funcionalidades comerciais futuras | Pendentes | Avaliações, fidelidade, indicações, cupons e métricas de aquisição continuam condicionados às etapas anteriores, conforme [relatório da revisão](RELATORIO-ENTREGA.md). |
+| GitHub e Cloudflare | Publicação confirmada | [508f366 na main](https://github.com/victorgabrielnunes2026/tarotify.io-/commit/508f36690273913ebeb2636f0f82496e6392c172), Worker tarotify, versão b9711c20 com 100% do tráfego após a atualização das variáveis. A base de código foi publicada na versão 73f409bb. O domínio e o DNS foram preservados. |
+| Supabase | Migration 008 aplicada | Projeto byychxykyzmwxqtrxwqr. Antes da execução, as duas tabelas novas estavam ausentes. As migrations 006 e 007 já estavam aplicadas. A 008 foi executada em transação pelo SQL Editor. Não reaplicar as migrations nem a carga inicial. Nenhum backup remoto foi extraído nesta etapa. |
+| Permissões | Conferidas no banco | RLS ativa nas duas tabelas novas. A função de conciliação está disponível para o servidor. Clientes e visitantes não têm permissão para executá-la. O fluxo antigo de novos pedidos está bloqueado para clientes. |
+| Novas contratações | Desativadas | checkout_open() retornou false. O webhook sem dados de pagamento respondeu 503 como previsto para a integração desativada. |
+| Site | Verificado sem sessão | A página inicial e o catálogo exibiram Mercado Pago. As 14 páginas de leitura responderam com HTTP 200 e exibiram Mercado Pago, foto e áudio e o adicional de 50% para emergência. A área do cliente, a contratação e a administração de pagamentos direcionaram para /entrar. |
+| Dados | Conferidos antes e depois | Zero pedidos, pagamentos e reservas. Nenhuma transação real ou lançamento fictício. |
+| Agenda semanal | Configurada e conferida no Supabase | Dez faixas ativas de segunda a sexta, das 08h às 12h e das 13h às 20h, no horário de Brasília. Mantido o intervalo existente de 10 minutos entre consultas. Sábado e domingo sem atendimento regular. |
+| E-mail | Aguardando verificação | Conta gratuita do Resend criada com Google e domínio de envio auth.tarotify.site adicionado na região de São Paulo. DNS pendente, SMTP personalizado desligado e nenhum teste de entrega enviado. |
+| Administração | Aguardando cadastro confirmado | O endereço indicado ainda não tinha conta na Tarotify no momento da consulta. Nenhum administrador autorizado. |
+| Mercado Pago | Aplicação criada | O painel confirmou a criação da Tarotify com Checkout Pro e API de Preferences, separada das outras integrações. A criação incluiu o aceite autorizado da [Declaração de Privacidade](https://www.mercadopago.com.br/privacidade) e dos [Termos e Condições](https://www.mercadopago.com.br/termos-e-condicoes). |
+| Notificações | URL de produção cadastrada | Somente o evento Pagamentos (legacy) foi selecionado. O painel confirmou o destino https://tarotify.site/api/payments/mercadopago/webhook e disponibilizou a assinatura. Nenhum evento de teste foi enviado para produção. |
+| Credenciais de produção | Ativadas no Mercado Pago | Aplicação Tarotify, setor Outros, domínio https://tarotify.site. Foram aceitos os [termos de integração](https://www.mercadopago.com.br/developers/pt/docs/resources/legal/terms-and-conditions) e a [declaração de privacidade](https://www.mercadopago.com.br/privacidade) com autorização do titular. |
+| Configuração do Worker | Publicada e verificada | O ambiente de produção registra quatro segredos criptografados para o token, a assinatura de notificações, o identificador do vendedor e a chave privada do Supabase. O ID do vendedor foi conferido com o do titular da credencial. |
+| Recebimento real | Desativado | MERCADOPAGO_MODE=production e MERCADOPAGO_ENABLED=false. O banco também confirmou checkout_open()=false. Nenhuma transação realizada. A entrega de notificações reais e a conciliação ponta a ponta permanecem sem homologação. |
+| Verificação do frontend | Sem indícios de chaves privadas na amostra | Conferidos 7 documentos HTML e 18 scripts públicos carregados pelas páginas após a atualização. A verificação procurou padrões de credenciais e nomes de variáveis privadas, sem imprimir valores. Não equivale a uma auditoria completa. |
 
 ## Resultados locais da versão Checkout Pro
 
 | Verificação | Resultado |
 |---|---|
-| PostgreSQL isolado com dados sintéticos | 118 verificações aprovadas |
+| Integração com PostgreSQL isolado e respostas simuladas de APIs | 127 verificações aprovadas |
 | Vitest | 40 testes aprovados |
 | Playwright no Worker local | 30 testes aprovados, computador e celular |
 | Playwright de componentes, APIs simuladas | 12 testes aprovados |
@@ -30,11 +35,27 @@ O [catálogo](https://tarotify.site/consultas) está publicado. A abertura comer
 
 O banco recusou agendamento sem pagamento, aprovação manual indevida, acesso de terceiros, reutilização do link, valor divergente e sobreposição. Na corrida por um mesmo horário, apenas uma reserva foi aceita. A conciliação processou confirmação verificada simulada, repetição, evento antigo e devolução. O acesso a dados internos de recuperação foi testado separadamente. O teste local não reproduz uma transação da conta vendedora, a entrega SMTP ou os limites de CPU da hospedagem.
 
-## Como concluir
+As nove verificações acrescentadas exercitam o código de checkout e o recebimento de notificações com autenticação por assinatura. A API do Mercado Pago foi simulada. A aprovação indicada apenas no corpo da mensagem não libera a agenda. O teste também cobre a pausa de almoço, o fim do expediente, o intervalo e o cancelamento da reserva após devolução integral. Nesta etapa foram repetidos os testes de integração, Vitest, TypeScript e ESLint. Os outros resultados são da validação anterior do mesmo código de aplicação.
 
-1. Configure o [SMTP do projeto](https://supabase.com/dashboard/project/byychxykyzmwxqtrxwqr/auth/smtp) conforme [EMAILS.md](EMAILS.md). Teste confirmação e recuperação com autorização. Não remova a confirmação de e-mail para contornar falha de entrega.
-2. Cadastre tarotify7@gmail.com em [Entrar](https://tarotify.site/entrar), confirme a conta e confira o UUID. Siga o [manual](MANUAL-ADMINISTRADOR.md) para atribuição administrativa autorizada. Cadastre os horários reais em America/Sao_Paulo, bloqueios e intervalos. Revise preços e duração das sete novas leituras, inicialmente de 30 minutos.
-3. Faça [backup e ensaio de restauração](BACKUP-E-RESTAURACAO.md). Valide a 008 em ambiente separado. No projeto existente, execute somente a [migration 008](../supabase/migrations/202612130008_mercadopago_checkout.sql) na janela autorizada. Confira o resultado esperado abaixo no SQL Editor após a transação.
+## Antes de abrir vendas
+
+1. Configure o [SMTP do projeto](https://supabase.com/dashboard/project/byychxykyzmwxqtrxwqr/auth/smtp) para permitir o envio de confirmação aos clientes. O [envio padrão](https://supabase.com/docs/guides/auth/auth-smtp) é limitado à equipe do projeto. Verifique o cadastro e a recuperação de senha.
+2. Cadastre o endereço administrativo indicado em [Entrar](https://tarotify.site/entrar) e confirme o e-mail antes de atribuir privilégios. Confira o UUID antes de conceder acesso. Revise os feriados e a duração das sete leituras novas, inicialmente de 30 minutos.
+3. A integração já está configurada em produção com vendas desativadas. Use um projeto Supabase e um Worker isolados para homologação, com credenciais de teste próprias. Preserve a separação entre produção e teste. O [guia de ativação](https://github.com/victorgabrielnunes2026/tarotify.io-/blob/508f36690273913ebeb2636f0f82496e6392c172/app/docs/MERCADO-PAGO.md) descreve a configuração original. Não repita a criação da aplicação ou das chaves.
+4. Teste um ambiente isolado antes de abrir as vendas. Confira recebedor, valor, Pix, pagamento pendente, devolução e disponibilidade após aprovação verificada. O Pix é pré-selecionado e o provedor pode oferecer outros meios habilitados na conta. Confira tarifas na conta antes de ativar. Nenhum plano pago foi contratado.
+5. Antes da abertura comercial, valide a entrega privada de foto e áudio, o acréscimo de emergência de 50%, a privacidade e a capacidade da hospedagem. A abertura de pedidos em /admin/mercadopago é uma etapa separada.
+
+## Segurança e manutenção
+
+A chave tarotify_worker_checkout foi criada separadamente no Supabase. A chave padrão foi preservada. O nome da nova chave serve para identificá-la e revogá-la de forma independente. Trata-se de uma [chave de servidor privilegiada](https://supabase.com/docs/guides/api/api-keys) com acesso amplo aos dados do projeto. Mantenha-a em [Secrets da Cloudflare](https://developers.cloudflare.com/workers/configuration/secrets/) e proteja o acesso ao painel e ao código que pode ser implantado. Não a use no navegador nem em variáveis de build.
+
+## Se for necessário interromper as vendas
+
+Mantenha o cadastro de novos pedidos fechado. Preserve o webhook e a conciliação dos pagamentos que já existirem. A versão anterior f9a8e092 não processa notificações do Mercado Pago. Consulte o [plano de reversão](https://github.com/victorgabrielnunes2026/tarotify.io-/blob/508f36690273913ebeb2636f0f82496e6392c172/app/docs/BACKUP-E-RESTAURACAO.md) antes de alterar o Worker.
+
+## Conferência em modo de leitura
+
+O resultado esperado corresponde à configuração com vendas fechadas.
 
 ~~~sql
 select to_regclass('public.mp_checkouts') as tabela,
@@ -45,9 +66,4 @@ select to_regclass('public.mp_checkouts') as tabela,
 -- mp_checkouts | false | false
 ~~~
 
-4. Publique o código compatível pela main conforme [Cloudflare e GitHub](CLOUDFLARE.md). A raiz é app. Não altere os nameservers já conectados. Mantenha a abertura desligada e valide rotas públicas e privadas.
-5. Siga [Mercado Pago](MERCADO-PAGO.md) para criar a aplicação, cadastrar segredos de execução, testar a assinatura e conferir tarifas por transação. O Pix é pré-selecionado. O provedor pode oferecer outros meios habilitados. A escolha de uma leitura cria uma cobrança vinculada ao pedido, inclusive emergência com acréscimo de 50% após autorização.
-6. Execute o [roteiro de homologação](GUIA-DE-HOMOLOGACAO.md) e o [checklist de abertura](CHECKLIST-LANCAMENTO.md). Verifique entrega, devoluções, privacidade, carga e limites gratuitos antes do aceite comercial. Não houve contratação de plano pago.
-7. Para interromper a operação, feche vendas no painel e preserve a conciliação. Retornar o Worker à versão anterior isoladamente interrompe webhooks. Siga o [procedimento de reversão](BACKUP-E-RESTAURACAO.md).
-
-O [inventário](../../ARQUIVOS-ALTERADOS.txt) lista os arquivos das duas etapas. A aplicação executável fica em app. Os HTMLs da raiz constituem o catálogo estático de referência.
+Consulte o [guia de e-mail](EMAILS.md), o [manual administrativo](MANUAL-ADMINISTRADOR.md), o [roteiro de homologação](GUIA-DE-HOMOLOGACAO.md), as [instruções de publicação](CLOUDFLARE.md) e o [checklist de abertura](CHECKLIST-LANCAMENTO.md). O [inventário](../../ARQUIVOS-ALTERADOS.txt) inclui as alterações locais. A aplicação executável fica em app. Os HTMLs da raiz são o catálogo estático de referência.

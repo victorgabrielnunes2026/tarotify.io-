@@ -2,6 +2,16 @@ TAROTIFY • 13/12/2026
 
 Consulte app/docs/PUBLICACAO-2026-12-13.md para o estado de cada etapa.
 
+Etapa local após 508f366 • agenda e testes de integração
+ARQUIVOS-ALTERADOS.txt
+README.md
+app/README.md
+app/docs/EMAILS.md
+app/docs/PUBLICACAO-2026-12-13.md
+app/docs/VALIDACAO.md
+app/tests/integration/checkout-webhook.mjs
+app/tests/integration/mercadopago.mjs
+
 Etapa Checkout Pro e migration 008 a partir de 4a9a2b8 • 71 arquivos
 ARQUIVOS-ALTERADOS.txt
 README.md

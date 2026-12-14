@@ -1,4 +1,4 @@
-> **Atualização Checkout Pro — 13/12/2026:** novos pagamentos usarão o Mercado Pago, com liberação da agenda após confirmação verificada. Integração desativada até criar a aplicação e configurar os segredos. [Guia de ativação](app/docs/MERCADO-PAGO.md) · [Estado da publicação](app/docs/PUBLICACAO-2026-12-13.md). As instruções Pix Nubank abaixo são históricas.
+> **Atualização Checkout Pro — 13/12/2026:** novos pagamentos usarão o Mercado Pago, com liberação da agenda após confirmação verificada. A aplicação e os segredos estão configurados. As vendas permanecem fechadas durante a homologação. [Guia de ativação](app/docs/MERCADO-PAGO.md) · [Estado da publicação](app/docs/PUBLICACAO-2026-12-13.md). As instruções Pix Nubank abaixo são históricas.
 
 # Tarotify
 

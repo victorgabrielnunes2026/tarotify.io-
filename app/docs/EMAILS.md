@@ -1,10 +1,17 @@
 # SMTP e mensagens comerciais
 
-Estado: preparados no código; sem provedor configurado, DNS de e-mail alterado ou mensagem real enviada nesta revisão.
+A Tarotify tem uma conta gratuita no Resend. O subdomínio `auth.tarotify.site` foi cadastrado na região de São Paulo. A verificação de DNS e a ativação do SMTP estão pendentes. Nenhuma mensagem foi enviada nesta etapa.
+
+### Ativação do Resend
+
+1. Em Domains, abra `auth.tarotify.site` no Resend. Após autorização, copie para a zona `tarotify.site` na Cloudflare o TXT de assinatura e os dois CNAME de envio indicados pelo painel. Copie os valores atuais do provedor. Use **DNS only** nos CNAME. Preserve os registros do domínio principal, o Worker e os servidores de nomes.
+2. Confira os três registros no Resend e aguarde a verificação. Mantenha o rastreamento desativado para preservar os links de autenticação.
+3. Gere uma chave com permissão exclusiva de envio para esse subdomínio. Configure o [SMTP no Supabase](https://supabase.com/dashboard/project/byychxykyzmwxqtrxwqr/auth/smtp) com remetente `Tarotify <conta@auth.tarotify.site>`, servidor `smtp.resend.com`, porta `465`, usuário `resend` e a chave no campo de senha. Consulte as [instruções do provedor](https://resend.com/docs/send-with-supabase-smtp).
+4. Valide envio, recebimento e retorno ao site no navegador que iniciou o cadastro. Confirme a recuperação de senha. Se houver falha, confira os logs de autenticação e de entrega antes de repetir. Se precisar interromper o envio personalizado, desative o SMTP personalizado, revogue a chave dedicada e mantenha a confirmação de conta habilitada. O serviço padrão tem restrições de destinatário.
 
 ## Supabase Auth
 
-O SMTP padrão é restrito a testes e membros autorizados, com limite divulgado de duas mensagens/hora; custom SMTP funciona também no plano gratuito. Configure um fornecedor com franquia compatível. Resend é uma opção, não uma dependência: sua tabela consultada em 12/12/2026 informa 3.000/mês e 100/dia no Free. Nenhuma assinatura foi contratada. Fontes: [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Resend](https://resend.com/pricing).
+O SMTP padrão é restrito a testes e membros autorizados, com limite divulgado de duas mensagens/hora; custom SMTP funciona também no plano gratuito. Configure um fornecedor com franquia compatível. O plano gratuito do Resend tem limite de 3.000 mensagens por mês e 100 por dia. Nenhum plano pago foi contratado. Fontes: [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Resend](https://resend.com/pricing).
 
 1. Escolha o fornecedor, verifique franquia, remetente autorizado e políticas. Cadastre o domínio de envio seguindo exatamente os registros fornecidos. Preserve DNS do site; não duplique registros SPF nem remova MX/DMARC sem analisar. A zona anteriormente tinha SPF restritivo e MX nulo: remetente de domínio próprio exige revisão específica, não basta trocar o nome exibido.
 2. No Supabase → Authentication → Email/SMTP, configure host, porta, usuário, senha e endereço/nome do remetente. Senha SMTP fica ali; não vai no frontend, GitHub, wrangler.jsonc ou arquivo distribuído.

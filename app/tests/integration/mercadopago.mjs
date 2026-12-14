@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { exerciseCheckout } from "./checkout-webhook.mjs";
 export async function testMercadoPago({
   owner,
   user,
@@ -319,4 +320,14 @@ export async function testMercadoPago({
     "refunded",
   );
   pass("replay posterior não reabre pagamento devolvido");
+  await exerciseCheckout({
+    owner,
+    user,
+    backend,
+    pass,
+    reject,
+    alice,
+    service,
+    sql,
+  });
 }

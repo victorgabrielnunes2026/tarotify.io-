@@ -4,7 +4,9 @@
 
 ## Checkout Pro
 
-Foram aprovados 118 testes de banco, 40 unitários, 30 no Worker local e 12 de componentes. Build OpenNext, simulação do Wrangler, verificação de tipos e lint concluídos. Consulte [publicação e limites da validação](PUBLICACAO-2026-12-13.md).
+Foram aprovados 127 verificações de integração, 40 unitários, 30 no Worker local e 12 de componentes. Build OpenNext, simulação do Wrangler, verificação de tipos e lint concluídos. Consulte [publicação e limites da validação](PUBLICACAO-2026-12-13.md).
+
+Para reproduzir a integração, execute `npm ci` e `npm run test:integration` no diretório `app`. O teste usa PostgreSQL temporário e intercepta as requisições de rede do checkout e do webhook. Nenhuma credencial de produção é necessária. Confira os detalhes em `tests/integration/checkout-webhook.mjs`.
 
 ## Resultados anteriores ao Checkout Pro
 

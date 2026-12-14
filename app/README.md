@@ -2,7 +2,7 @@
 
 Aplicação Next.js + Supabase, adaptada para **Cloudflare Workers com OpenNext**. Preserve o diretório `app/` no repositório e o domínio `tarotify.site`. Atendimento exclusivamente por **foto + áudio**, com agendamento na plataforma após confirmação verificada do Mercado Pago. Emergências custam **50% a mais** e exigem autorização prévia de disponibilidade.
 
-Atualização de 13/12/2026: Checkout Pro preparado, desativado até configurar a aplicação e os segredos. [Estado da publicação](docs/PUBLICACAO-2026-12-13.md) · [Ativar Mercado Pago](docs/MERCADO-PAGO.md).
+Atualização de 13/12/2026: Checkout Pro publicado e configurado. Vendas fechadas durante a homologação. [Estado da publicação](docs/PUBLICACAO-2026-12-13.md) · [Ativar Mercado Pago](docs/MERCADO-PAGO.md).
 
 ## Comece aqui
 
