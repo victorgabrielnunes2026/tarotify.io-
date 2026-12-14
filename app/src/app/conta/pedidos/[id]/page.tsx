@@ -1,3 +1,4 @@
+import { CartOrders } from "@/components/cart-orders";
 import { OrderTimeline } from "@/components/customer/order-timeline";
 import { CustomerBooking } from "@/components/customer/booking-button";
 import { PaymentFileUpload } from "@/components/payments/file-upload";
@@ -77,9 +78,12 @@ export default async function OrderPage({
           Emergência: valor normal {money(o.base_amount_cents || 0)} + 50%.
         </p>
       )}
-      {o.status === "pending" && o.payment_provider === "mercadopago" && (
-        <MercadoPagoCheckout orderId={id} enabled={mercadoPagoReady()} />
-      )}
+      {o.cart_id && <CartOrders order={o} client={s.client} />}
+      {!o.cart_id &&
+        o.status === "pending" &&
+        o.payment_provider === "mercadopago" && (
+          <MercadoPagoCheckout orderId={id} enabled={mercadoPagoReady()} />
+        )}
       {o.status === "pending" && o.payment_provider !== "mercadopago" && (
         <section className="platform-form">
           <h2>Pagamento Pix</h2>

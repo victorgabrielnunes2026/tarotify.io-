@@ -77,7 +77,7 @@ export async function createCheckout(orderId: string, customerId: string) {
     method: "POST",
     headers: { "X-Idempotency-Key": orderId },
     body: JSON.stringify({
-      items: [
+      items: order.items ?? [
         {
           id: order.service_id,
           title: `Tarotify — ${order.service_name}`,
@@ -144,10 +144,28 @@ export async function reconcilePayment(id: string) {
   if (error) throw new Error("Não foi possível conciliar o pagamento.");
 }
 
+type CheckoutItem = {
+  id: string;
+  quantity: number;
+  unit_price: number;
+  currency_id: string;
+};
+function itemSignature(items: CheckoutItem[]) {
+  return JSON.stringify(
+    items
+      .map((item) => [
+        item.id,
+        item.quantity,
+        item.currency_id,
+        Math.round(Number(item.unit_price) * 100),
+      ])
+      .sort(),
+  );
+}
 export async function recoverCheckout(orderId: string) {
   const cfg = config();
   const db = backend();
-  const [{ data: c }, { data: o }] = await Promise.all([
+  const [{ data: c }, { data: o }, { data: items }] = await Promise.all([
     db
       .from("mp_checkouts")
       .select("claim_id,collector_id,live_mode,preference_id,expires_at")
@@ -158,8 +176,11 @@ export async function recoverCheckout(orderId: string) {
       .select("status,amount_cents,service_id")
       .eq("id", orderId)
       .single(),
+    db.rpc("mp_checkout_items", { p_order: orderId }),
   ]);
   if (
+    !Array.isArray(items) ||
+    !items.length ||
     !c ||
     !o ||
     o.status !== "pending" ||
@@ -188,11 +209,8 @@ export async function recoverCheckout(orderId: string) {
     String(pref.collector_id) !== cfg.collector ||
     pref.external_reference !== orderId ||
     pref.metadata?.tarotify_order_id !== orderId ||
-    pref.items?.length !== 1 ||
-    pref.items[0].id !== o.service_id ||
-    pref.items[0].quantity !== 1 ||
-    pref.items[0].currency_id !== "BRL" ||
-    Math.round(Number(pref.items[0].unit_price) * 100) !== o.amount_cents ||
+    !Array.isArray(pref.items) ||
+    itemSignature(pref.items) !== itemSignature(items) ||
     !(Date.parse(pref.expiration_date_to) > Date.now())
   )
     throw new Error("Preferência incompatível ou expirada.");

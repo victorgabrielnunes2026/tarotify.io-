@@ -1,10 +1,22 @@
 # Tarotify — ativação do Checkout Pro
 
-Atualização de 14/12/2026. O Checkout Pro substitui o Pix direto nos novos pedidos. A aplicação e os segredos já foram configurados. As vendas permanecem fechadas durante a homologação. As instruções de criação são para instalações novas.
+Atualização de 14/12/2026. O Checkout Pro substitui o Pix direto nos novos pedidos. A aplicação e os segredos já foram configurados. Verifique o estado das vendas em **Administração → Mercado Pago → Aceitar novos pedidos**. As instruções de criação são para instalações novas.
+
+## Carrinho e agenda
+
+Após a migration 008, aplique uma única vez a migration [009](../supabase/migrations/202612140009_cart.sql). Ela mantém os pedidos anteriores e não ativa vendas. O Wrangler da Tarotify usa o modo de produção com a integração habilitada. Os segredos ficam no Worker. Use um banco e credenciais de teste separados para homologação.
+
+Na página de contratação, use os botões de quantidade ou adicione outra leitura. O limite é de oito leituras por compra e por minuto por conta. Uma emergência exige autorização individual e compra separada. A seleção e as perguntas ficam na página até criar o pedido. Após a criação, confira o total em **Minhas consultas** antes de pagar. Cada leitura ganha um número, perguntas, entrega e horário próprios. O valor exibido ao lado de cada pedido é a parte daquela leitura no total.
+
+O primeiro pedido identifica a compra no Mercado Pago. Os demais apontam para ele por `cart_id`. Use o identificador numérico do evento no painel para conciliar o pagamento. As referências internas dos demais pedidos incluem um sufixo com o número do pedido. A aprovação verificada precisa cobrir o total. Um pedido já cancelado não é reaberto.
+
+Para pausar novos pedidos, desmarque **Aceitar novos pedidos** e salve. Mantenha o Worker e as notificações ativos para conciliar pagamentos em andamento. Pausar vendas não remove preferências já emitidas. Acompanhe a primeira venda no Mercado Pago e na área administrativa e confira se o total e os pedidos correspondem.
+
+**Estornos** são feitos no Mercado Pago. O estorno parcial acumulado é atribuído da última leitura para a primeira, em ordem de número de pedido. O sistema cancela as reservas atingidas, inclusive se o valor devolvido cobrir somente parte de uma leitura. Confira os casos marcados `partial_refund_requires_review` antes de combinar outra distribuição com o cliente. Um estorno integral ou uma contestação pode interromper todas as reservas da compra.
 
 ## Pix e cartões
 
-O cliente escolhe o meio no Mercado Pago. A Tarotify envia uma preferência por pedido, sem pré-selecionar Pix nem excluir tipos ou bandeiras. Mantém o limite de uma parcela no crédito. O débito depende da elegibilidade do cartão e da transação. Se uma opção estiver ausente, confira os [meios de pagamento](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/additional-settings/payment-methods) disponíveis para a conta e os [custos do checkout](https://www.mercadopago.com.br/ferramentas-para-vender/check-out). Outros meios habilitados pelo provedor podem aparecer.
+O cliente escolhe o meio no Mercado Pago. A Tarotify envia uma preferência por compra, sem pré-selecionar Pix nem excluir tipos ou bandeiras. Mantém o limite de uma parcela no crédito. O débito depende da elegibilidade do cartão e da transação. Se uma opção estiver ausente, confira os [meios de pagamento](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/additional-settings/payment-methods) disponíveis para a conta e os [custos do checkout](https://www.mercadopago.com.br/ferramentas-para-vender/check-out). Outros meios habilitados pelo provedor podem aparecer.
 
 Envie ao endpoint de abertura somente o ID do pedido. Não solicite número do cartão, validade, CVV nem fotos do cartão por site, mensagem ou e-mail. O checkout hospedado coleta os dados. Uma autorização de cartão sem aprovação final mantém o pedido pendente.
 
@@ -12,7 +24,7 @@ Para homologação isolada, confira os meios visíveis no checkout com credencia
 
 ## O que foi preparado
 
-- Checkout Pro via Preferences API: uma preferência vinculada ao UUID de cada pedido, com serviço, preço e adicional de emergência calculados no PostgreSQL. Não é necessário cadastrar um link estático para cada leitura.
+- Checkout Pro via Preferences API: uma preferência vinculada ao UUID do pedido principal, com serviço, preço e adicional de emergência calculados no PostgreSQL. Não é necessário cadastrar um link estático para cada leitura.
 - A página de pagamento fica no Mercado Pago. O cliente pode escolher Pix, crédito à vista ou débito conforme a oferta para aquela compra.
 - Webhook com HMAC-SHA256, conferência do horário da assinatura e consulta autenticada a `GET /v1/payments/{id}`. O status enviado pelo navegador ou pelo corpo da notificação não aprova pedidos.
 - Conferência de moeda BRL, valor exato, recebedor, ambiente, identificador e metadados. Somente uma resposta `approved`, sem devolução, libera o agendamento.

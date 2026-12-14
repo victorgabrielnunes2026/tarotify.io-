@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getService } from "@/lib/data";
+import { getService, getServices } from "@/lib/data";
 import { pageSession } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/setup-notice";
 import { CheckoutForm } from "@/components/checkout-form";
@@ -28,6 +28,7 @@ export default async function Checkout({
       </h1>
       <CheckoutForm
         service={service}
+        catalog={await getServices()}
         email={s.user.email || ""}
         enabled={open}
       />

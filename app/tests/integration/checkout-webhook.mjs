@@ -48,14 +48,33 @@ export async function exerciseCheckout({
   try {
     Object.assign(process.env, env);
     await owner.query("delete from rate_limits");
-    const id = (await user(alice, sql, [service, randomUUID()])).rows[0].id;
+    const qty = type === "debit_card" ? 2 : 1;
+    const id =
+      qty === 1
+        ? (await user(alice, sql, [service, randomUUID()])).rows[0].id
+        : (
+            await user(
+              alice,
+              "select place_cart_checkout($1,'Cliente teste','test@example.invalid',$2,true) as id",
+              [
+                JSON.stringify(
+                  Array.from({ length: qty }, () => ({
+                    service,
+                    questions: [],
+                    context: "",
+                  })),
+                ),
+                randomUUID(),
+              ],
+            )
+          ).rows[0].id;
     const order = (
       await owner.query(
         "select amount_cents, duration_minutes from orders where id=$1",
         [id],
       )
     ).rows[0];
-    const amount = order.amount_cents / 100;
+    const amount = (qty * order.amount_cents) / 100;
     const preferenceId = "local-test-" + id;
     const sandbox =
       "https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=" +
@@ -181,7 +200,8 @@ export async function exerciseCheckout({
     assert.equal(await createCheckout(id, alice), sandbox);
     assert.equal(await createCheckout(id, alice), sandbox);
     assert.equal(created, 1);
-    assert.equal(preference.items[0].unit_price, amount);
+    assert.equal(preference.items[0].quantity, qty);
+    assert.equal(preference.items[0].unit_price, amount / qty);
     assert.equal(preference.items[0].currency_id, "BRL");
     assert.deepEqual(preference.payment_methods, { installments: 1 });
     assert.equal(preference.items.length, 1);

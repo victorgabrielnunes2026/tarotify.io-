@@ -1,3 +1,4 @@
+import { CartOrders } from "@/components/cart-orders";
 import { PaymentHistory } from "@/components/payments/history";
 import { OrderManagement } from "@/components/admin/order-management";
 import { notFound } from "next/navigation";
@@ -42,6 +43,7 @@ export default async function AdminOrder({
     <>
       <span className="eyebrow">PEDIDO #{o.number}</span>
       <h1>{o.service_name}</h1>
+      {o.cart_id && <CartOrders order={o} client={client} administrative />}
       <div className="info-box">
         <strong>{money(o.amount_cents)}</strong> · {o.duration_minutes} min ·{" "}
         {orderStatus[o.status]}

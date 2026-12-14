@@ -12,6 +12,7 @@ export const paymentStatus: Record<string, string> = {
   refunded: "Reembolso registrado",
 };
 export type Order = {
+  cart_id?: string | null;
   payment_provider?: "manual_pix" | "mercadopago";
   id: string;
   number: number;

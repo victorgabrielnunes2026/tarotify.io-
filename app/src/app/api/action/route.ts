@@ -8,7 +8,7 @@ import { mercadoPagoReady } from "@/lib/mercadopago";
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
-    const parsed = actionSchema.safeParse(await readJson(request, 30000));
+    const parsed = actionSchema.safeParse(await readJson(request, 1_200_000));
     if (!parsed.success)
       return NextResponse.json(
         { error: "Revise os campos informados." },
@@ -17,6 +17,7 @@ export async function POST(request: Request) {
     const a = parsed.data;
     const customerActions = [
       "order",
+      "cart",
       "receipt",
       "slots",
       "book",
@@ -30,11 +31,23 @@ export async function POST(request: Request) {
     let args: Record<string, unknown> = {};
     let token = "";
     switch (a.action) {
+      case "cart":
       case "order":
         if (!mercadoPagoReady())
           throw new Error(
             "O checkout está em configuração. Fale por e-mail ou redes sociais.",
           );
+        if (a.action === "cart") {
+          rpc = "place_cart_checkout";
+          args = {
+            p_items: a.items,
+            p_name: a.name,
+            p_contact: a.contact,
+            p_key: a.key,
+            p_accepted: a.accepted,
+          };
+          break;
+        }
         rpc = "place_order_checkout";
         args = {
           p_service: a.service,

@@ -233,3 +233,56 @@ test("recuperação orienta a verificar spam sem revelar se a conta existe", asy
   );
   await expect(page.getByRole("status")).toContainText("pasta de spam");
 });
+
+test("carrinho soma unidades e preserva perguntas ao remover uma leitura", async ({
+  page,
+}) => {
+  let body: Record<string, unknown> = {};
+  await page.route("**/api/action", async (route) => {
+    body = route.request().postDataJSON();
+    await route.fulfill({ json: { data: "cart-test" } });
+  });
+  await page.goto("/?view=checkout");
+  await page
+    .getByRole("button", { name: "Aumentar quantidade de Consulta completa" })
+    .click();
+  await expect(page.locator(".cart-total")).toContainText("160,00");
+  await page.getByLabel("Adicionar outra leitura").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await expect(page.locator(".cart-total")).toContainText("167,00");
+  await page.getByLabel("Pergunta 1").fill("Pergunta privada");
+  await page.getByLabel("Contexto adicional").nth(1).fill("Segunda leitura");
+  await page.getByRole("button", { name: "Remover leitura 1" }).click();
+  await expect(page.locator(".cart-total")).toContainText("87,00");
+  await expect(page.getByLabel("Pergunta 1")).toHaveValue("Pergunta privada");
+  await expect(page.getByLabel("Contexto adicional").first()).toHaveValue(
+    "Segunda leitura",
+  );
+  await expect(page.getByLabel(/Atendimento de emergência/)).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    ),
+  ).toBe(true);
+  await page.getByLabel("Seu nome", { exact: true }).fill("Cliente teste");
+  await page
+    .getByLabel("Contato para o atendimento")
+    .fill("teste@example.invalid");
+  await page.getByRole("checkbox").last().check();
+  await page
+    .getByRole("button", { name: "Criar pedido para pagamento" })
+    .click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-navigation",
+    "/conta/pedidos/cart-test",
+  );
+  expect(body.action).toBe("cart");
+  expect(body.items).toEqual([
+    { service: expect.any(String), questions: [], context: "Segunda leitura" },
+    {
+      service: expect.any(String),
+      questions: ["Pergunta privada"],
+      context: "",
+    },
+  ]);
+});

@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import type { Service } from "@/lib/types";
 import { money } from "@/lib/utils";
@@ -8,11 +8,13 @@ import { PaymentOptions } from "@/components/payments/payment-options";
 import { Button } from "./ui/button";
 import { action } from "./platform-ui";
 export function CheckoutForm({
-  service,
+  service: initial,
+  catalog = [initial],
   email,
   enabled = true,
 }: {
   service: Service;
+  catalog?: Service[];
   email: string;
   enabled?: boolean;
 }) {
@@ -21,30 +23,52 @@ export function CheckoutForm({
   const [error, setError] = useState("");
   const [key, setKey] = useState("");
   const [emergency, setEmergency] = useState(false);
+  const [units, setUnits] = useState([{ id: 1, reading: initial }]);
+  const next = useRef(2);
+  const [selection, setSelection] = useState("");
+  const service = units[0].reading;
+  const groups = Array.from(
+    new Map(units.map(({ reading }) => [reading.id, reading])).values(),
+  );
+  const multiple = units.length > 1;
+  const full = units.length >= 8;
+  const total = units.reduce((sum, u) => sum + u.reading.price_cents, 0);
+  const due = emergency ? Math.round(total * 1.5) : total;
+  function add(reading: Service) {
+    if (busy || emergency || full) return;
+    setUnits([...units, { id: next.current++, reading }]);
+    setSelection("");
+  }
+  function remove(id: number) {
+    if (!busy && multiple) setUnits(units.filter((u) => u.id !== id));
+  }
   return (
     <form
       className="platform-form"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!enabled) return;
+        if (!enabled || busy || due > 1500000) return;
         setBusy(true);
         setError("");
         const f = new FormData(e.currentTarget);
         const currentKey = key || crypto.randomUUID();
         setKey(currentKey);
         try {
+          const items = units.map(({ id, reading }) => ({
+            service: reading.id,
+            questions: Array.from({ length: reading.question_limit }, (_, i) =>
+              f.get("q-" + id + "-" + i),
+            ),
+            context: f.get("context-" + id),
+          }));
           const r = await action({
-            action: "order",
-            service: service.id,
+            ...(multiple
+              ? { action: "cart", items }
+              : { action: "order", ...items[0], emergency }),
             name: f.get("name"),
             contact: f.get("contact"),
-            questions: Array.from({ length: service.question_limit }, (_, i) =>
-              f.get("q" + i),
-            ),
-            context: f.get("context"),
             accepted: f.get("accepted") === "on",
             key: currentKey,
-            emergency,
           });
           router.push(`/conta/pedidos/${r.data}`);
         } catch (e) {
@@ -55,47 +79,124 @@ export function CheckoutForm({
       }}
     >
       <div className="order-summary">
-        <h2>{service.name}</h2>
-        <strong>
-          {money(
-            emergency
-              ? Math.round(service.price_cents * 1.5)
-              : service.price_cents,
-          )}
-        </strong>
-        <p>
-          {service.duration_minutes} minutos reservados · entrega somente por
-          áudio e foto.
-        </p>
+        <div className="cart-line" aria-live="polite">
+          <h2>Seu carrinho</h2>
+          <span>
+            {units.length} {multiple ? "leituras" : "leitura"}
+          </span>
+        </div>
+        {groups.map((reading) => {
+          const group = units.filter((u) => u.reading.id === reading.id);
+          return (
+            <div className="cart-line cart-service" key={reading.id}>
+              <div>
+                <h3>{reading.name}</h3>
+                <small>
+                  {reading.duration_minutes} min por leitura ·{" "}
+                  {money(emergency ? due : reading.price_cents)} cada
+                </small>
+              </div>
+              <div className="cart-stepper">
+                <button
+                  type="button"
+                  aria-label={"Diminuir quantidade de " + reading.name}
+                  disabled={busy || !multiple}
+                  onClick={() => remove(group[group.length - 1].id)}
+                >
+                  −
+                </button>
+                <output aria-label={"Quantidade de " + reading.name}>
+                  {group.length}
+                </output>
+                <button
+                  type="button"
+                  aria-label={"Aumentar quantidade de " + reading.name}
+                  disabled={busy || full || emergency}
+                  onClick={() => add(reading)}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          );
+        })}
+        {!emergency && !full && (
+          <div className="cart-add">
+            <label>
+              Adicionar outra leitura
+              <select
+                value={selection}
+                onChange={(e) => setSelection(e.target.value)}
+                disabled={busy}
+              >
+                <option value="">Escolha uma leitura</option>
+                {catalog.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} · {money(r.price_cents)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy || !selection}
+              onClick={() => {
+                const r = catalog.find((s) => s.id === selection);
+                if (r) add(r);
+              }}
+            >
+              Adicionar
+            </Button>
+          </div>
+        )}
+        {full && (
+          <p role="status">Você atingiu o limite de 8 leituras por compra.</p>
+        )}
+        <div className="cart-line cart-total" aria-live="polite">
+          <span>Total a pagar</span>
+          <strong>{money(due)}</strong>
+        </div>
+        {due > 1500000 && (
+          <p role="alert">Divida as leituras em compras de até R$ 15.000,00.</p>
+        )}
         <PaymentOptions />
         <p>
-          Crie o pedido e pague no Mercado Pago. Depois que a Tarotify verificar
-          a aprovação, escolha um horário na sua conta.
+          Você faz um único pagamento pelo Mercado Pago. Após a confirmação,
+          agende cada leitura separadamente na sua conta. A entrega é somente
+          por áudio e foto.
         </p>
       </div>
-      <div className="info-box">
-        <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={emergency}
-            disabled={busy || !service.emergency_enabled}
-            onChange={(e) => setEmergency(e.target.checked)}
-          />
-          <span>
-            Atendimento de emergência · acréscimo de 50% (
-            {money(Math.round(service.price_cents * 1.5))})
-          </span>
-        </label>
+      {multiple ? (
         <p>
-          Confirme a disponibilidade pelo e-mail ou pelas redes sociais antes de
-          contratar uma emergência. A administração precisa autorizar a
-          modalidade para sua conta. O agendamento continua sendo feito pela
-          plataforma após aprovação do pagamento.
+          Para solicitar atendimento de emergência com acréscimo de 50%,
+          contrate uma leitura por vez.
         </p>
-        {!service.emergency_enabled && (
-          <p>Emergência indisponível para contratação neste momento.</p>
-        )}
-      </div>
+      ) : (
+        <div className="info-box">
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              checked={emergency}
+              disabled={busy || !service.emergency_enabled}
+              onChange={(e) => setEmergency(e.target.checked)}
+            />
+            <span>
+              Atendimento de emergência · acréscimo de 50% (
+              {money(Math.round(service.price_cents * 1.5))})
+            </span>
+          </label>
+          <p>
+            Confirme a disponibilidade pelo e-mail ou pelas redes sociais antes
+            de contratar uma emergência. A administração precisa autorizar a
+            modalidade para sua conta. O agendamento continua sendo feito pela
+            plataforma após aprovação do pagamento.
+          </p>
+          {!service.emergency_enabled && (
+            <p>Emergência indisponível para contratação neste momento.</p>
+          )}
+        </div>
+      )}
       <label>
         Seu nome
         <input
@@ -120,16 +221,37 @@ export function CheckoutForm({
           required
         />
       </label>
-      {Array.from({ length: service.question_limit }, (_, i) => (
-        <label key={i}>
-          Pergunta {i + 1}
-          <textarea name={"q" + i} minLength={1} maxLength={2000} required />
-        </label>
+      {units.map(({ id, reading }, index) => (
+        <fieldset key={id} disabled={busy} className="cart-reading">
+          <legend>
+            Leitura {index + 1} · {reading.name}
+          </legend>
+          {Array.from({ length: reading.question_limit }, (_, i) => (
+            <label key={i}>
+              Pergunta {i + 1}
+              <textarea
+                name={"q-" + id + "-" + i}
+                minLength={1}
+                maxLength={2000}
+                required
+              />
+            </label>
+          ))}
+          <label>
+            Contexto adicional (opcional)
+            <textarea name={"context-" + id} maxLength={6000} />
+          </label>
+          {multiple && (
+            <button
+              type="button"
+              className="cart-remove"
+              onClick={() => remove(id)}
+            >
+              Remover leitura {index + 1}
+            </button>
+          )}
+        </fieldset>
       ))}
-      <label>
-        Contexto adicional (opcional)
-        <textarea name="context" maxLength={6000} />
-      </label>
       <label className="checkbox-row">
         <input type="checkbox" name="accepted" required />
         <span>
@@ -156,7 +278,7 @@ export function CheckoutForm({
           após a ativação do Mercado Pago. Fale por e-mail ou redes sociais.
         </p>
       )}
-      <Button disabled={busy || !enabled}>
+      <Button disabled={busy || !enabled || due > 1500000}>
         {busy ? "Criando seu pedido…" : "Criar pedido para pagamento"}
       </Button>
     </form>

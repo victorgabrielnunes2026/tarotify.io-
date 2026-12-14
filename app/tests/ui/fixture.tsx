@@ -66,6 +66,7 @@ createRoot(document.getElementById("root")!).render(
       <AdminCalendar appointments={appointments} />
     ) : view === "checkout" ? (
       <CheckoutForm
+        catalog={catalog}
         service={{ ...catalog[3], emergency_enabled: true }}
         email="teste@example.invalid"
       />

@@ -56,7 +56,10 @@ export default async function Account({
             href={`/conta/pedidos/${o.id}`}
           >
             <div>
-              <small>Pedido #{o.number}</small>
+              <small>
+                Pedido #{o.number}
+                {o.cart_id && " · Compra em carrinho"}
+              </small>
               <h2>{o.service_name}</h2>
               <span className="status-pill">{orderStatus[o.status]}</span>
             </div>

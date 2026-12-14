@@ -21,6 +21,9 @@ export async function testMercadoPago({
       "utf8",
     ),
   );
+  await owner.query(
+    await readFile("supabase/migrations/202612140009_cart.sql", "utf8"),
+  );
   const key = randomUUID();
   const sql =
     "select place_order_checkout($1,'Cliente teste','test@example.invalid','[]','',$2,true,false) as id";
@@ -320,6 +323,132 @@ export async function testMercadoPago({
     "refunded",
   );
   pass("replay posterior não reabre pagamento devolvido");
+  await owner.query("delete from rate_limits");
+  const cartKey = randomUUID();
+  const unit = { service, questions: [], context: "Leitura 1" };
+  const cartSql =
+    "select place_cart_checkout($1,'Cliente teste','test@example.invalid',$2,true) as id";
+  const cart = (items) =>
+    user(alice, cartSql, [JSON.stringify(items), cartKey]);
+  await reject("carrinho rejeita nove leituras", () =>
+    cart(Array(9).fill(unit)),
+  );
+  await reject("carrinho rejeita preço fornecido pelo cliente", () =>
+    cart([unit, { ...unit, price: 1 }]),
+  );
+  await reject("erro na última leitura desfaz o carrinho", () =>
+    cart([unit, { ...unit, service: randomUUID() }]),
+  );
+  assert.equal(
+    (
+      await owner.query("select id from orders where idempotency_key=$1", [
+        cartKey,
+      ])
+    ).rowCount,
+    0,
+  );
+  const lines = [unit, { ...unit, context: "Leitura 2" }];
+  const root = (await cart(lines)).rows[0].id;
+  assert.equal((await cart(lines)).rows[0].id, root);
+  const group = async () =>
+    (
+      await user(
+        alice,
+        "select id,context,status from orders where cart_id=$1 order by number",
+        [root],
+      )
+    ).rows;
+  assert.deepEqual(
+    (await group()).map((r) => r.context),
+    ["Leitura 1", "Leitura 2"],
+  );
+  assert.equal(
+    (await user(bob, "select id from orders where cart_id=$1", [root]))
+      .rowCount,
+    0,
+  );
+  pass("carrinho idempotente e privado preserva contextos individuais");
+  const child = (await group())[1].id;
+  await reject("leitura do carrinho não permite agendar sem pagamento", () =>
+    user(alice, "select customer_booking_link($1,repeat('e',64))", [child]),
+  );
+  const cartClaim = randomUUID();
+  const checkout = (id) =>
+    backend("select claim_mp_checkout($1,$2,$3,'456',true) as result", [
+      id,
+      alice,
+      cartClaim,
+    ]);
+  await reject("pedido secundário não gera outra cobrança", () =>
+    checkout(child),
+  );
+  const items = (await checkout(root)).rows[0].result.items;
+  assert.equal(items[0].quantity, 2);
+  assert.equal(items[0].unit_price, amount / 100);
+  await backend(
+    "select save_mp_checkout($1,$2,'pref-cart','https://www.mercadopago.com.br/checkout?pref_id=pref-cart')",
+    [root, cartClaim],
+  );
+  const settle = (total, refund, stamp) =>
+    backend(
+      "select apply_mp_payment($1,'88001','456',true,$2,$3,'approved',$4)",
+      [root, total, refund, stamp],
+    );
+  await reject("valor de só uma leitura não libera o carrinho", () =>
+    settle(amount, 0, "2026-12-14T10:00Z"),
+  );
+  await settle(2 * amount, 0, "2026-12-14T10:00Z");
+  assert.deepEqual(
+    (await group()).map((r) => r.status),
+    ["paid", "paid"],
+  );
+  await user(alice, "select customer_booking_link($1,repeat('d',64))", [root]);
+  await user(alice, "select customer_booking_link($1,repeat('e',64))", [child]);
+  pass("uma aprovação permite dois links de agendamento independentes");
+  await settle(2 * amount, amount, "2026-12-14T10:01Z");
+  await settle(2 * amount, amount, "2026-12-14T10:02Z");
+  assert.deepEqual(
+    (await group()).map((r) => r.status),
+    ["paid", "cancelled"],
+  );
+  assert.equal(
+    (
+      await owner.query(
+        "select sum(amount_cents)::int as n from refunds where order_id in ($1,$2)",
+        [root, child],
+      )
+    ).rows[0].n,
+    amount,
+  );
+  pass(
+    "estorno parcial repetido não duplica valores nem cancela outra leitura",
+  );
+  const other = (
+    await owner.query(
+      "select id,price_cents,question_limit from services where active and id<>$1 limit 1",
+      [service],
+    )
+  ).rows[0];
+  const mix = (
+    await user(alice, cartSql, [
+      JSON.stringify([
+        unit,
+        {
+          service: other.id,
+          context: "",
+          questions: Array(other.question_limit).fill("Pergunta"),
+        },
+      ]),
+      randomUUID(),
+    ])
+  ).rows[0].id;
+  const mixedItems = (await checkout(mix)).rows[0].result.items;
+  assert.equal(mixedItems.length, 2);
+  assert.equal(mixedItems[1].unit_price, other.price_cents / 100);
+  pass("carrinho com dois serviços envia os valores do catálogo");
+  await reject("cliente não consulta itens pela função de conciliação", () =>
+    user(bob, "select mp_checkout_items($1)", [mix]),
+  );
   for (const [type, method, paymentId] of [
     ["bank_transfer", "pix", 81234],
     ["credit_card", "visa", 81235],

@@ -99,6 +99,10 @@ export default async function ServicePage({
             <h1>{s.name}</h1>
             <div className="detail-subtitle">{d.subtitle}</div>
             <p>{s.description}</p>
+            <p className="detail-note">
+              Na próxima etapa, você pode adicionar outras leituras ao carrinho
+              e pagar tudo de uma vez.
+            </p>
             {s.consultation_instructions && (
               <p className="info-box preserve-lines">
                 {s.consultation_instructions}
