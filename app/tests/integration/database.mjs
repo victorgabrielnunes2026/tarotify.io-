@@ -6,6 +6,12 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { testMercadoPago } from "./mercadopago.mjs";
 
+const sandbox = process.argv.includes("--mp-sandbox");
+const testToken = sandbox ? process.env.TAROTIFY_MP_TEST_TOKEN?.trim() : undefined;
+delete process.env.TAROTIFY_MP_TEST_TOKEN;
+if (sandbox && !testToken) {
+  throw new Error("Credencial de teste ausente. Consulte docs/TESTE-CHECKOUT.md.");
+}
 const directory =
   process.env.TEST_DATABASE_DIR ||
   path.resolve("../../work/postgres-" + Date.now());
@@ -944,8 +950,8 @@ try {
   } finally {
     await owner.query("rollback");
   }
-  await testMercadoPago({owner,user,reject,pass,alice,bob,admin,service});
-  console.log(
+  await testMercadoPago({owner,user,reject,pass,alice,bob,admin,service,testToken});
+  if(!sandbox) console.log(
     `RESULTADO: ${checks} verificações passaram em PostgreSQL real. Nenhum serviço externo foi usado.`,
   );
 } finally {

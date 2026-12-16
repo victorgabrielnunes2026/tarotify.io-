@@ -1,3 +1,4 @@
+import { localRpc } from "./mp-local-rpc.mjs";
 import { createHmac, randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -74,6 +75,24 @@ export async function exerciseCheckout({
         [id],
       )
     ).rows[0];
+    // Reproduce the real weekly schedule only in the isolated test database.
+    await owner.query("update availability set active=false");
+    await owner.query("update availability_exceptions set active=false");
+    await owner.query(
+      "insert into availability(weekday,starts_at,ends_at,active) select d,s,e,true from generate_series(1,5) as days(d) cross join (values(time '08:00',time '12:00'),(time '13:00',time '20:00')) as blocks(s,e) on conflict (weekday,starts_at,ends_at) do update set active=true",
+    );
+    const preview = async (week, byOrder = false) =>
+      (
+        await user(alice, "select preview_slots($1,$2,$3,false) as data", [
+          byOrder ? null : service,
+          byOrder ? id : null,
+          week,
+        ])
+      ).rows[0].data;
+    const pre = await preview(1, true);
+    assert.deepEqual(pre, await preview(1));
+    assert(pre.slots.length > 0);
+    pass("prévia do pedido pendente coincide com o catálogo antes de pagar");
     const amount = (qty * order.amount_cents) / 100;
     const preferenceId = "local-test-" + id;
     const sandbox =
@@ -97,44 +116,11 @@ export async function exerciseCheckout({
       status: "pending",
       date_last_updated: "2026-12-13T12:00:00Z",
     };
-    const calls = {
-      claim_mp_checkout: [
-        "p_order",
-        "p_customer",
-        "p_claim",
-        "p_collector",
-        "p_live",
-      ],
-      save_mp_checkout: ["p_order", "p_claim", "p_preference", "p_url"],
-      apply_mp_payment: [
-        "p_order",
-        "p_payment",
-        "p_collector",
-        "p_live",
-        "p_amount",
-        "p_refunded",
-        "p_status",
-        "p_updated",
-      ],
-    };
     globalThis.fetch = async (input, init) => {
       const req = new Request(input, init);
       const u = new URL(req.url);
       if (u.origin === env.NEXT_PUBLIC_SUPABASE_URL) {
-        const name = u.pathname.split("/").pop();
-        assert.equal(req.method, "POST");
-        assert(Object.hasOwn(calls, name));
-        assert.equal(u.pathname, "/rest/v1/rpc/" + name);
-        assert.equal(req.headers.get("apikey"), env.SUPABASE_SECRET_KEY);
-        const body = await req.json(),
-          keys = calls[name];
-        assert.deepEqual(Object.keys(body).sort(), [...keys].sort());
-        const variables = keys.map((k, i) => k + " => $" + (i + 1)).join(",");
-        const r = await backend(
-          "select " + name + "(" + variables + ") as result",
-          keys.map((k) => body[k]),
-        );
-        return Response.json(r.rows[0].result ?? null);
+        return localRpc(req, backend, env);
       }
       assert.equal(u.origin, "https://api.mercadopago.com");
       assert.equal(
@@ -273,12 +259,6 @@ export async function exerciseCheckout({
       "webhook assinado e consulta de pagamento simulada aprovam uma única vez no PostgreSQL",
     );
     await getLink();
-    // Reproduce the real weekly schedule only in the isolated test database.
-    await owner.query("update availability set active=false");
-    await owner.query("update availability_exceptions set active=false");
-    await owner.query(
-      "insert into availability(weekday,starts_at,ends_at,active) select d,s,e,true from generate_series(1,5) as days(d) cross join (values(time '08:00',time '12:00'),(time '13:00',time '20:00')) as blocks(s,e) on conflict (weekday,starts_at,ends_at) do update set active=true",
-    );
     const slots = await user(
       alice,
       "select starts_at, extract(dow from starts_at at time zone 'America/Sao_Paulo')::int as dow, (extract(epoch from (starts_at at time zone 'America/Sao_Paulo')::time)/60)::int as minutes from available_slots($1,$2,current_date+14)",
@@ -323,7 +303,18 @@ export async function exerciseCheckout({
         token,
         slots.rows[0].starts_at,
       ]);
+    const asLocal = async (start) =>
+      (
+        await owner.query(
+          "select to_char($1::timestamptz at time zone 'America/Sao_Paulo','YYYY-MM-DD HH24:MI') as t, (($1::timestamptz at time zone 'America/Sao_Paulo')::date-(now() at time zone 'America/Sao_Paulo')::date)/7 as w",
+          [start],
+        )
+      ).rows[0];
+    const pick = await asLocal(slots.rows[0].starts_at);
+    assert((await preview(pick.w)).slots.includes(pick.t));
     await reserve();
+    assert(!(await preview(pick.w)).slots.includes(pick.t));
+    pass("o horário confirmado desaparece da prévia");
     assert.equal(await orderState(), "scheduled");
     await reject(
       "após a reserva, o mesmo link não permite agendar novamente",

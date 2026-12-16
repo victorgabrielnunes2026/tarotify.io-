@@ -1,3 +1,4 @@
+import { AvailabilityPreview } from "@/components/availability-preview";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { orderStatus, type Order } from "@/lib/platform";
@@ -51,6 +52,12 @@ export async function CartOrders({
                 Pedido #{row.number} · {row.service_name}
               </Link>{" "}
               · {money(row.amount_cents)} · {orderStatus[row.status]}
+              {pending && !administrative && (
+                <AvailabilityPreview
+                  order={row.id}
+                  name={row.service_name + " #" + row.number}
+                />
+              )}
             </li>
           ))}
         </ul>

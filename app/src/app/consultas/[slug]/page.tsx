@@ -1,3 +1,4 @@
+import { AvailabilityPreview } from "@/components/availability-preview";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -124,6 +125,7 @@ export default async function ServicePage({
               Emergência: {money(emergencyPrice(s.price_cents))} (+50%), após
               confirmação de disponibilidade.
             </p>
+            <AvailabilityPreview service={s.id} name={s.name} />
             <PaymentOptions />
             <div className="detail-actions">
               <Button asChild>

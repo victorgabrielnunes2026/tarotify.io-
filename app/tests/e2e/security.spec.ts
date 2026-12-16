@@ -50,3 +50,28 @@ test("endereços HTML antigos redirecionam para as páginas correspondentes", as
   await expect(page).toHaveURL(/\/consultas\/mandala-anual$/);
   await expect(page.locator("h1")).toHaveText("Mandala Anual");
 });
+
+test("prévia exige a origem correta, controla o escopo e não expõe pedidos", async ({
+  request,
+}) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const query = { service: id, emergency: false, week: 0 };
+  for (const data of [
+    { ...query, week: 26 },
+    { ...query, order: id },
+    { ...query, duration: 1 },
+    { order: id, week: 0 },
+    query,
+  ]) {
+    const response = await request.post("/api/disponibilidade", {
+      headers: {
+        origin:
+          data === query ? "https://example.invalid" : "https://tarotify.site",
+      },
+      data,
+    });
+    expect(response.status()).toBe(400);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(await response.text()).toBe("");
+  }
+});

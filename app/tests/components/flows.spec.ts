@@ -9,6 +9,7 @@ test.afterEach(async ({ page }) => {
 test("agenda apresenta dados, filtros e quatro visualizações", async ({
   page,
 }, info) => {
+  await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
   await page.goto("/?view=calendar");
   await page.getByLabel("Data de referência").fill("2026-12-15");
   await expect(page.locator(".appointment-card")).toHaveCount(4);
@@ -332,4 +333,59 @@ test("atalho de crédito abre o mesmo checkout sem receber dados do cartão", as
     .click();
   await expect(page.getByRole("alert")).toHaveText("Indisponível");
   await expect(page.locator("iframe,input")).toHaveCount(0);
+});
+
+test("prévia por serviço, semana e emergência sem criar reserva", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route("**/api/disponibilidade", async (route) => {
+    requests++;
+    const body = route.request().postDataJSON();
+    expect(Object.keys(body).sort()).toEqual(["emergency", "service", "week"]);
+    if (requests === 1) return route.fulfill({ status: 503 });
+    await route.fulfill({
+      json: {
+        first: body.week ? "2026-12-23" : "2026-12-16",
+        last: body.week ? "2026-12-29" : "2026-12-22",
+        duration: 60,
+        emergency: body.emergency,
+        more: !body.week,
+        slots: body.week
+          ? []
+          : body.emergency
+            ? ["2026-12-16 16:00"]
+            : ["2026-12-17 09:30", "2026-12-18 13:00"],
+      },
+    });
+  });
+  await page.goto("/?view=checkout");
+  await page.getByLabel("Seu nome", { exact: true }).fill("Teste");
+  await page.getByRole("button", { name: /Ver horários disponíveis/ }).click();
+  await expect(page.getByRole("alert")).toContainText("consultar a agenda");
+  await page.getByRole("button", { name: "Atualizar horários" }).click();
+  await expect(page.locator(".preview-times")).toHaveText("09:30");
+  await page
+    .locator(".slot-preview")
+    .screenshot({
+      path: "../../work/previa-" + test.info().project.name + ".png",
+    });
+  await page.getByRole("button", { name: /18\/12/ }).click();
+  await expect(page.locator(".preview-times")).toHaveText("13:00");
+  await page.getByRole("button", { name: "Próxima semana" }).click();
+  await expect(page.getByText(/Sem horários livres/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Próxima semana" }),
+  ).toBeDisabled();
+  await page.getByLabel(/Atendimento de emergência/).check();
+  await expect(page.locator(".preview-times")).toHaveText("16:00");
+  await expect(page.getByLabel("Seu nome", { exact: true })).toHaveValue(
+    "Teste",
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    ),
+  ).toBe(true);
+  expect(requests).toBe(4);
 });

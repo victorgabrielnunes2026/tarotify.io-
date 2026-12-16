@@ -1,3 +1,4 @@
+import { AvailabilityPreview } from "@/components/availability-preview";
 import { CartOrders } from "@/components/cart-orders";
 import { OrderTimeline } from "@/components/customer/order-timeline";
 import { CustomerBooking } from "@/components/customer/booking-button";
@@ -77,6 +78,9 @@ export default async function OrderPage({
         <p className="info-box">
           Emergência: valor normal {money(o.base_amount_cents || 0)} + 50%.
         </p>
+      )}
+      {!o.cart_id && o.status === "pending" && (
+        <AvailabilityPreview order={id} name={o.service_name} />
       )}
       {o.cart_id && <CartOrders order={o} client={s.client} />}
       {!o.cart_id &&

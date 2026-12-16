@@ -11,6 +11,7 @@ export async function testMercadoPago({
   bob,
   admin,
   service,
+  testToken,
 }) {
   await owner.query(
     "create role service_role bypassrls;create function auth.role() returns text language sql stable as $$ select nullif(current_setting('request.jwt.claim.role',true),'') $$;grant usage on schema public,auth to service_role;",
@@ -23,6 +24,12 @@ export async function testMercadoPago({
   );
   await owner.query(
     await readFile("supabase/migrations/202612140009_cart.sql", "utf8"),
+  );
+  await owner.query(
+    await readFile(
+      "supabase/migrations/202612140010_availability_preview.sql",
+      "utf8",
+    ),
   );
   const key = randomUUID();
   const sql =
@@ -60,6 +67,41 @@ export async function testMercadoPago({
   const id = (await user(alice, sql, [service, key])).rows[0].id;
   assert.equal((await user(alice, sql, [service, key])).rows[0].id, id);
   pass("Checkout Pro mantém idempotência e calcula o preço no banco");
+  const peek = "select preview_slots($1,$2,$3,$4) as result";
+  await reject("prévia de pedido alheio bloqueada", () =>
+    user(bob, peek, [null, id, 0, false]),
+  );
+  await reject("prévia sem escopo recusada", () =>
+    user(alice, peek, [service, id, 0, false]),
+  );
+  await reject("prévia com semana excessiva recusada", () =>
+    user(alice, peek, [service, null, 26, false]),
+  );
+  await reject("consulta interna de horários continua privada", () =>
+    user(alice, "select reading_fits(1,false,now(),null)"),
+  );
+  await owner.query("begin");
+  try {
+    await owner.query("set local role anon");
+    const preview = (await owner.query(peek, [service, null, 0, false])).rows[0]
+      .result;
+    assert.deepEqual(Object.keys(preview).sort(), [
+      "duration",
+      "emergency",
+      "first",
+      "last",
+      "more",
+      "slots",
+    ]);
+    assert(preview.slots.every((t) => /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(t)));
+    pass("visitante vê só horários e dados públicos da prévia");
+  } finally {
+    await owner.query("rollback");
+  }
+  const urgentPreview = (await user(alice, peek, [null, urgentId, 0, false]))
+    .rows[0].result;
+  assert.equal(urgentPreview.emergency, true);
+  pass("prévia de pedido respeita modalidade de emergência registrada");
   const amount = (
     await owner.query("select amount_cents from orders where id=$1", [id])
   ).rows[0].amount_cents;
@@ -97,6 +139,10 @@ export async function testMercadoPago({
       await owner.query("rollback");
       throw e;
     }
+  }
+  if (process.argv.includes("--mp-sandbox")) {
+    const { runSandbox } = await import("./mp-sandbox.mjs");
+    return runSandbox({ owner, user, backend, alice, token: testToken });
   }
   const claim = randomUUID();
   await reject("checkout de terceiro recusado no backend", () =>

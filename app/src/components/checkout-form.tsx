@@ -1,4 +1,5 @@
 "use client";
+import { AvailabilityPreview } from "@/components/availability-preview";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useTransition } from "react";
 import Link from "next/link";
@@ -138,6 +139,11 @@ export function CheckoutForm({
                   +
                 </button>
               </div>
+              <AvailabilityPreview
+                service={reading.id}
+                name={reading.name}
+                emergency={emergency}
+              />
             </div>
           );
         })}
