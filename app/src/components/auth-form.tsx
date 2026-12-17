@@ -2,7 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "./ui/button";
-export function AuthForm({ recovery = false }: { recovery?: boolean }) {
+export function AuthForm({
+  recovery = false,
+  destination = "/conta",
+}: {
+  recovery?: boolean;
+  destination?: string;
+}) {
   const router = useRouter();
   const [mode, setMode] = useState(recovery ? "password" : "login");
   const [busy, setBusy] = useState(false);
@@ -32,7 +38,7 @@ export function AuthForm({ recovery = false }: { recovery?: boolean }) {
           setMessage(data.message || "Concluído.");
           setCheckEmail(!data.ok && (mode === "signup" || mode === "reset"));
           if (data.ok) {
-            router.push("/conta");
+            router.push(destination);
             router.refresh();
           }
         } catch (e) {
@@ -77,8 +83,8 @@ export function AuthForm({ recovery = false }: { recovery?: boolean }) {
         {message}
         {message && checkEmail && (
           <span className="block mt-2 text-sm break-words">
-            Se a mensagem não aparecer, procure por conta@auth.tarotify.site
-            na pasta de spam. Abra o link no mesmo navegador em que fez a
+            Se a mensagem não aparecer, procure por conta@auth.tarotify.site na
+            pasta de spam. Abra o link no mesmo navegador em que fez a
             solicitação.
           </span>
         )}

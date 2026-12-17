@@ -46,13 +46,24 @@ export function AvailabilityPreview({
         aria-expanded={open}
         aria-controls={uid}
         aria-label={
-          (open ? "Ocultar horários de " : "Ver horários disponíveis para ") +
-          name
+          (open
+            ? "Ocultar horários de "
+            : choose
+              ? selected
+                ? "Trocar horário de "
+                : "Escolher dia e horário · Ver horários disponíveis para "
+              : "Ver horários disponíveis para ") + name
         }
         onClick={() => setOpen(!open)}
       >
         <CalendarDays size={18} aria-hidden="true" />
-        {open ? "Ocultar horários" : "Ver horários disponíveis"}
+        {open
+          ? "Ocultar horários"
+          : choose
+            ? selected
+              ? "Trocar horário"
+              : "Escolher dia e horário"
+            : "Ver horários disponíveis"}
       </button>
       {choose && (
         <p className="slot-choice" role="status">

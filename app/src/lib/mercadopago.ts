@@ -1,7 +1,11 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { checkoutUrl, validatePayment } from "./mercadopago-validation";
+import {
+  checkoutUrl,
+  validatePayment,
+  financialDetails,
+} from "./mercadopago-validation";
 
 export function mercadoPagoReady() {
   return (
@@ -125,13 +129,13 @@ export async function createCheckout(orderId: string, customerId: string) {
 
 export async function reconcilePayment(id: string) {
   const cfg = config();
-  const payment = validatePayment(
-    await mp(`/v1/payments/${id}`),
-    id,
-    cfg.collector,
-    cfg.live,
-  );
-  const { error } = await backend().rpc("apply_mp_payment", {
+  const raw = await mp(`/v1/payments/${id}`);
+  const payment = validatePayment(raw, id, cfg.collector, cfg.live);
+  const details = financialDetails(raw);
+  const { error } = await backend().rpc("apply_mp_finance", {
+    p_approved: details.approved,
+    p_method: details.method,
+    p_fees: details.fee,
     p_order: payment.external_reference,
     p_payment: payment.id,
     p_collector: payment.collector_id,

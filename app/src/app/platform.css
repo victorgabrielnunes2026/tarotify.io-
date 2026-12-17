@@ -806,3 +806,47 @@ th {
   color: var(--gold);
   padding-block: 10px;
 }
+
+.financial-export {
+  margin-block: 24px;
+  max-width: none;
+}
+.finance-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.finance-fields legend {
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--gold);
+}
+.finance-fields label,
+.finance-fields select,
+.finance-fields input {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.financial-export .button {
+  white-space: normal;
+  height: auto;
+  min-height: 46px;
+  justify-self: start;
+}
+
+.checkout-slots {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.checkout-slots .cart-reading {
+  margin: 0;
+}
+.checkout-slots .preview-toggle {
+  font-weight: 600;
+  min-height: 48px;
+}

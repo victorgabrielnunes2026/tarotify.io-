@@ -20,6 +20,7 @@ test("requisições externas não alteram dados", async ({ request }) => {
 test("relatórios e arquivos não são públicos", async ({ request }) => {
   for (const route of [
     "/api/report",
+    "/api/report/financial?from=2026-01-01&to=2026-12-31&service=&method=&status=",
     "/api/payment-files?kind=receipt&id=00000000-0000-4000-8000-000000000001",
     "/api/files/00000000-0000-4000-8000-000000000001",
   ]) {

@@ -31,6 +31,12 @@ export async function testMercadoPago({
       "utf8",
     ),
   );
+  await owner.query(
+    await readFile(
+      "supabase/migrations/202612170012_financial_export.sql",
+      "utf8",
+    ),
+  );
   const key = randomUUID();
   const sql =
     "select place_order_checkout($1,'Cliente teste','test@example.invalid','[]','',$2,true,false) as id";
@@ -619,6 +625,60 @@ export async function testMercadoPago({
   if (!success.length) throw race[0].reason;
   assert.equal(success.length, 1);
   pass("duas confirmações simultâneas, só uma vaga");
+  const report =
+    "select financial_export(current_date-1,current_date+1,$1,$2,$3) as v";
+  await reject("usuário comum não acessa o financeiro", () =>
+    user(alice, report, [null, null, null]),
+  );
+  const mclaim = randomUUID();
+  await backend("select claim_mp_checkout($1,$2,$3,'456',true)", [
+    multi,
+    alice,
+    mclaim,
+  ]);
+  await backend(
+    "select save_mp_checkout($1,$2,'fee-test','https://www.mercadopago.com.br/checkout?pref_id=fee-test')",
+    [multi, mclaim],
+  );
+  const sum = (
+    await owner.query(
+      "select sum(amount_cents)::int n from orders where cart_id=$1",
+      [multi],
+    )
+  ).rows[0].n;
+  const at = new Date().toISOString();
+  const verified =
+    "select apply_mp_finance($1,'97777','456',true,$2,0,'approved',$3,$3,'debit',101)";
+  await backend(verified, [multi, sum, at]);
+  await backend(verified, [multi, sum, at]);
+  const exported = (await user(admin, report, [service, "debit", "paid"]))
+    .rows[0].v;
+  assert.equal(exported.length, 2);
+  assert.equal(exported[0].basket, exported[1].basket);
+  assert.equal(
+    exported.reduce((n, x) => n + x.fee, 0),
+    101,
+  );
+  assert.equal(
+    exported.reduce((n, x) => n + x.received, 0),
+    sum,
+  );
+  assert.deepEqual(
+    Object.keys(exported[0]).sort(),
+    "basket created due fee id method paid received refund service state".split(
+      " ",
+    ),
+  );
+  pass("exportação privada rateia taxa e não duplica webhook nem carrinho");
+  await backend(
+    "select apply_mp_finance($1,'97777','456',true,$2,100,'approved',$3::timestamptz+interval '1 second',$3,'debit',99)",
+    [multi, sum, at],
+  );
+  const partial = (await user(admin, report, [service, "debit", "partial"]))
+    .rows[0].v;
+  assert.equal(partial.length, 1);
+  assert.equal(partial[0].refund, 100);
+  pass("estorno parcial e filtros por situação, método e serviço");
   const ap = success[0].value.rows[0].id;
   assert.equal(
     (await user(alice, "select * from agenda_receipts")).rowCount,

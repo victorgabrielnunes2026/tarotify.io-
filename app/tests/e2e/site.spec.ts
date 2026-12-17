@@ -106,3 +106,31 @@ test("páginas públicas não geram erros de JavaScript", async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
+
+test("escolha pública de horário acompanha o link de contratação", async ({
+  page,
+}) => {
+  await page.route("**/api/disponibilidade", (route) =>
+    route.fulfill({
+      json: {
+        first: "2026-12-18",
+        last: "2026-12-24",
+        more: false,
+        duration: 10,
+        slots: ["2026-12-18 10:30"],
+      },
+    }),
+  );
+  await page.goto("/consultas/uma-pergunta");
+  await page.getByRole("button", { name: /Escolher dia e horário/ }).click();
+  await page.getByRole("button", { name: "10:30" }).click();
+  await expect(
+    page.getByRole("link", { name: "Contratar esta consulta" }),
+  ).toHaveAttribute(
+    "href",
+    "/contratar/uma-pergunta?horario=2026-12-18+10%3A30",
+  );
+  await expect(
+    page.getByText(/Horário escolhido · 18\/12 às 10:30/),
+  ).toBeVisible();
+});

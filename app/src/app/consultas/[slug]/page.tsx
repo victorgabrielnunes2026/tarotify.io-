@@ -1,4 +1,4 @@
-import { AvailabilityPreview } from "@/components/availability-preview";
+import { ServiceSchedule } from "@/components/service-schedule";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,10 +6,10 @@ import { Check } from "lucide-react";
 import { effectivePrice, emergencyPrice } from "@/lib/catalog";
 import { serviceDetails } from "@/lib/site";
 import { money } from "@/lib/utils";
-import { PaymentOptions } from "@/components/payments/payment-options";
+
 import { Button } from "@/components/ui/button";
 import { TarotCard } from "@/components/tarot-art";
-import { CopyMessage, ShareButton } from "@/components/share";
+import { ShareButton } from "@/components/share";
 export const dynamic = "force-dynamic";
 import { getServices, getService } from "@/lib/data";
 
@@ -125,16 +125,7 @@ export default async function ServicePage({
               Emergência: {money(emergencyPrice(s.price_cents))} (+50%), após
               confirmação de disponibilidade.
             </p>
-            <AvailabilityPreview service={s.id} name={s.name} />
-            <PaymentOptions />
-            <div className="detail-actions">
-              <Button asChild>
-                <Link href={`/contratar/${s.slug}`}>
-                  Contratar esta consulta
-                </Link>
-              </Button>
-              <CopyMessage service={s.name} />
-            </div>
+            <ServiceSchedule name={s.name} id={s.id} slug={s.slug} />
             <p className="detail-note">
               Entrega somente por áudio e foto. Escolha o horário ao contratar.
               Após o pagamento, a Tarotify confirma a vaga. Para tirar dúvidas,

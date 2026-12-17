@@ -46,11 +46,11 @@ export async function admin() {
   if (error || !data) throw new Error("Acesso restrito à administração.");
   return s;
 }
-export async function pageSession(adminOnly = false) {
+export async function pageSession(adminOnly = false, loginPath = "/entrar") {
   if (!configured()) return null;
   try {
     return adminOnly ? await admin() : await session();
   } catch {
-    redirect("/entrar");
+    redirect(loginPath);
   }
 }

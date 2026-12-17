@@ -432,3 +432,54 @@ test("prévia por serviço, semana e emergência sem criar reserva", async ({
   ).toBe(true);
   expect(requests).toBe(4);
 });
+
+test("Excel privado aplica filtros e baixa arquivo para o administrador", async ({
+  page,
+}) => {
+  await page.route("**/api/report/financial?*", (route) => {
+    const q = new URL(route.request().url()).searchParams;
+    expect(q.get("method")).toBe("pix");
+    expect(q.get("status")).toBe("paid");
+    expect(q.get("service")).toBeTruthy();
+    return route.fulfill({
+      json: [
+        {
+          id: "42",
+          basket: "42",
+          service: "Uma pergunta",
+          created: "2026-04-04",
+          paid: "2026-04-05",
+          state: "paid",
+          method: "pix",
+          due: 700,
+          received: 700,
+          fee: 35,
+          refund: 0,
+        },
+      ],
+    });
+  });
+  await page.goto("/?view=financial");
+  await page
+    .getByRole("combobox", { name: "Consulta", exact: true })
+    .selectOption({ index: 1 });
+  await page
+    .getByRole("combobox", { name: "Método de pagamento", exact: true })
+    .selectOption("pix");
+  await page
+    .getByRole("combobox", { name: "Status do pagamento", exact: true })
+    .selectOption("paid");
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Exportar relatório financeiro" })
+    .click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("Tarotify-2026-01-01-2026-12-31.xlsx");
+  await file.saveAs("../../work/test-" + test.info().project.name + ".xlsx");
+  await expect(page.getByRole("status")).toContainText("1 leitura");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBe(true);
+});

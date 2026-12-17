@@ -9,7 +9,12 @@ export const metadata = {
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ recuperar?: string; erro?: string }>;
+  searchParams: Promise<{
+    recuperar?: string;
+    erro?: string;
+    consulta?: string;
+    horario?: string;
+  }>;
 }) {
   if (!configured()) return <SetupNotice />;
   const q = await searchParams;
@@ -26,7 +31,20 @@ export default async function Login({
           O link de confirmação é inválido ou expirou. Solicite um novo acesso.
         </p>
       )}
-      <AuthForm recovery={q.recuperar === "1"} />
+      <AuthForm
+        recovery={q.recuperar === "1"}
+        destination={
+          typeof q.consulta === "string" &&
+          /^[a-z0-9-]{1,100}$/.test(q.consulta)
+            ? "/contratar/" +
+              q.consulta +
+              (typeof q.horario === "string" &&
+              /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(q.horario)
+                ? "?" + new URLSearchParams({ horario: q.horario })
+                : "")
+            : "/conta"
+        }
+      />
     </div>
   );
 }

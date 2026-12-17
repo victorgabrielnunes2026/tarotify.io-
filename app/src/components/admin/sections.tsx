@@ -16,6 +16,7 @@ import {
   type CalendarAppointment,
 } from "@/components/admin-calendar";
 import { ManualBooking } from "./manual-booking";
+import { FinancialExport } from "@/components/admin/financial-export";
 import { ExportReport } from "@/components/export-report";
 import Dashboard from "@/app/admin/page";
 
@@ -539,6 +540,15 @@ export async function AdvancedAdminSection({
     return (
       <>
         <h1>Relatórios</h1>
+        <FinancialExport
+          key={from + to}
+          from={from}
+          to={to}
+          services={
+            (await client.from("services").select("id,name").order("name"))
+              .data || []
+          }
+        />
         <PeriodFilter from={from} to={to} />
         <section className="platform-form">
           <h2>Exportação CSV</h2>

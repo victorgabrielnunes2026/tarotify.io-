@@ -10,6 +10,8 @@ import { Button } from "./ui/button";
 import { action } from "./platform-ui";
 export function CheckoutForm({
   service: initial,
+  initialStart = "",
+  stale = false,
   catalog = [initial],
   email,
   enabled = true,
@@ -17,6 +19,8 @@ export function CheckoutForm({
   contactEmail,
 }: {
   service: Service;
+  initialStart?: string;
+  stale?: boolean;
   catalog?: Service[];
   email: string;
   enabled?: boolean;
@@ -29,7 +33,9 @@ export function CheckoutForm({
   const [key, setKey] = useState("");
   const [emergency, setEmergency] = useState(false);
   const [units, setUnits] = useState([{ id: 1, reading: initial }]);
-  const [chosen, setChosen] = useState<Record<number, string>>({});
+  const [chosen, setChosen] = useState<Record<number, string>>({
+    1: initialStart,
+  });
   const next = useRef(2);
   const [selection, setSelection] = useState("");
   const service = units[0].reading;
@@ -289,6 +295,33 @@ export function CheckoutForm({
           confirma a vaga na sua conta. Entrega somente por áudio e foto.
         </p>
       </div>
+      <section aria-label="Escolha de horários" className="checkout-slots">
+        <h2>{multiple ? "Escolha os horários" : "Escolha o horário"}</h2>
+        {stale && !chosen[1] && (
+          <p role="alert">
+            O horário anterior não está mais disponível. Escolha outro para
+            continuar.
+          </p>
+        )}
+        {units.map(({ id, reading }, index) => (
+          <fieldset key={id} disabled={busy} className="cart-reading">
+            <legend>
+              Leitura {index + 1} · {reading.name} · {reading.duration_minutes}{" "}
+              min
+            </legend>
+            <AvailabilityPreview
+              service={reading.id}
+              name={reading.name + " · leitura " + (index + 1)}
+              emergency={emergency}
+              selected={chosen[id]}
+              choose={(start) => {
+                setChosen((prev) => ({ ...prev, [id]: start }));
+                setError("");
+              }}
+            />
+          </fieldset>
+        ))}
+      </section>
       <label>
         Seu nome
         <input
@@ -318,16 +351,6 @@ export function CheckoutForm({
           <legend>
             Leitura {index + 1} · {reading.name}
           </legend>
-          <AvailabilityPreview
-            service={reading.id}
-            name={reading.name + " · leitura " + (index + 1)}
-            emergency={emergency}
-            selected={chosen[id]}
-            choose={(start) => {
-              setChosen((prev) => ({ ...prev, [id]: start }));
-              setError("");
-            }}
-          />
           {Array.from({ length: reading.question_limit }, (_, i) => (
             <label key={i}>
               Pergunta {i + 1}

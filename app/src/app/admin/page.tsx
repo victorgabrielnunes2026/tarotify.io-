@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { localDate } from "@/lib/platform";
+import { FinancialExport } from "@/components/admin/financial-export";
 import { ExportReport } from "@/components/export-report";
 import { admin } from "@/lib/supabase/server";
 import { money } from "@/lib/utils";
@@ -84,6 +85,13 @@ export default async function Dashboard({
         <button className="button button-outline">Filtrar período</button>
         <ExportReport from={from} to={to} />
       </form>
+      <FinancialExport
+        key={[from, to, selected].join("/")}
+        from={from}
+        to={to}
+        services={serviceOptions || []}
+        selected={selected}
+      />
       <div className="metrics-grid">
         {[
           ["Recebido hoje", money(data.today_cents)],

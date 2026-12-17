@@ -102,3 +102,73 @@ export function validatePayment(
     throw new Error("Pagamento incompatível com o pedido.");
   return p;
 }
+
+// Somente campos da resposta autenticada GET /v1/payments/{id}.
+export function financialDetails(value: unknown) {
+  const raw = z
+    .object({
+      payment_type_id: z.string().nullish(),
+      payment_method_id: z.string().nullish(),
+      date_approved: z.iso.datetime({ offset: true }).nullish(),
+    })
+    .safeParse(value);
+  const data = raw.success ? raw.data : {};
+  const method =
+    data.payment_method_id === "pix"
+      ? "pix"
+      : data.payment_type_id === "credit_card"
+        ? "credit"
+        : data.payment_type_id === "debit_card"
+          ? "debit"
+          : data.payment_type_id === "ticket"
+            ? "boleto"
+            : data.payment_type_id
+              ? "other"
+              : "unknown";
+  const approved = data.date_approved ?? null;
+  const money = z
+    .number()
+    .min(0)
+    .max(15000)
+    .refine((x) => Math.abs(x * 100 - Math.round(x * 100)) < 0.00001)
+    .transform((x) => Math.round(x * 100));
+  const charges = z
+    .object({
+      charges_details: z.array(
+        z.object({
+          type: z.string(),
+          accounts: z.object({ from: z.string() }),
+          amounts: z.object({ original: money, refunded: money.default(0) }),
+        }),
+      ),
+    })
+    .safeParse(value);
+  if (charges.success && charges.data.charges_details.length) {
+    let fee = 0;
+    for (const c of charges.data.charges_details) {
+      if (c.type !== "fee" || c.accounts.from !== "collector") continue;
+      if (c.amounts.refunded > c.amounts.original)
+        return { method, approved, fee: null };
+      fee += c.amounts.original - c.amounts.refunded;
+    }
+    if (charges.data.charges_details.some((c) => c.type === "fee"))
+      return { method, approved, fee };
+  }
+  const details = z
+    .object({
+      fee_details: z.array(
+        z.object({ fee_payer: z.enum(["collector", "payer"]), amount: money }),
+      ),
+    })
+    .safeParse(value);
+  return {
+    method,
+    approved,
+    fee: details.success
+      ? details.data.fee_details.reduce(
+          (sum, f) => sum + (f.fee_payer === "collector" ? f.amount : 0),
+          0,
+        )
+      : null,
+  };
+}

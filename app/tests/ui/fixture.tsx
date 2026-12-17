@@ -1,4 +1,5 @@
 // Isolated browser fixtures, never imported by the production app.
+import { FinancialExport } from "../../src/components/admin/financial-export";
 import { createRoot } from "react-dom/client";
 import "../../src/app/globals.css";
 import "../../src/app/platform.css";
@@ -62,7 +63,9 @@ const view = new URLSearchParams(location.search).get("view");
 createRoot(document.getElementById("root")!).render(
   <main className="container platform-page">
     <h1>Tarotify</h1>
-    {view === "calendar" ? (
+    {view === "financial" ? (
+      <FinancialExport services={catalog} from="2026-01-01" to="2026-12-31" />
+    ) : view === "calendar" ? (
       <AdminCalendar appointments={appointments} />
     ) : view === "checkout" || view === "emergency-request" ? (
       <CheckoutForm

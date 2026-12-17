@@ -12,7 +12,10 @@ export async function localRpc(req, backend, env) {
       "p_live",
     ],
     save_mp_checkout: ["p_order", "p_claim", "p_preference", "p_url"],
-    apply_mp_payment: [
+    apply_mp_finance: [
+      "p_approved",
+      "p_method",
+      "p_fees",
       "p_order",
       "p_payment",
       "p_collector",
