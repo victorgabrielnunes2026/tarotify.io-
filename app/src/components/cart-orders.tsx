@@ -1,7 +1,7 @@
 import { AvailabilityPreview } from "@/components/availability-preview";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { orderStatus, type Order } from "@/lib/platform";
+import { localDate, orderStatus, type Order } from "@/lib/platform";
 import { money } from "@/lib/utils";
 import { MercadoPagoCheckout } from "@/components/payments/mercadopago-checkout";
 import { mercadoPagoReady } from "@/lib/mercadopago";
@@ -18,7 +18,7 @@ export async function CartOrders({
   if (!order.cart_id) return null;
   const { data, error } = await client
     .from("orders")
-    .select("id,number,service_name,amount_cents,status")
+    .select("id,number,service_name,amount_cents,status,requested_start")
     .eq("cart_id", order.cart_id)
     .eq("customer_id", order.customer_id)
     .order("number");
@@ -52,7 +52,13 @@ export async function CartOrders({
                 Pedido #{row.number} · {row.service_name}
               </Link>{" "}
               · {money(row.amount_cents)} · {orderStatus[row.status]}
-              {pending && !administrative && (
+              {row.requested_start &&
+                ["pending", "paid"].includes(row.status) && (
+                  <p>
+                    Solicitado · {localDate(row.requested_start)} (Brasília)
+                  </p>
+                )}
+              {pending && !administrative && !row.requested_start && (
                 <AvailabilityPreview
                   order={row.id}
                   name={row.service_name + " #" + row.number}

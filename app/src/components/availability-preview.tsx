@@ -16,15 +16,21 @@ type Week = {
   emergency: boolean;
   slots: string[];
 };
-const shortDate = (day: string) => day.slice(8) + "/" + day.slice(5, 7);
+const shortDate = (day: string) => day.slice(8, 10) + "/" + day.slice(5, 7);
 const weekday = new Intl.DateTimeFormat("pt-BR", {
   weekday: "short",
   timeZone: "UTC",
 });
 export function AvailabilityPreview({
   name,
+  selected,
+  choose,
   ...source
-}: Source & { name: string }) {
+}: Source & {
+  name: string;
+  selected?: string;
+  choose?: (time: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const uid = useId();
   const scope =
@@ -48,14 +54,39 @@ export function AvailabilityPreview({
         <CalendarDays size={18} aria-hidden="true" />
         {open ? "Ocultar horários" : "Ver horários disponíveis"}
       </button>
+      {choose && (
+        <p className="slot-choice" role="status">
+          {selected
+            ? "Horário escolhido · " +
+              shortDate(selected) +
+              " às " +
+              selected.slice(11)
+            : "Escolha um dia e um horário para esta leitura."}
+        </p>
+      )}
       <div id={uid} hidden={!open}>
-        {open && <WeekView key={body} scope={body} />}
+        {open && (
+          <WeekView
+            key={body}
+            scope={body}
+            choose={choose}
+            selected={selected}
+          />
+        )}
       </div>
     </div>
   );
 }
 
-function WeekView({ scope }: { scope: string }) {
+function WeekView({
+  scope,
+  choose,
+  selected,
+}: {
+  scope: string;
+  selected?: string;
+  choose?: (time: string) => void;
+}) {
   const [week, setWeek] = useState(0);
   const [result, setResult] = useState<Week | null>(null);
   const [day, setDay] = useState("");
@@ -106,8 +137,8 @@ function WeekView({ scope }: { scope: string }) {
   return (
     <div className="preview-body">
       <p>
-        Horário de Brasília · A consulta de horários não reserva uma vaga.
-        Escolha o horário após a confirmação do pagamento.
+        Horário de Brasília · A consulta de horários não reserva uma vaga. A
+        Tarotify confirma o horário após a aprovação do pagamento.
       </p>
       {busy && <p role="status">Consultando a agenda…</p>}
       {failed && (
@@ -167,9 +198,20 @@ function WeekView({ scope }: { scope: string }) {
                 className="preview-times"
                 aria-label={"Horários de " + shortDate(day)}
               >
-                {times?.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
+                {times?.map((t) =>
+                  choose ? (
+                    <button
+                      type="button"
+                      key={t}
+                      aria-pressed={selected === day + " " + t}
+                      onClick={() => choose(day + " " + t)}
+                    >
+                      {t}
+                    </button>
+                  ) : (
+                    <span key={t}>{t}</span>
+                  ),
+                )}
               </div>
             </>
           )}

@@ -41,7 +41,9 @@ export function OrderTimeline({
       ? "Validação pelo Mercado Pago"
       : "Comprovante recebido",
     "Pagamento confirmado",
-    "Aguardando agendamento",
+    order.requested_start
+      ? "Confirmação da Tarotify"
+      : "Aguardando agendamento",
     "Atendimento agendado",
     "Horário de atendimento iniciado",
     "Consulta concluída",

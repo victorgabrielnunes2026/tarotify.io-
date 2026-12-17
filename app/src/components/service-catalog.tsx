@@ -49,9 +49,9 @@ export function ServiceCatalog({
   return (
     <div className="catalog">
       <p className="info-box">
-        Agendamento pela plataforma após confirmação verificada do pagamento.
-        Entrega somente por foto + áudio. Emergências: acréscimo de 50%,
-        mediante disponibilidade confirmada.
+        Escolha o horário ao contratar. A Tarotify confirma a vaga após o
+        pagamento. Entrega somente por foto + áudio. Emergências: acréscimo de
+        50%, mediante disponibilidade confirmada.
       </p>
       {!compact && (
         <div className="catalog-toolbar">

@@ -29,6 +29,7 @@ export function CheckoutForm({
   const [key, setKey] = useState("");
   const [emergency, setEmergency] = useState(false);
   const [units, setUnits] = useState([{ id: 1, reading: initial }]);
+  const [chosen, setChosen] = useState<Record<number, string>>({});
   const next = useRef(2);
   const [selection, setSelection] = useState("");
   const service = units[0].reading;
@@ -70,6 +71,18 @@ export function CheckoutForm({
       onSubmit={async (e) => {
         e.preventDefault();
         if (!enabled || busy || waiting || refreshing || due > 1500000) return;
+        const missing = units.findIndex(({ id }) => !chosen[id]);
+        if (missing !== -1) {
+          setError(
+            "Escolha o horário da leitura " +
+              (missing + 1) +
+              " antes de continuar.",
+          );
+          e.currentTarget
+            .querySelectorAll<HTMLButtonElement>(".preview-toggle")
+            [missing]?.focus();
+          return;
+        }
         setBusy(true);
         setError("");
         const f = new FormData(e.currentTarget);
@@ -78,6 +91,7 @@ export function CheckoutForm({
         try {
           const items = units.map(({ id, reading }) => ({
             service: reading.id,
+            start: chosen[id],
             questions: Array.from({ length: reading.question_limit }, (_, i) =>
               f.get("q-" + id + "-" + i),
             ),
@@ -139,11 +153,6 @@ export function CheckoutForm({
                   +
                 </button>
               </div>
-              <AvailabilityPreview
-                service={reading.id}
-                name={reading.name}
-                emergency={emergency}
-              />
             </div>
           );
         })}
@@ -194,6 +203,7 @@ export function CheckoutForm({
                 disabled={busy}
                 onChange={(e) => {
                   setEmergency(e.target.checked);
+                  setChosen({});
                   setError("");
                   setChecked(false);
                 }}
@@ -219,7 +229,7 @@ export function CheckoutForm({
               (authorized ? (
                 <p role="status">
                   Emergência autorizada para esta leitura. A autorização vale
-                  para um pedido. Agende após a confirmação do pagamento.
+                  para um pedido. Escolha abaixo o horário desejado.
                 </p>
               ) : (
                 <>
@@ -274,9 +284,9 @@ export function CheckoutForm({
         )}
         <PaymentOptions />
         <p>
-          Você faz um único pagamento pelo Mercado Pago. Após a confirmação,
-          agende cada leitura separadamente na sua conta. A entrega é somente
-          por áudio e foto.
+          Escolha um horário por leitura e pague uma só vez pelo Mercado Pago. A
+          escolha é uma solicitação. Após a aprovação do pagamento, a Tarotify
+          confirma a vaga na sua conta. Entrega somente por áudio e foto.
         </p>
       </div>
       <label>
@@ -308,6 +318,16 @@ export function CheckoutForm({
           <legend>
             Leitura {index + 1} · {reading.name}
           </legend>
+          <AvailabilityPreview
+            service={reading.id}
+            name={reading.name + " · leitura " + (index + 1)}
+            emergency={emergency}
+            selected={chosen[id]}
+            choose={(start) => {
+              setChosen((prev) => ({ ...prev, [id]: start }));
+              setError("");
+            }}
+          />
           {Array.from({ length: reading.question_limit }, (_, i) => (
             <label key={i}>
               Pergunta {i + 1}
@@ -346,7 +366,8 @@ export function CheckoutForm({
             política de privacidade
           </Link>
           . Entendo que o agendamento depende da confirmação verificada do
-          pagamento e que a entrega é por áudio e foto.
+          pagamento, da confirmação da vaga pela Tarotify e que a entrega é por
+          áudio e foto.
         </span>
       </label>
       {error && (

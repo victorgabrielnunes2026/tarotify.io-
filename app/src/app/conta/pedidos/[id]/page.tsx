@@ -1,3 +1,4 @@
+import { ChangeRequest } from "@/components/customer/request-change";
 import { AvailabilityPreview } from "@/components/availability-preview";
 import { CartOrders } from "@/components/cart-orders";
 import { OrderTimeline } from "@/components/customer/order-timeline";
@@ -79,7 +80,21 @@ export default async function OrderPage({
           Emergência: valor normal {money(o.base_amount_cents || 0)} + 50%.
         </p>
       )}
-      {!o.cart_id && o.status === "pending" && (
+      {o.requested_start && ["pending", "paid"].includes(o.status) && (
+        <section className="platform-form">
+          <h2>Horário solicitado</h2>
+          <strong>{localDate(o.requested_start)} · Brasília</strong>
+          <p>
+            {o.status === "pending"
+              ? "Depois do pagamento, a Tarotify vai analisar sua solicitação."
+              : "Pagamento aprovado. Aguarde a confirmação da Tarotify."}{" "}
+            A vaga só está reservada quando aparecer “Consulta agendada”. Você
+            pode alterar a solicitação sem pagar de novo.
+          </p>
+          <ChangeRequest order={id} name={o.service_name} />
+        </section>
+      )}
+      {!o.requested_start && !o.cart_id && o.status === "pending" && (
         <AvailabilityPreview order={id} name={o.service_name} />
       )}
       {o.cart_id && <CartOrders order={o} client={s.client} />}
@@ -159,7 +174,8 @@ export default async function OrderPage({
           {payment.review_note && <p>{payment.review_note}</p>}
         </div>
       )}
-      {["paid", "scheduled"].includes(o.status) && (
+      {((o.status === "paid" && !o.requested_start) ||
+        o.status === "scheduled") && (
         <div className="platform-form">
           <h2>
             {o.status === "paid" ? "Escolha seu horário" : "Remarcar consulta"}

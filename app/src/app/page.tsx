@@ -51,8 +51,8 @@ export default async function Home() {
               <span className="note-moon">
                 <Moon size={16} />
               </span>{" "}
-              Somente foto + áudio. Agendamento pela plataforma após confirmação
-              do pagamento.
+              Somente foto + áudio. Escolha o horário na compra e aguarde a
+              confirmação da Tarotify.
             </div>
           </div>
           <HeroArt />
@@ -142,8 +142,8 @@ export default async function Home() {
                 },
                 {
                   icon: Instagram,
-                  title: "Pague e agende na plataforma",
-                  text: "Escolha a consulta → pague pelo Mercado Pago → aguarde a confirmação verificada → agende na plataforma → receba foto e áudio.",
+                  title: "Escolha seu horário",
+                  text: "Solicite um horário na compra e pague pelo Mercado Pago. A Tarotify confirma a vaga na sua conta. Você recebe a leitura por foto e áudio.",
                 },
                 {
                   icon: Moon,

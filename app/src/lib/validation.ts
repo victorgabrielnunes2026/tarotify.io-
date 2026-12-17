@@ -1,10 +1,14 @@
 import { z } from "zod";
+const chosenTime = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2} ([01]\d|2[0-3]):[0-5]\d$/);
 const uuid = z.uuid();
 const short = z.string().trim().min(2).max(160);
 const timestamp = z.iso.datetime({ offset: true });
 export const actionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("order"),
+    start: chosenTime,
     service: uuid,
     name: short,
     contact: short,
@@ -22,6 +26,7 @@ export const actionSchema = z.discriminatedUnion("action", [
       .array(
         z.strictObject({
           service: uuid,
+          start: chosenTime,
           questions: z.array(z.string().trim().min(1).max(2000)).max(20),
           context: z.string().max(6000),
         }),
@@ -30,6 +35,16 @@ export const actionSchema = z.discriminatedUnion("action", [
       .max(8),
     key: uuid,
     accepted: z.literal(true),
+  }),
+  z.strictObject({
+    action: z.literal("request_change"),
+    order: uuid,
+    start: chosenTime,
+  }),
+  z.strictObject({
+    action: z.literal("confirm_request"),
+    order: uuid,
+    start: timestamp,
   }),
   z.object({ action: z.literal("receipt"), order: uuid }),
   z.object({ action: z.literal("customer_link"), order: uuid }),

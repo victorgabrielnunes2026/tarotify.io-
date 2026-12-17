@@ -136,9 +136,9 @@ export default async function ServicePage({
               <CopyMessage service={s.name} />
             </div>
             <p className="detail-note">
-              Entrega somente por áudio e foto. Agendamento liberado após a
-              confirmação verificada do Mercado Pago. Para tirar dúvidas, fale
-              por <Link href="/contato">e-mail ou redes sociais</Link>.
+              Entrega somente por áudio e foto. Escolha o horário ao contratar.
+              Após o pagamento, a Tarotify confirma a vaga. Para tirar dúvidas,
+              fale por <Link href="/contato">e-mail ou redes sociais</Link>.
             </p>
             <ShareButton
               title={`${s.name} | Tarotify`}

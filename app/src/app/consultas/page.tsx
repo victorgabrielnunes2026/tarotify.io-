@@ -30,8 +30,8 @@ export default async function Consultas() {
       <div className="info-box">
         Consultas somente por áudio e foto. Escolha Pix, cartão de crédito à
         vista ou cartão de débito entre as opções disponíveis no Mercado Pago.
-        Após a confirmação do pagamento, agende pela plataforma. Dúvidas? Fale
-        por e-mail ou redes sociais.
+        Escolha um horário na compra. A Tarotify confirma a vaga após o
+        pagamento. Dúvidas? Fale por e-mail ou redes sociais.
       </div>
     </div>
   );

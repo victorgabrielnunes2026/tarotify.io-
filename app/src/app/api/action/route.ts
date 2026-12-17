@@ -1,3 +1,4 @@
+import { sendAgendaReceipt } from "@/lib/agenda-receipt";
 import { readJson } from "@/lib/request-body";
 import { NextResponse } from "next/server";
 import { session, admin } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
       "order",
       "cart",
       "receipt",
+      "request_change",
       "slots",
       "book",
       "privacy",
@@ -37,28 +39,33 @@ export async function POST(request: Request) {
           throw new Error(
             "O checkout está em configuração. Fale por e-mail ou redes sociais.",
           );
-        if (a.action === "cart") {
-          rpc = "place_cart_checkout";
-          args = {
-            p_items: a.items,
-            p_name: a.name,
-            p_contact: a.contact,
-            p_key: a.key,
-            p_accepted: a.accepted,
-          };
-          break;
-        }
-        rpc = "place_order_checkout";
+        rpc = "place_requested_checkout";
         args = {
-          p_service: a.service,
+          p_items:
+            a.action === "cart"
+              ? a.items
+              : [
+                  {
+                    service: a.service,
+                    questions: a.questions,
+                    context: a.context,
+                    start: a.start,
+                  },
+                ],
           p_name: a.name,
           p_contact: a.contact,
-          p_questions: a.questions,
-          p_context: a.context,
           p_key: a.key,
           p_accepted: a.accepted,
-          p_emergency: a.emergency,
+          p_emergency: a.action === "order" && a.emergency,
         };
+        break;
+      case "request_change":
+        rpc = "change_requested_start";
+        args = { p_order: a.order, p_start: a.start };
+        break;
+      case "confirm_request":
+        rpc = "confirm_requested_start";
+        args = { p_order: a.order, p_start: a.start };
         break;
       case "receipt":
         rpc = "notify_receipt";
@@ -180,6 +187,13 @@ export async function POST(request: Request) {
         },
         { status: 400 },
       );
+    }
+    if (
+      (a.action === "confirm_request" || a.action === "reschedule") &&
+      typeof data === "string"
+    ) {
+      // O compromisso já foi gravado. Falha no WhatsApp nunca desfaz a reserva.
+      await sendAgendaReceipt(client, data).catch(() => undefined);
     }
     if (a.action === "service") {
       revalidatePath("/", "layout");

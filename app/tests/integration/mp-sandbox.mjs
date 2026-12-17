@@ -1,12 +1,19 @@
 // Explicit opt-in only. No production database, card data or bank transaction.
-import { randomUUID, randomBytes } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { createServer } from "vite";
 import { localRpc } from "./mp-local-rpc.mjs";
 
-export async function runSandbox({ owner, user, backend, alice, token }) {
+export async function runSandbox({
+  owner,
+  user,
+  backend,
+  alice,
+  admin,
+  token,
+}) {
   if (!token) throw new Error("Sem credencial de teste.");
   const api = "https://api.mercadopago.com";
   const send = globalThis.fetch;
@@ -66,17 +73,28 @@ export async function runSandbox({ owner, user, backend, alice, token }) {
       )
     ).rows[0]?.id;
     assert(service);
+    const start = (
+      await user(alice, "select preview_slots($1,null,2,false) as v", [service])
+    ).rows[0].v.slots[0];
+    assert(start);
     const id = (
       await user(
         alice,
-        "select place_order_checkout($1,'Cliente de teste','teste@example.invalid',$2,'',$3,true,false) as id",
-        [service, JSON.stringify(["Teste isolado"]), randomUUID()],
+        "select place_requested_checkout($1,'Cliente de teste','teste@example.invalid',$2,true,false) as id",
+        [
+          JSON.stringify([
+            { service, start, questions: ["Teste isolado"], context: "" },
+          ]),
+          randomUUID(),
+        ],
       )
     ).rows[0].id;
-    const link = () =>
-      user(alice, "select customer_booking_link($1,$2)", [id, hash]);
-    const hash = randomBytes(32).toString("hex");
-    await assert.rejects(link);
+    const confirm = () =>
+      user(admin, "select confirm_requested_start($1,$2)", [
+        id,
+        start.replace(" ", "T") + ":00-03:00",
+      ]);
+    await assert.rejects(confirm);
     globalThis.fetch = async (input, init) => {
       const req = new Request(input, init),
         url = new URL(req.url);
@@ -134,20 +152,7 @@ export async function runSandbox({ owner, user, backend, alice, token }) {
         [id],
       );
       assert.equal(result.rows[0]?.status, "paid");
-      await link();
-      const slot = (
-        await user(
-          alice,
-          "select starts_at from available_slots($1,$2,current_date+14) limit 1",
-          [id, hash],
-        )
-      ).rows[0];
-      assert(slot);
-      await user(alice, "select book_appointment($1,$2,$3)", [
-        id,
-        hash,
-        slot.starts_at,
-      ]);
+      await confirm();
       assert.equal(
         (await owner.query("select status from orders where id=$1", [id]))
           .rows[0].status,

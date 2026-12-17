@@ -12,7 +12,7 @@ const pages: Record<
     sections: [
       {
         title: "Sobre este site",
-        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento pelo Checkout Pro do Mercado Pago. A plataforma verifica a confirmação diretamente com o provedor antes de liberar o agendamento na conta do cliente. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
+        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento pelo Checkout Pro do Mercado Pago. O horário solicitado na compra está sujeito à disponibilidade. A reserva depende do pagamento verificado pelo provedor e da confirmação pela Tarotify. Se necessário, o cliente pode solicitar outro horário pelo pedido sem novo pagamento. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
       },
       {
         title: "Natureza das leituras",

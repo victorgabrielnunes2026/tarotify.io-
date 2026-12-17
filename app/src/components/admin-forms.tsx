@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { action, CopyText, ActionButton } from "./platform-ui";
 import type { Service } from "@/lib/types";
-import type { Order } from "@/lib/platform";
+import Link from "next/link";
+import { localDate, type Order } from "@/lib/platform";
 const str = (f: FormData, k: string) => String(f.get(k) || "");
 const num = (f: FormData, k: string) => Number(f.get(k));
 function AdminForm({
@@ -225,46 +226,60 @@ export function OrderAdminActions({ order }: { order: Order }) {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <div className="platform-form">
-        <h3>Link individual de agendamento</h3>
-        <p>
-          Válido por 48 horas e vinculado à conta do cliente. Gerar outro link
-          revoga o anterior. O cliente também pode abrir a agenda diretamente na
-          conta após a aprovação. O envio por e-mail ou redes sociais é
-          opcional.
-        </p>
-        <Button
-          disabled={busy || !["paid", "scheduled"].includes(order.status)}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const r = await action({ action: "link", order: order.id });
-              setUrl(r.url);
-            } catch (e) {
-              toast.error((e as Error).message);
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? "Gerando…" : "Gerar link seguro"}
-        </Button>
-        {url && (
-          <>
-            <label>
-              Link (copie antes de sair)
-              <textarea readOnly value={url} />
-            </label>
-            <CopyText text={url} label="Copiar link" />
-            <a
-              className="button button-outline"
-              href={`mailto:${order.email}?subject=${encodeURIComponent("Agendamento Tarotify #" + order.number)}&body=${encodeURIComponent("Seu pagamento foi confirmado. Entre com a conta usada no pedido e escolha um horário neste link válido por 48 horas:\n" + url)}`}
-            >
-              Preparar e-mail ao cliente
-            </a>
-          </>
-        )}
-      </div>
+      {order.requested_start && ["pending", "paid"].includes(order.status) ? (
+        <section className="platform-form">
+          <h3>Horário solicitado</h3>
+          <p>{localDate(order.requested_start)} · Brasília</p>
+          {order.status === "paid" ? (
+            <Link href="/admin/agenda" className="text-link">
+              Confirmar na agenda
+            </Link>
+          ) : (
+            <p>Aguardando pagamento</p>
+          )}
+        </section>
+      ) : (
+        <div className="platform-form">
+          <h3>Link individual de agendamento</h3>
+          <p>
+            Válido por 48 horas e vinculado à conta do cliente. Gerar outro link
+            revoga o anterior. O cliente também pode abrir a agenda diretamente
+            na conta após a aprovação. O envio por e-mail ou redes sociais é
+            opcional.
+          </p>
+          <Button
+            disabled={busy || !["paid", "scheduled"].includes(order.status)}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const r = await action({ action: "link", order: order.id });
+                setUrl(r.url);
+              } catch (e) {
+                toast.error((e as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? "Gerando…" : "Gerar link seguro"}
+          </Button>
+          {url && (
+            <>
+              <label>
+                Link (copie antes de sair)
+                <textarea readOnly value={url} />
+              </label>
+              <CopyText text={url} label="Copiar link" />
+              <a
+                className="button button-outline"
+                href={`mailto:${order.email}?subject=${encodeURIComponent("Agendamento Tarotify #" + order.number)}&body=${encodeURIComponent("Seu pagamento foi confirmado. Entre com a conta usada no pedido e escolha um horário neste link válido por 48 horas:\n" + url)}`}
+              >
+                Preparar e-mail ao cliente
+              </a>
+            </>
+          )}
+        </div>
+      )}
       <AdminForm
         submit={async (f) => {
           await action({

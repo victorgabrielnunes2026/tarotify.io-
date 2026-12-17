@@ -142,7 +142,13 @@ export async function testMercadoPago({
   }
   if (process.argv.includes("--mp-sandbox")) {
     const { runSandbox } = await import("./mp-sandbox.mjs");
-    return runSandbox({ owner, user, backend, alice, token: testToken });
+    await owner.query(
+      await readFile(
+        "supabase/migrations/202612160011_requested_booking.sql",
+        "utf8",
+      ),
+    );
+    return runSandbox({ owner, user, backend, alice, admin, token: testToken });
   }
   const claim = randomUUID();
   await reject("checkout de terceiro recusado no backend", () =>
@@ -516,4 +522,126 @@ export async function testMercadoPago({
       reject: (name, fn) => reject(type + " • " + name, fn),
     });
   }
+  await owner.query(
+    await readFile(
+      "supabase/migrations/202612160011_requested_booking.sql",
+      "utf8",
+    ),
+  );
+  await owner.query("delete from rate_limits");
+  const slots = (await user(alice, peek, [service, null, 2, false])).rows[0]
+    .result.slots;
+  assert.ok(slots.length > 1);
+  const create = (who, starts, k = randomUUID()) =>
+    user(
+      who,
+      "select place_requested_checkout($1,'Teste','teste@example.invalid',$2,true,false) as id",
+      [
+        JSON.stringify(
+          starts.map((start) => ({
+            service,
+            questions: [],
+            context: "",
+            start,
+          })),
+        ),
+        k,
+      ],
+    );
+  await reject("sem horário não cria pedido", () => create(alice, [null]));
+  await reject("rota anterior bloqueada", () =>
+    user(alice, sql, [service, randomUUID()]),
+  );
+  await reject("horários sobrepostos desfazem carrinho", () =>
+    create(alice, [slots[0], slots[0]]),
+  );
+  const multi = (await create(alice, [slots[0], slots.at(-1)])).rows[0].id;
+  assert.equal(
+    (
+      await owner.query(
+        "select count(*)::int n from orders where cart_id=$1 and requested_start is not null",
+        [multi],
+      )
+    ).rows[0].n,
+    2,
+  );
+  pass("carrinho grava um horário por leitura");
+  const reqKey = randomUUID();
+  const a = (await create(alice, [slots[0]], reqKey)).rows[0].id,
+    b = (await create(bob, [slots[0]])).rows[0].id;
+  assert.equal((await create(alice, [slots[0]], reqKey)).rows[0].id, a);
+  const time = slots[0].replace(" ", "T") + ":00-03:00";
+  const confirm = (who, id) =>
+    user(who, "select confirm_requested_start($1,$2) as id", [id, time]);
+  await reject("admin não confirma antes do pagamento", () =>
+    confirm(admin, a),
+  );
+  await reject("terceiro não altera horário", () =>
+    user(bob, "select change_requested_start($1,$2)", [a, slots[1]]),
+  );
+  for (const [i, order, customer] of [
+    [0, a, alice],
+    [1, b, bob],
+  ]) {
+    const claim = randomUUID(),
+      pref = "req-" + i;
+    await backend("select claim_mp_checkout($1,$2,$3,'456',true)", [
+      order,
+      customer,
+      claim,
+    ]);
+    await backend("select save_mp_checkout($1,$2,$3,$4)", [
+      order,
+      claim,
+      pref,
+      "https://www.mercadopago.com.br/checkout?pref_id=" + pref,
+    ]);
+    const price = (
+      await owner.query("select amount_cents from orders where id=$1", [order])
+    ).rows[0].amount_cents;
+    await backend(
+      "select apply_mp_payment($1,$2,'456',true,$3,0,'approved',now())",
+      [order, String(900001 + i), price],
+    );
+  }
+  await reject("cliente não confirma pedido pago", () => confirm(alice, a));
+  await user(alice, "select customer_booking_link($1,repeat('f',64))", [a]);
+  await reject("link não contorna aprovação inicial", () =>
+    user(alice, "select book_appointment($1,repeat('f',64),$2)", [a, time]),
+  );
+  await user(alice, "select change_requested_start($1,$2)", [a, slots[1]]);
+  await reject("admin não confirma seleção desatualizada", () =>
+    confirm(admin, a),
+  );
+  await user(alice, "select change_requested_start($1,$2)", [a, slots[0]]);
+  const race = await Promise.allSettled([confirm(admin, a), confirm(admin, b)]);
+  const success = race.filter((r) => r.status === "fulfilled");
+  if (!success.length) throw race[0].reason;
+  assert.equal(success.length, 1);
+  pass("duas confirmações simultâneas, só uma vaga");
+  const ap = success[0].value.rows[0].id;
+  assert.equal(
+    (await user(alice, "select * from agenda_receipts")).rowCount,
+    0,
+  );
+  assert.equal(
+    (
+      await user(
+        admin,
+        "select * from agenda_receipts where appointment_id=$1",
+        [ap],
+      )
+    ).rowCount,
+    1,
+  );
+  await reject("cliente não dispara mensagem", () =>
+    user(alice, "select mark_agenda_receipt($1,'sending')", [ap]),
+  );
+  const mark = (state) =>
+    user(admin, "select mark_agenda_receipt($1,$2) ok", [ap, state]);
+  assert.equal((await mark("sending")).rows[0].ok, true);
+  assert.equal((await mark("sending")).rows[0].ok, false);
+  assert.equal((await mark("accepted")).rows[0].ok, true);
+  assert.equal((await mark("sending")).rows[0].ok, false);
+  pass("comprovante privado e proteção contra reenvio");
 }

@@ -1,3 +1,4 @@
+import { receiptLink, automaticReceipts } from "@/lib/agenda-receipt";
 import Link from "next/link";
 import { admin } from "@/lib/supabase/server";
 import { money } from "@/lib/utils";
@@ -358,11 +359,11 @@ export async function AdvancedAdminSection({
     const end = new Date(today + "T12:00:00Z");
     end.setUTCMonth(end.getUTCMonth() + 3);
     const to = validDate(q.to) ? q.to : end.toISOString().slice(0, 10);
-    const [appointments, orders] = await Promise.all([
+    const [appointments, orders, destination] = await Promise.all([
       client
         .from("appointments")
         .select(
-          "*,orders(number,name,service_name,duration_minutes,amount_cents,payments(status),order_admin_notes(body))",
+          "*,orders(number,name,service_name,duration_minutes,amount_cents,payments(status),order_admin_notes(body)),agenda_receipts(state)",
         )
         .gte("starts_at", from + "T00:00:00-03:00")
         .lte("starts_at", to + "T23:59:59.999-03:00")
@@ -370,16 +371,125 @@ export async function AdvancedAdminSection({
         .limit(1000),
       client
         .from("orders")
-        .select("id,number,name,service_name")
+        .select(
+          "id,number,name,service_name,requested_start,duration_minutes,is_emergency",
+        )
         .eq("status", "paid")
-        .order("created_at", { ascending: false })
+        .order("requested_start", { ascending: true, nullsFirst: false })
         .limit(500),
+      client.from("agenda_destination").select("phone").maybeSingle(),
     ]);
     if (appointments.error || orders.error)
       throw new Error("Erro ao carregar agenda.");
     return (
       <>
         <h1>Agenda de consultas</h1>
+        <section className="request-panel" aria-label="Horários solicitados">
+          <h2>
+            Solicitações pagas ·{" "}
+            {orders.data.filter((o) => o.requested_start).length}
+          </h2>
+          <p>
+            Confira o horário de Brasília. A vaga fica reservada ao confirmar.
+            Se houver conflito, combine outro horário com o cliente e peça que
+            atualize a solicitação na conta.
+          </p>
+          {orders.data
+            .filter((o) => o.requested_start)
+            .map((o) => (
+              <div key={o.id} className="order-row">
+                <div>
+                  <strong>
+                    {localDate(o.requested_start)} · {o.duration_minutes} min
+                  </strong>
+                  <p>
+                    {o.service_name}
+                    {o.is_emergency ? " · Emergência" : ""}
+                  </p>
+                  <Link className="text-link" href={"/admin/pedidos/" + o.id}>
+                    #{o.number} · {o.name}
+                  </Link>
+                </div>
+                {Date.parse(o.requested_start) > new Date().getTime() ? (
+                  <ActionButton
+                    body={{
+                      action: "confirm_request",
+                      order: o.id,
+                      start: o.requested_start,
+                    }}
+                    confirm={
+                      "Confirmar #" +
+                      o.number +
+                      " em " +
+                      localDate(o.requested_start) +
+                      "?"
+                    }
+                  >
+                    Confirmar horário
+                  </ActionButton>
+                ) : (
+                  <span>Horário vencido · solicite outra data</span>
+                )}
+              </div>
+            ))}
+        </section>
+        <section
+          className="request-panel"
+          aria-label="Comprovantes de agendamento"
+        >
+          <h2>Comprovantes · WhatsApp</h2>
+          <p>
+            {!destination.data
+              ? "Destino ainda não configurado."
+              : automaticReceipts()
+                ? "Envio automático ativado. A aceitação pela Meta não garante a entrega."
+                : "Envio manual. Abra o comprovante e pressione Enviar no WhatsApp."}{" "}
+            Aparecem aqui os agendamentos confirmados pela administração no
+            período abaixo.
+          </p>
+          {appointments.data
+            .filter((a) => a.status === "scheduled")
+            .map((a) => {
+              const receipt = Array.isArray(a.agenda_receipts)
+                ? a.agenda_receipts[0]
+                : a.agenda_receipts;
+              const order = Array.isArray(a.orders) ? a.orders[0] : a.orders;
+              if (!receipt || !order) return null;
+              const link = receiptLink(
+                destination.data?.phone || "",
+                order.number,
+                a.starts_at,
+              );
+              return (
+                <div className="order-row" key={a.id}>
+                  <div>
+                    <strong>
+                      #{order.number} · {localDate(a.starts_at)}
+                    </strong>
+                    <p>
+                      {receipt.state === "accepted"
+                        ? "Aceito pela Meta"
+                        : receipt.state === "failed"
+                          ? "Falha no envio"
+                          : receipt.state === "ready"
+                            ? "Pronto para enviar"
+                            : "Envio não confirmado. Confira antes de reenviar."}
+                    </p>
+                  </div>
+                  {link && receipt.state !== "accepted" && (
+                    <a
+                      className="button button-outline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      href={link}
+                    >
+                      Abrir comprovante no WhatsApp
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+        </section>
         <PeriodFilter from={from} to={to} />
         <AdminCalendar
           appointments={appointments.data as unknown as CalendarAppointment[]}
@@ -388,7 +498,7 @@ export async function AdvancedAdminSection({
           Até 1.000 registros no período carregado. Ajuste as datas acima para
           consultar outros meses. Horários de São Paulo.
         </p>
-        <ManualBooking orders={orders.data} />
+        <ManualBooking orders={orders.data.filter((o) => !o.requested_start)} />
         <Link className="text-link" href="/admin/disponibilidade">
           Configurar disponibilidade e bloqueios
         </Link>
@@ -402,8 +512,9 @@ export async function AdvancedAdminSection({
         <section className="platform-form">
           <h2>Atendimento Tarotify</h2>
           <p>
-            Consultas somente por foto + áudio. Agendamento após confirmação
-            verificada do pagamento. Emergências têm acréscimo de 50%.
+            Consultas somente por foto + áudio. Horário solicitado na compra e
+            confirmado pela administração após pagamento verificado. Emergências
+            têm acréscimo de 50%.
           </p>
           <p>Contato: tarotify7@gmail.com · redes sociais: @tarotify__</p>
           <p>Fuso horário: America/Sao_Paulo.</p>

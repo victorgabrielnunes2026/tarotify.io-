@@ -1,6 +1,6 @@
 export const orderStatus: Record<string, string> = {
   pending: "Aguardando confirmação do pagamento",
-  paid: "Pagamento aprovado · escolha um horário",
+  paid: "Pagamento aprovado · aguardando agendamento",
   scheduled: "Consulta agendada",
   completed: "Consulta concluída",
   cancelled: "Cancelada",
@@ -12,6 +12,7 @@ export const paymentStatus: Record<string, string> = {
   refunded: "Reembolso registrado",
 };
 export type Order = {
+  requested_start?: string | null;
   cart_id?: string | null;
   payment_provider?: "manual_pix" | "mercadopago";
   id: string;

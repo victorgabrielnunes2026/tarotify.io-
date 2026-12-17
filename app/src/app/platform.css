@@ -761,3 +761,48 @@ th {
   background: transparent;
   border: 0;
 }
+
+.slot-preview .preview-times button {
+  min-width: 70px;
+  padding: 7px 11px;
+  color: var(--text);
+  border: 1px solid #b996df50;
+  border-radius: 8px;
+  background: #23192f;
+}
+.slot-preview .preview-times button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1c0c2e;
+  font-weight: 700;
+}
+.slot-preview .slot-choice {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  color: var(--gold);
+}
+.slot-preview button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.cart-reading {
+  min-width: 0;
+}
+.request-panel {
+  display: grid;
+  gap: 14px;
+  margin-block: 22px;
+}
+.request-panel .order-row {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+.request-panel .order-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.request-panel summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding-block: 10px;
+}
