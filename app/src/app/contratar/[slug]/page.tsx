@@ -1,4 +1,3 @@
-import { dateKey } from "@/lib/platform";
 import { notFound } from "next/navigation";
 import { getService, getServices, getContacts } from "@/lib/data";
 import { pageSession } from "@/lib/supabase/server";
@@ -11,21 +10,13 @@ export const metadata = {
 };
 export default async function Checkout({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ horario?: string }>;
 }) {
   const { slug } = await params;
-  const candidate = (await searchParams).horario;
-  const slot =
-    typeof candidate === "string" &&
-    /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(candidate)
-      ? candidate
-      : "";
   const s = await pageSession(
     false,
-    "/entrar?" + new URLSearchParams({ consulta: slug, horario: slot }),
+    "/entrar?" + new URLSearchParams({ consulta: slug }),
   );
   if (!s) return <SetupNotice />;
   const service = await getService(slug);
@@ -39,21 +30,6 @@ export default async function Checkout({
       .is("used_order_id", null)
       .gt("expires_at", new Date().toISOString()),
   ]);
-  const offset = Math.floor(
-    (Date.parse(slot.slice(0, 10)) -
-      Date.parse(dateKey(new Date().toISOString()))) /
-      604800000,
-  );
-  let initialStart = "";
-  if (slot && offset >= 0 && offset <= 25) {
-    const { data } = await s.client.rpc("preview_slots", {
-      p_service: service.id,
-      p_order: null,
-      p_week: offset,
-      p_emergency: false,
-    });
-    if (data?.slots?.includes(slot)) initialStart = slot;
-  }
   const open =
     mercadoPagoReady() && (await s.client.rpc("checkout_open")).data === true;
   return (
@@ -63,9 +39,7 @@ export default async function Checkout({
         Um novo <em>olhar.</em>
       </h1>
       <CheckoutForm
-        key={service.id + slot}
-        initialStart={initialStart}
-        stale={!!slot && !initialStart}
+        key={service.id}
         service={service}
         catalog={await getServices()}
         email={s.user.email || ""}

@@ -13,7 +13,6 @@ export default async function Login({
     recuperar?: string;
     erro?: string;
     consulta?: string;
-    horario?: string;
   }>;
 }) {
   if (!configured()) return <SetupNotice />;
@@ -36,12 +35,7 @@ export default async function Login({
         destination={
           typeof q.consulta === "string" &&
           /^[a-z0-9-]{1,100}$/.test(q.consulta)
-            ? "/contratar/" +
-              q.consulta +
-              (typeof q.horario === "string" &&
-              /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(q.horario)
-                ? "?" + new URLSearchParams({ horario: q.horario })
-                : "")
+            ? "/contratar/" + q.consulta
             : "/conta"
         }
       />

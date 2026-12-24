@@ -26,7 +26,6 @@ describe("Catálogo ampliado e emergência", () => {
   it("entrada do cliente não inclui preço nem status", () => {
     const result = actionSchema.parse({
       action: "order",
-      start: "2027-01-04 09:30",
       service: catalog[3].id,
       name: "Cliente teste",
       contact: "test@example.invalid",
@@ -38,6 +37,7 @@ describe("Catálogo ampliado e emergência", () => {
       price: 1,
       status: "paid",
     });
+    expect(result).not.toHaveProperty("start");
     expect(result).not.toHaveProperty("price");
     expect(result).not.toHaveProperty("status");
   });

@@ -1,5 +1,5 @@
 import { ChangeRequest } from "@/components/customer/request-change";
-import { AvailabilityPreview } from "@/components/availability-preview";
+
 import { CartOrders } from "@/components/cart-orders";
 import { OrderTimeline } from "@/components/customer/order-timeline";
 import { CustomerBooking } from "@/components/customer/booking-button";
@@ -13,6 +13,7 @@ import { ActionButton, CopyText } from "@/components/platform-ui";
 import { Button } from "@/components/ui/button";
 import {
   orderStatus,
+  deliveryDeadline,
   paymentStatus,
   localDate,
   type Order,
@@ -70,8 +71,21 @@ export default async function OrderPage({
         now={new Date().getTime()}
       />
       <div className="info-box">
-        <strong>{money(o.amount_cents)}</strong> · {o.duration_minutes} minutos
-        · somente áudio e foto.
+        <strong>{money(o.amount_cents)}</strong> · Foto e áudio
+        {!o.requested_start && ["pending", "paid"].includes(o.status) && (
+          <p>
+            Entrega em até 48 horas após a confirmação do pagamento.
+            {o.status === "paid" && payment?.reviewed_at && (
+              <strong>
+                {" "}
+                Prazo de entrega até {deliveryDeadline(
+                  payment.reviewed_at,
+                )}{" "}
+                (Brasília).
+              </strong>
+            )}
+          </p>
+        )}
         <br />
         Identificador: <code className="break-word">{o.id}</code>
       </div>
@@ -93,9 +107,6 @@ export default async function OrderPage({
           </p>
           <ChangeRequest order={id} name={o.service_name} />
         </section>
-      )}
-      {!o.requested_start && !o.cart_id && o.status === "pending" && (
-        <AvailabilityPreview order={id} name={o.service_name} />
       )}
       {o.cart_id && <CartOrders order={o} client={s.client} />}
       {!o.cart_id &&
@@ -174,18 +185,10 @@ export default async function OrderPage({
           {payment.review_note && <p>{payment.review_note}</p>}
         </div>
       )}
-      {((o.status === "paid" && !o.requested_start) ||
-        o.status === "scheduled") && (
+      {o.status === "scheduled" && (
         <div className="platform-form">
-          <h2>
-            {o.status === "paid" ? "Escolha seu horário" : "Remarcar consulta"}
-          </h2>
-          <p>
-            Agende aqui na plataforma. Cada acesso gera um link seguro,
-            vinculado à sua conta, válido por 48 horas e de uso único. A
-            remarcação segue as regras de antecedência e limite de alterações.
-          </p>
-          <CustomerBooking orderId={id} reschedule={o.status === "scheduled"} />
+          <h2>Remarcar consulta</h2>
+          <CustomerBooking orderId={id} reschedule />
         </div>
       )}
       {appointments?.map((a) => (
@@ -235,9 +238,8 @@ export default async function OrderPage({
         </section>
       )}
       <p className="detail-note">
-        Para reagendamento, cancelamento ou suporte, fale pelo e-mail{" "}
-        {contacts.contact_email} ou pelas redes sociais. Reagendamentos seguem
-        os limites configurados e dependem de disponibilidade.
+        Para cancelamento ou suporte, fale pelo e-mail {contacts.contact_email}{" "}
+        ou pelas redes sociais.
       </p>
     </div>
   );

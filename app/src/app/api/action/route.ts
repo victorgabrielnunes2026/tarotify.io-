@@ -39,7 +39,7 @@ export async function POST(request: Request) {
           throw new Error(
             "O checkout está em configuração. Fale por e-mail ou redes sociais.",
           );
-        rpc = "place_requested_checkout";
+        rpc = "place_delivery_checkout";
         args = {
           p_items:
             a.action === "cart"
@@ -49,7 +49,6 @@ export async function POST(request: Request) {
                     service: a.service,
                     questions: a.questions,
                     context: a.context,
-                    start: a.start,
                   },
                 ],
           p_name: a.name,

@@ -8,6 +8,7 @@ import {
   type CalendarAppointment,
 } from "../../src/components/admin-calendar";
 import { MercadoPagoCheckout } from "../../src/components/payments/mercadopago-checkout";
+import { OrderTimeline } from "../../src/components/customer/order-timeline";
 import { CheckoutForm } from "../../src/components/checkout-form";
 import { BookingCalendar } from "../../src/components/booking-calendar";
 import { AuthForm } from "../../src/components/auth-form";
@@ -74,6 +75,12 @@ createRoot(document.getElementById("root")!).render(
         emergencyGrants={view === "checkout" ? [catalog[3].id] : []}
         contactEmail="contato@example.invalid"
         email="teste@example.invalid"
+      />
+    ) : view === "delivery" ? (
+      <OrderTimeline
+        order={{ ...order, status: "paid", payment_provider: "mercadopago" }}
+        payment="approved"
+        now={Date.now()}
       />
     ) : view === "payment" ? (
       <MercadoPagoCheckout orderId={id} enabled={true} />

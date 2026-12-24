@@ -12,7 +12,7 @@ const pages: Record<
     sections: [
       {
         title: "Sobre este site",
-        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento pelo Checkout Pro do Mercado Pago. O horário solicitado na compra está sujeito à disponibilidade. A reserva depende do pagamento verificado pelo provedor e da confirmação pela Tarotify. Se necessário, o cliente pode solicitar outro horário pelo pedido sem novo pagamento. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
+        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento pelo Checkout Pro do Mercado Pago. A leitura fica disponível na conta do cliente em até 48 horas corridas após a confirmação do pagamento. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
       },
       {
         title: "Natureza das leituras",
@@ -20,7 +20,7 @@ const pages: Record<
       },
       {
         title: "Valores e atendimento",
-        text: "O pedido preserva o preço e a duração do serviço no momento da contratação. A duração corresponde ao tempo reservado para produzir a leitura por áudio e foto. Horários, intervalos e regras de reagendamento dependem da disponibilidade cadastrada. Não há atendimento por chamada de vídeo.",
+        text: "O preço registrado na contratação vale para todo o pedido. A entrega é feita por foto e áudio na área Minhas consultas. Não há atendimento por chamada de vídeo.",
       },
       {
         title: "Uso responsável",
@@ -34,7 +34,7 @@ const pages: Record<
     sections: [
       {
         title: "Navegação no catálogo",
-        text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do pagamento, agendamento e arquivos da consulta. Informe apenas dados necessários. Os dados de cartão são informados diretamente ao Mercado Pago; a Tarotify não os recebe nem armazena. O sistema não usa ferramentas de análise de audiência.",
+        text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do pagamento e arquivos da consulta. Informe apenas dados necessários. Os dados de cartão são informados diretamente ao Mercado Pago; a Tarotify não os recebe nem armazena. O sistema não usa ferramentas de análise de audiência.",
       },
       {
         title: "Dados técnicos",
@@ -56,11 +56,11 @@ const pages: Record<
     sections: [
       {
         title: "Pagamento da leitura",
-        text: "O pagamento é realizado no Checkout Pro do Mercado Pago, com Pix, cartão de crédito à vista ou cartão de débito, conforme a disponibilidade para a compra. A confirmação é verificada pela plataforma. Devoluções são realizadas pela administração no Mercado Pago e conciliadas no pedido. Cancelar o pedido no sistema libera o horário, mas não executa um reembolso. Pedidos antigos por Pix direto mantêm a conferência manual.",
+        text: "O pagamento é realizado no Checkout Pro do Mercado Pago, com Pix, cartão de crédito à vista ou cartão de débito, conforme a disponibilidade para a compra. A confirmação é verificada pela plataforma. Devoluções são realizadas pela administração no Mercado Pago e conciliadas no pedido. O cancelamento do pedido não executa um reembolso automático. Pedidos antigos por Pix direto mantêm a conferência manual.",
       },
       {
         title: "Como solicitar atendimento",
-        text: "Para solicitar cancelamento ou reagendamento, envie o número do pedido para tarotify7@gmail.com, fale pelas redes sociais ou registre uma solicitação na área do cliente. Os reagendamentos dependem dos limites administrativos e dos horários disponíveis.",
+        text: "Para solicitar cancelamento ou esclarecer dúvidas sobre a entrega, envie o número do pedido para tarotify7@gmail.com, fale pelas redes sociais ou registre uma solicitação na área do cliente.",
       },
       {
         title: "Condições a definir",

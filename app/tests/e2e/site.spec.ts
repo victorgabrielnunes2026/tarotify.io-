@@ -43,7 +43,7 @@ test("filtra e busca consultas, incluindo estado vazio", async ({ page }) => {
   await page.getByRole("button", { name: "Limpar filtros" }).click();
   await expect(page.locator(".service-card")).toHaveCount(14);
 });
-test("detalhes mostram preço, duração e contratação", async ({ page }) => {
+test("detalhes mostram preço, prazo e contratação", async ({ page }) => {
   await page.goto("/consultas/templo-de-afrodite");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Templo de Afrodite",
@@ -107,30 +107,20 @@ test("páginas públicas não geram erros de JavaScript", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("escolha pública de horário acompanha o link de contratação", async ({
+test("leituras têm prazo de entrega e contratação sem horário", async ({
   page,
 }) => {
-  await page.route("**/api/disponibilidade", (route) =>
-    route.fulfill({
-      json: {
-        first: "2026-12-18",
-        last: "2026-12-24",
-        more: false,
-        duration: 10,
-        slots: ["2026-12-18 10:30"],
-      },
-    }),
-  );
+  await page.goto("/consultas");
+  await expect(page.locator(".service-format")).toHaveCount(14);
+  for (const text of await page.locator(".service-format").allTextContents())
+    expect(text).toContain("até 48 horas");
   await page.goto("/consultas/uma-pergunta");
-  await page.getByRole("button", { name: /Escolher dia e horário/ }).click();
-  await page.getByRole("button", { name: "10:30" }).click();
+  await expect(page.locator(".detail-price")).toContainText("até 48 horas");
+  await expect(page.locator(".slot-preview")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Contratar esta consulta" }),
-  ).toHaveAttribute(
-    "href",
-    "/contratar/uma-pergunta?horario=2026-12-18+10%3A30",
+  ).toHaveAttribute("href", "/contratar/uma-pergunta");
+  await expect(page.locator("body")).not.toContainText(
+    /horário|agend|\d+ min\b/i,
   );
-  await expect(
-    page.getByText(/Horário escolhido · 18\/12 às 10:30/),
-  ).toBeVisible();
 });

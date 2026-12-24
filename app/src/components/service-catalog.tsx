@@ -49,9 +49,9 @@ export function ServiceCatalog({
   return (
     <div className="catalog">
       <p className="info-box">
-        Escolha o horário ao contratar. A Tarotify confirma a vaga após o
-        pagamento. Entrega somente por foto + áudio. Emergências: acréscimo de
-        50%, mediante disponibilidade confirmada.
+        Você recebe a foto e o áudio na sua conta em até 48 horas após a
+        confirmação do pagamento. Emergências: acréscimo de 50%, mediante
+        disponibilidade confirmada.
       </p>
       {!compact && (
         <div className="catalog-toolbar">
@@ -136,7 +136,7 @@ export function ServiceCatalog({
               <p className="service-category">{serviceCategory(s)}</p>
               <p>{s.description}</p>
               <p className="service-format">
-                {s.duration_minutes} min · áudio + foto
+                Foto + áudio · Entrega em até 48 horas
               </p>
               <div className="service-bottom">
                 <div>

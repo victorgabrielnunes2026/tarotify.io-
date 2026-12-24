@@ -23,11 +23,15 @@ const subjects: Record<string, string> = {
 };
 export function mailContent(job: MailJob) {
   if (!subjects[job.event]) throw new Error("Evento de e-mail não suportado.");
+  const delivery =
+    job.event === "order_paid" || job.event === "order_created"
+      ? "A foto e o áudio ficam disponíveis na sua conta em até 48 horas após a confirmação do pagamento."
+      : "Consultas somente por foto e áudio.";
   const url = `https://tarotify.site/conta/pedidos/${job.order_id}`;
   return {
     subject: `Tarotify — ${subjects[job.event]}`,
-    text: `${subjects[job.event]}. Entre na sua conta para conferir os detalhes: ${url}\nConsultas somente por foto e áudio. Não responda com dados sensíveis.`,
-    html: `<main style="background:#190D2D;color:#F4E5D3;padding:32px;font-family:Georgia,serif"><h1 style="color:#C6A36C">Tarotify</h1><h2>${subjects[job.event]}</h2><p>Entre na sua conta para conferir os detalhes do pedido e as orientações atualizadas.</p><p><a style="color:#C6A36C" href="${url}">Acessar minha consulta</a></p><p>Somente fotografia e áudio.</p></main>`,
+    text: `${subjects[job.event]}. Entre na sua conta para conferir os detalhes: ${url}\n${delivery} Não responda com dados sensíveis.`,
+    html: `<main style="background:#190D2D;color:#F4E5D3;padding:32px;font-family:Georgia,serif"><h1 style="color:#C6A36C">Tarotify</h1><h2>${subjects[job.event]}</h2><p>Entre na sua conta para conferir os detalhes do pedido e as orientações atualizadas.</p><p><a style="color:#C6A36C" href="${url}">Acessar minha consulta</a></p><p>${delivery}</p></main>`,
   };
 }
 /** Generic HTTPS adapter. Receiver must durably deduplicate Idempotency-Key.

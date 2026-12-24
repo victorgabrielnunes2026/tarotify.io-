@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
 import {
   orderStatus,
+  deliveryDeadline,
   paymentStatus,
   localDate,
   type Order,
@@ -45,8 +46,15 @@ export default async function AdminOrder({
       <h1>{o.service_name}</h1>
       {o.cart_id && <CartOrders order={o} client={client} administrative />}
       <div className="info-box">
-        <strong>{money(o.amount_cents)}</strong> · {o.duration_minutes} min ·{" "}
-        {orderStatus[o.status]}
+        <strong>{money(o.amount_cents)}</strong> · {orderStatus[o.status]}
+        {!o.requested_start && o.status === "paid" && payment?.reviewed_at && (
+          <p>
+            <strong>
+              Entregar até {deliveryDeadline(payment.reviewed_at)} (Brasília)
+            </strong>{" "}
+            · Foto e áudio
+          </p>
+        )}
         <p>Pagamento: {paymentStatus[payment?.status || "pending"]}</p>
         <p>
           {o.name} · {o.email} · {o.contact}

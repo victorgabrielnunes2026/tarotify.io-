@@ -1,4 +1,4 @@
-import { ServiceSchedule } from "@/components/service-schedule";
+import { ServiceActions } from "@/components/service-actions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -111,7 +111,7 @@ export default async function ServicePage({
             )}
             <div className="detail-price">
               <strong>{money(effectivePrice(s))}</strong>
-              <span>{s.duration_minutes} minutos · áudio + foto</span>
+              <span>Foto + áudio · Entrega em até 48 horas</span>
             </div>
             <ul className="check-list">
               {d.includes.map((i) => (
@@ -125,11 +125,11 @@ export default async function ServicePage({
               Emergência: {money(emergencyPrice(s.price_cents))} (+50%), após
               confirmação de disponibilidade.
             </p>
-            <ServiceSchedule name={s.name} id={s.id} slug={s.slug} />
+            <ServiceActions name={s.name} slug={s.slug} />
             <p className="detail-note">
-              Entrega somente por áudio e foto. Escolha o horário ao contratar.
-              Após o pagamento, a Tarotify confirma a vaga. Para tirar dúvidas,
-              fale por <Link href="/contato">e-mail ou redes sociais</Link>.
+              O prazo começa com a confirmação do pagamento. A leitura fica
+              disponível na sua conta. Para tirar dúvidas, fale por{" "}
+              <Link href="/contato">e-mail ou redes sociais</Link>.
             </p>
             <ShareButton
               title={`${s.name} | Tarotify`}

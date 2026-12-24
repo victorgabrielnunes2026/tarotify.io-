@@ -9,6 +9,7 @@ import {
   Sparkles,
   Moon,
   Instagram,
+  CreditCard,
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,15 +45,14 @@ export default async function Home() {
                 </Link>
               </Button>
               <Button asChild variant="ghost">
-                <Link href="/consultas">Agendar minha leitura</Link>
+                <Link href="#como-funciona">Como funciona</Link>
               </Button>
             </div>
             <div className="hero-note">
               <span className="note-moon">
                 <Moon size={16} />
               </span>{" "}
-              Somente foto + áudio. Escolha o horário na compra e aguarde a
-              confirmação da Tarotify.
+              Foto e áudio em até 48 horas após a confirmação do pagamento.
             </div>
           </div>
           <HeroArt />
@@ -137,18 +137,18 @@ export default async function Home() {
               {[
                 {
                   icon: Star,
-                  title: "Conhecer as consultas",
+                  title: "Escolha sua leitura",
                   text: "Explore as consultas e escolha a que mais se conecta com o seu momento.",
                 },
                 {
-                  icon: Instagram,
-                  title: "Escolha seu horário",
-                  text: "Solicite um horário na compra e pague pelo Mercado Pago. A Tarotify confirma a vaga na sua conta. Você recebe a leitura por foto e áudio.",
+                  icon: CreditCard,
+                  title: "Envie suas perguntas",
+                  text: "Inclua suas perguntas e o contexto no pedido. Depois, pague pelo Mercado Pago.",
                 },
                 {
                   icon: Moon,
-                  title: "Acolha novas perspectivas",
-                  text: "Receba sua leitura somente por áudio e foto e reserve um tempo para sentir e refletir.",
+                  title: "Receba sua leitura",
+                  text: "Em até 48 horas após a confirmação do pagamento, a foto e o áudio estarão disponíveis na sua conta.",
                 },
               ].map((s, i) => (
                 <div className="step" key={s.title}>

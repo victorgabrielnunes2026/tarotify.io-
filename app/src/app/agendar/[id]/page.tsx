@@ -1,5 +1,5 @@
 import { dateKey } from "@/lib/platform";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { configured, db } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/setup-notice";
 import { BookingCalendar } from "@/components/booking-calendar";
@@ -17,6 +17,14 @@ export default async function Schedule({
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const client = await db();
   const { data } = await client.auth.getUser();
+  if (!data.user) redirect("/conta/pedidos/" + id);
+  const { data: order } = await client
+    .from("orders")
+    .select("status")
+    .eq("customer_id", data.user.id)
+    .eq("id", id)
+    .maybeSingle();
+  if (order?.status !== "scheduled") redirect("/conta/pedidos/" + id);
   return (
     <div className="container content-page">
       <span className="eyebrow">SEU MOMENTO, COM TEMPO RESERVADO</span>

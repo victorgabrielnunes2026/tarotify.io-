@@ -45,20 +45,7 @@ test("contratação mostra emergência +50% e envia modalidade sem preço", asyn
   ).toContainText("Cartão de débito");
   await page.getByLabel(/Atendimento de emergência/).check();
   await expect(page.locator(".order-summary")).toContainText("120,00");
-  await page.route("**/api/disponibilidade", (route) =>
-    route.fulfill({
-      json: {
-        first: "2026-12-17",
-        last: "2026-12-23",
-        emergency: true,
-        duration: 60,
-        more: true,
-        slots: ["2026-12-18 09:00"],
-      },
-    }),
-  );
-  await page.locator(".preview-toggle").click();
-  await page.getByRole("button", { name: "09:00" }).click();
+  await expect(page.locator(".slot-preview")).toHaveCount(0);
   await page.getByLabel("Seu nome", { exact: true }).fill("Cliente teste");
   await page
     .getByLabel("Contato para o atendimento")
@@ -72,7 +59,7 @@ test("contratação mostra emergência +50% e envia modalidade sem preço", asyn
     "/conta/pedidos/order-test",
   );
   expect(body.emergency).toBe(true);
-  expect(body.start).toBe("2026-12-18 09:00");
+  expect(body).not.toHaveProperty("start");
   expect(body).not.toHaveProperty("amount_cents");
 });
 test("upload envia comprovante e mantém mensagem de análise manual", async ({
@@ -258,17 +245,6 @@ test("carrinho soma unidades e preserva perguntas ao remover uma leitura", async
     body = route.request().postDataJSON();
     await route.fulfill({ json: { data: "cart-test" } });
   });
-  await page.route("**/api/disponibilidade", (route) =>
-    route.fulfill({
-      json: {
-        first: "2026-12-17",
-        last: "2026-12-23",
-        duration: 60,
-        more: true,
-        slots: ["2026-12-18 09:00", "2026-12-18 14:00"],
-      },
-    }),
-  );
   await page.goto("/?view=checkout");
   await page
     .getByRole("button", { name: "Aumentar quantidade de Consulta completa" })
@@ -299,16 +275,10 @@ test("carrinho soma unidades e preserva perguntas ao remover uma leitura", async
   await page
     .getByRole("button", { name: "Criar pedido para pagamento" })
     .click();
-  await expect(page.getByRole("alert")).toContainText("Escolha o horário");
-  for (const [i, time] of ["09:00", "14:00"].entries()) {
-    const pick = page.locator(".slot-preview").nth(i);
-    await pick.locator(".preview-toggle").click();
-    await pick.getByRole("button", { name: time }).click();
-    await expect(pick.locator(".slot-choice")).toContainText(time);
-  }
-  await page
-    .getByRole("button", { name: "Criar pedido para pagamento" })
-    .click();
+  await expect(page.locator(".slot-preview")).toHaveCount(0);
+  await expect(page.locator(".order-summary")).toContainText(
+    "até 48 horas após a confirmação do pagamento",
+  );
   await expect(page.locator("body")).toHaveAttribute(
     "data-navigation",
     "/conta/pedidos/cart-test",
@@ -319,11 +289,9 @@ test("carrinho soma unidades e preserva perguntas ao remover uma leitura", async
       service: expect.any(String),
       questions: [],
       context: "Segunda leitura",
-      start: "2026-12-18 09:00",
     },
     {
       service: expect.any(String),
-      start: "2026-12-18 14:00",
       questions: ["Pergunta privada"],
       context: "",
     },
@@ -377,60 +345,25 @@ test("atalho de crédito abre o mesmo checkout sem receber dados do cartão", as
   await expect(page.locator("iframe,input")).toHaveCount(0);
 });
 
-test("prévia por serviço, semana e emergência sem criar reserva", async ({
+test("compra comum dispensa agenda e segue para entrega após aprovação", async ({
   page,
 }) => {
-  let requests = 0;
-  await page.route("**/api/disponibilidade", async (route) => {
-    requests++;
-    const body = route.request().postDataJSON();
-    expect(Object.keys(body).sort()).toEqual(["emergency", "service", "week"]);
-    if (requests === 1) return route.fulfill({ status: 503 });
-    await route.fulfill({
-      json: {
-        first: body.week ? "2026-12-23" : "2026-12-16",
-        last: body.week ? "2026-12-29" : "2026-12-22",
-        duration: 60,
-        emergency: body.emergency,
-        more: !body.week,
-        slots: body.week
-          ? []
-          : body.emergency
-            ? ["2026-12-16 16:00"]
-            : ["2026-12-17 09:30", "2026-12-18 13:00"],
-      },
-    });
+  let slots = 0;
+  page.on("request", (req) => {
+    if (req.url().includes("/api/disponibilidade")) slots++;
   });
   await page.goto("/?view=checkout");
-  await page.getByLabel("Seu nome", { exact: true }).fill("Teste");
-  await page.getByRole("button", { name: /Ver horários disponíveis/ }).click();
-  await expect(page.getByRole("alert")).toContainText("consultar a agenda");
-  await page.getByRole("button", { name: "Atualizar horários" }).click();
-  await expect(page.locator(".preview-times")).toHaveText("09:30");
-  await page.getByRole("button", { name: "09:30" }).click();
-  await expect(page.locator(".slot-choice")).toContainText("17/12 às 09:30");
-  await page.locator(".slot-preview").screenshot({
-    path: "../../work/previa-" + test.info().project.name + ".png",
-  });
-  await page.getByRole("button", { name: /18\/12/ }).click();
-  await expect(page.locator(".preview-times")).toHaveText("13:00");
-  await page.getByRole("button", { name: "Próxima semana" }).click();
-  await expect(page.getByText(/Sem horários livres/)).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Próxima semana" }),
-  ).toBeDisabled();
-  await page.getByLabel(/Atendimento de emergência/).check();
-  await expect(page.locator(".preview-times")).toHaveText("16:00");
-  await expect(page.locator(".slot-choice")).toContainText("Escolha um dia");
-  await expect(page.getByLabel("Seu nome", { exact: true })).toHaveValue(
-    "Teste",
+  await expect(page.locator(".order-summary")).toContainText("48 horas");
+  await expect(page.locator("body")).not.toContainText(
+    /horário|agend|\d+ min\b/i,
   );
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-    ),
-  ).toBe(true);
-  expect(requests).toBe(4);
+  await expect(page.locator(".slot-preview")).toHaveCount(0);
+  await page.goto("/?view=delivery");
+  await expect(page.locator('[aria-current="step"]')).toContainText(
+    "Preparação da foto e do áudio",
+  );
+  await expect(page.locator("body")).not.toContainText(/horário|agend/i);
+  expect(slots).toBe(0);
 });
 
 test("Excel privado aplica filtros e baixa arquivo para o administrador", async ({

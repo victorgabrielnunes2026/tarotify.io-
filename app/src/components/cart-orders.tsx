@@ -1,4 +1,3 @@
-import { AvailabilityPreview } from "@/components/availability-preview";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { localDate, orderStatus, type Order } from "@/lib/platform";
@@ -38,7 +37,8 @@ export async function CartOrders({
         </h2>
         <p>
           Um pagamento para todos os pedidos. Abra cada leitura para acompanhar
-          o agendamento e a entrega.
+          a entrega da foto e do áudio em até 48 horas após a confirmação do
+          pagamento.
         </p>
         <ul>
           {data.map((row) => (
@@ -58,12 +58,6 @@ export async function CartOrders({
                     Solicitado · {localDate(row.requested_start)} (Brasília)
                   </p>
                 )}
-              {pending && !administrative && !row.requested_start && (
-                <AvailabilityPreview
-                  order={row.id}
-                  name={row.service_name + " #" + row.number}
-                />
-              )}
             </li>
           ))}
         </ul>

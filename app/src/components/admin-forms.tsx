@@ -226,87 +226,93 @@ export function OrderAdminActions({ order }: { order: Order }) {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      {order.requested_start && ["pending", "paid"].includes(order.status) ? (
-        <section className="platform-form">
-          <h3>Horário solicitado</h3>
-          <p>{localDate(order.requested_start)} · Brasília</p>
-          {order.status === "paid" ? (
-            <Link href="/admin/agenda" className="text-link">
-              Confirmar na agenda
-            </Link>
+      {(order.requested_start || order.status === "scheduled") && (
+        <>
+          {" "}
+          {order.requested_start &&
+          ["pending", "paid"].includes(order.status) ? (
+            <section className="platform-form">
+              <h3>Horário solicitado</h3>
+              <p>{localDate(order.requested_start)} · Brasília</p>
+              {order.status === "paid" ? (
+                <Link href="/admin/agenda" className="text-link">
+                  Confirmar na agenda
+                </Link>
+              ) : (
+                <p>Aguardando pagamento</p>
+              )}
+            </section>
           ) : (
-            <p>Aguardando pagamento</p>
+            <div className="platform-form">
+              <h3>Link individual de agendamento</h3>
+              <p>
+                Válido por 48 horas e vinculado à conta do cliente. Gerar outro
+                link revoga o anterior. O cliente também pode abrir a agenda
+                diretamente na conta após a aprovação. O envio por e-mail ou
+                redes sociais é opcional.
+              </p>
+              <Button
+                disabled={busy || !["paid", "scheduled"].includes(order.status)}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    const r = await action({ action: "link", order: order.id });
+                    setUrl(r.url);
+                  } catch (e) {
+                    toast.error((e as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                {busy ? "Gerando…" : "Gerar link seguro"}
+              </Button>
+              {url && (
+                <>
+                  <label>
+                    Link (copie antes de sair)
+                    <textarea readOnly value={url} />
+                  </label>
+                  <CopyText text={url} label="Copiar link" />
+                  <a
+                    className="button button-outline"
+                    href={`mailto:${order.email}?subject=${encodeURIComponent("Agendamento Tarotify #" + order.number)}&body=${encodeURIComponent("Seu pagamento foi confirmado. Entre com a conta usada no pedido e escolha um horário neste link válido por 48 horas:\n" + url)}`}
+                  >
+                    Preparar e-mail ao cliente
+                  </a>
+                </>
+              )}
+            </div>
           )}
-        </section>
-      ) : (
-        <div className="platform-form">
-          <h3>Link individual de agendamento</h3>
-          <p>
-            Válido por 48 horas e vinculado à conta do cliente. Gerar outro link
-            revoga o anterior. O cliente também pode abrir a agenda diretamente
-            na conta após a aprovação. O envio por e-mail ou redes sociais é
-            opcional.
-          </p>
-          <Button
-            disabled={busy || !["paid", "scheduled"].includes(order.status)}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                const r = await action({ action: "link", order: order.id });
-                setUrl(r.url);
-              } catch (e) {
-                toast.error((e as Error).message);
-              } finally {
-                setBusy(false);
-              }
+          <AdminForm
+            submit={async (f) => {
+              await action({
+                action: "reschedule",
+                order: order.id,
+                start: fromZonedTime(
+                  str(f, "start"),
+                  "America/Sao_Paulo",
+                ).toISOString(),
+              });
             }}
           >
-            {busy ? "Gerando…" : "Gerar link seguro"}
-          </Button>
-          {url && (
-            <>
-              <label>
-                Link (copie antes de sair)
-                <textarea readOnly value={url} />
-              </label>
-              <CopyText text={url} label="Copiar link" />
-              <a
-                className="button button-outline"
-                href={`mailto:${order.email}?subject=${encodeURIComponent("Agendamento Tarotify #" + order.number)}&body=${encodeURIComponent("Seu pagamento foi confirmado. Entre com a conta usada no pedido e escolha um horário neste link válido por 48 horas:\n" + url)}`}
-              >
-                Preparar e-mail ao cliente
-              </a>
-            </>
-          )}
-        </div>
+            <h3>Alterar horário pela administração</h3>
+            <p>
+              Respeita disponibilidade, intervalos e sobreposição; permite
+              exceção ao limite de reagendamentos do cliente.
+            </p>
+            <label>
+              Novo início · horário de São Paulo
+              <input name="start" type="datetime-local" required />
+            </label>
+          </AdminForm>
+        </>
       )}
-      <AdminForm
-        submit={async (f) => {
-          await action({
-            action: "reschedule",
-            order: order.id,
-            start: fromZonedTime(
-              str(f, "start"),
-              "America/Sao_Paulo",
-            ).toISOString(),
-          });
-        }}
-      >
-        <h3>Alterar horário pela administração</h3>
-        <p>
-          Respeita disponibilidade, intervalos e sobreposição; permite exceção
-          ao limite de reagendamentos do cliente.
-        </p>
-        <label>
-          Novo início · horário de São Paulo
-          <input name="start" type="datetime-local" required />
-        </label>
-      </AdminForm>
       <AdminForm
         submit={async (f) => {
           if (
             !window.confirm(
-              "Cancelar este pedido e liberar seu horário? Isso não executa reembolso bancário.",
+              "Cancelar este pedido? Isso não executa reembolso bancário.",
             )
           )
             return false;

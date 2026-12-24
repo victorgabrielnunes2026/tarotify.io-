@@ -112,7 +112,7 @@ export default async function Diagnostics() {
               "/admin/pagamentos",
             ],
             [
-              "Pedidos pagos sem agendamento",
+              "Pedidos pagos para entrega",
               data.paid_without_booking,
               "/admin/pedidos?status=paid",
             ],

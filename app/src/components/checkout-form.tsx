@@ -1,5 +1,5 @@
 "use client";
-import { AvailabilityPreview } from "@/components/availability-preview";
+
 import { useRouter } from "next/navigation";
 import { useState, useRef, useTransition } from "react";
 import Link from "next/link";
@@ -10,8 +10,6 @@ import { Button } from "./ui/button";
 import { action } from "./platform-ui";
 export function CheckoutForm({
   service: initial,
-  initialStart = "",
-  stale = false,
   catalog = [initial],
   email,
   enabled = true,
@@ -19,8 +17,6 @@ export function CheckoutForm({
   contactEmail,
 }: {
   service: Service;
-  initialStart?: string;
-  stale?: boolean;
   catalog?: Service[];
   email: string;
   enabled?: boolean;
@@ -33,9 +29,6 @@ export function CheckoutForm({
   const [key, setKey] = useState("");
   const [emergency, setEmergency] = useState(false);
   const [units, setUnits] = useState([{ id: 1, reading: initial }]);
-  const [chosen, setChosen] = useState<Record<number, string>>({
-    1: initialStart,
-  });
   const next = useRef(2);
   const [selection, setSelection] = useState("");
   const service = units[0].reading;
@@ -77,18 +70,6 @@ export function CheckoutForm({
       onSubmit={async (e) => {
         e.preventDefault();
         if (!enabled || busy || waiting || refreshing || due > 1500000) return;
-        const missing = units.findIndex(({ id }) => !chosen[id]);
-        if (missing !== -1) {
-          setError(
-            "Escolha o horário da leitura " +
-              (missing + 1) +
-              " antes de continuar.",
-          );
-          e.currentTarget
-            .querySelectorAll<HTMLButtonElement>(".preview-toggle")
-            [missing]?.focus();
-          return;
-        }
         setBusy(true);
         setError("");
         const f = new FormData(e.currentTarget);
@@ -97,7 +78,6 @@ export function CheckoutForm({
         try {
           const items = units.map(({ id, reading }) => ({
             service: reading.id,
-            start: chosen[id],
             questions: Array.from({ length: reading.question_limit }, (_, i) =>
               f.get("q-" + id + "-" + i),
             ),
@@ -134,7 +114,6 @@ export function CheckoutForm({
               <div>
                 <h3>{reading.name}</h3>
                 <small>
-                  {reading.duration_minutes} min por leitura ·{" "}
                   {money(emergency ? due : reading.price_cents)} cada
                 </small>
               </div>
@@ -209,7 +188,6 @@ export function CheckoutForm({
                 disabled={busy}
                 onChange={(e) => {
                   setEmergency(e.target.checked);
-                  setChosen({});
                   setError("");
                   setChecked(false);
                 }}
@@ -235,7 +213,7 @@ export function CheckoutForm({
               (authorized ? (
                 <p role="status">
                   Emergência autorizada para esta leitura. A autorização vale
-                  para um pedido. Escolha abaixo o horário desejado.
+                  para um pedido.
                 </p>
               ) : (
                 <>
@@ -290,38 +268,11 @@ export function CheckoutForm({
         )}
         <PaymentOptions />
         <p>
-          Escolha um horário por leitura e pague uma só vez pelo Mercado Pago. A
-          escolha é uma solicitação. Após a aprovação do pagamento, a Tarotify
-          confirma a vaga na sua conta. Entrega somente por áudio e foto.
+          Pague uma só vez pelo Mercado Pago. Você recebe cada leitura por foto
+          e áudio na sua conta em{" "}
+          <strong>até 48 horas após a confirmação do pagamento</strong>.
         </p>
       </div>
-      <section aria-label="Escolha de horários" className="checkout-slots">
-        <h2>{multiple ? "Escolha os horários" : "Escolha o horário"}</h2>
-        {stale && !chosen[1] && (
-          <p role="alert">
-            O horário anterior não está mais disponível. Escolha outro para
-            continuar.
-          </p>
-        )}
-        {units.map(({ id, reading }, index) => (
-          <fieldset key={id} disabled={busy} className="cart-reading">
-            <legend>
-              Leitura {index + 1} · {reading.name} · {reading.duration_minutes}{" "}
-              min
-            </legend>
-            <AvailabilityPreview
-              service={reading.id}
-              name={reading.name + " · leitura " + (index + 1)}
-              emergency={emergency}
-              selected={chosen[id]}
-              choose={(start) => {
-                setChosen((prev) => ({ ...prev, [id]: start }));
-                setError("");
-              }}
-            />
-          </fieldset>
-        ))}
-      </section>
       <label>
         Seu nome
         <input
@@ -388,9 +339,8 @@ export function CheckoutForm({
           <Link href="/politica-de-privacidade" target="_blank">
             política de privacidade
           </Link>
-          . Entendo que o agendamento depende da confirmação verificada do
-          pagamento, da confirmação da vaga pela Tarotify e que a entrega é por
-          áudio e foto.
+          . Entendo que a entrega é por foto e áudio em até 48 horas corridas
+          após a confirmação do pagamento.
         </span>
       </label>
       {error && (

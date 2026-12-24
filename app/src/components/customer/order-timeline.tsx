@@ -22,9 +22,13 @@ export function OrderTimeline({
         </p>
       </section>
     );
+  const scheduled =
+    !!order.requested_start || !!startsAt || order.status === "scheduled";
   const stage =
     order.status === "completed"
-      ? 7
+      ? scheduled
+        ? 7
+        : 5
       : order.status === "scheduled"
         ? startsAt && Date.parse(startsAt) <= now
           ? 6
@@ -41,11 +45,13 @@ export function OrderTimeline({
       ? "Validação pelo Mercado Pago"
       : "Comprovante recebido",
     "Pagamento confirmado",
-    order.requested_start
-      ? "Confirmação da Tarotify"
-      : "Aguardando agendamento",
-    "Atendimento agendado",
-    "Horário de atendimento iniciado",
+    ...(scheduled
+      ? [
+          "Confirmação da Tarotify",
+          "Atendimento agendado",
+          "Horário de atendimento iniciado",
+        ]
+      : ["Preparação da foto e do áudio"]),
     "Consulta concluída",
   ];
   return (

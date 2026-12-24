@@ -1,6 +1,6 @@
 export const orderStatus: Record<string, string> = {
   pending: "Aguardando confirmação do pagamento",
-  paid: "Pagamento aprovado · aguardando agendamento",
+  paid: "Pagamento aprovado",
   scheduled: "Consulta agendada",
   completed: "Consulta concluída",
   cancelled: "Cancelada",
@@ -57,6 +57,11 @@ export type Appointment = {
   status: string;
 };
 export const timezone = "America/Sao_Paulo";
+export function deliveryDeadline(confirmedAt: string) {
+  return localDate(
+    new Date(Date.parse(confirmedAt) + 48 * 3600000).toISOString(),
+  );
+}
 export function localDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "medium",

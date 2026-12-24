@@ -57,6 +57,9 @@ export default async function Dashboard({
   return (
     <>
       <h1>Visão geral e financeiro</h1>
+      <Link className="text-link" href="/admin/pedidos?status=paid">
+        Ver leituras pagas para entrega em até 48 horas
+      </Link>
       <p>
         <Link href="/admin/diagnostico" className="button button-outline">
           Central de pendências e diagnóstico

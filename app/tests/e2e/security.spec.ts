@@ -58,6 +58,7 @@ test("prévia exige a origem correta, controla o escopo e não expõe pedidos", 
   const id = "00000000-0000-4000-8000-000000000001";
   const query = { service: id, emergency: false, week: 0 };
   for (const data of [
+    { ...query },
     { ...query, week: 26 },
     { ...query, order: id },
     { ...query, duration: 1 },

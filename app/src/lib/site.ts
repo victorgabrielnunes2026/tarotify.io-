@@ -10,7 +10,7 @@ export const faqs = [
   {
     question: "Como funcionam os atendimentos de emergência?",
     answer:
-      "Atendimentos de emergência têm acréscimo de 50% sobre o valor normal e dependem de confirmação prévia de disponibilidade. Após a autorização, solicite um horário e pague pelo Mercado Pago. Aguarde a confirmação da Tarotify. A entrega é somente por foto e áudio.",
+      "Atendimentos de emergência têm acréscimo de 50% sobre o valor normal e dependem de confirmação prévia de disponibilidade. Após a autorização, selecione a opção de emergência no carrinho e pague pelo Mercado Pago.",
   },
   {
     question: "Como escolho a leitura ideal para mim?",
@@ -20,7 +20,7 @@ export const faqs = [
   {
     question: "Como funciona o atendimento online?",
     answer:
-      "Escolha um serviço e um horário, depois pague pelo Mercado Pago. A vaga fica reservada quando a Tarotify confirma a solicitação na sua conta. A entrega é somente por áudio e foto.",
+      "Escolha a leitura, envie suas perguntas e pague pelo Mercado Pago. Você recebe a foto e o áudio na área Minhas consultas, sem precisar participar de uma chamada.",
   },
   {
     question: "O Tarot prevê o futuro com certeza?",
@@ -40,7 +40,7 @@ export const faqs = [
   {
     question: "Qual é o prazo para receber a consulta?",
     answer:
-      "Você escolhe um horário disponível após a aprovação do pagamento. O tempo reservado considera a duração do serviço. A entrega é somente por áudio e foto; tire dúvidas por tarotify7@gmail.com ou pelas redes sociais.",
+      "Você recebe a foto e o áudio em até 48 horas corridas após a confirmação do pagamento. Esse prazo inclui fins de semana e feriados. Acesse Minhas consultas para abrir a leitura.",
   },
   {
     question: "Quais formas de pagamento posso usar?",
@@ -48,9 +48,9 @@ export const faqs = [
       "No Mercado Pago, escolha Pix, cartão de crédito à vista ou cartão de débito entre as opções disponíveis para sua compra. Se o débito não aparecer, escolha outra forma disponível. Digite os dados do cartão somente no Mercado Pago.",
   },
   {
-    question: "Posso pagar ou agendar por este site?",
+    question: "Como acompanho meu pagamento?",
     answer:
-      "Sim, quando o Checkout Pro estiver ativado. O pagamento é feito pelo Mercado Pago e verificado pela plataforma. Escolha um horário por leitura durante a compra. Depois do pagamento, a Tarotify confirma a disponibilidade. Se houver conflito, solicite outro horário no pedido, sem pagar novamente. O retorno do checkout, sozinho, não confirma o pagamento.",
+      "Abra o pedido em Minhas consultas. Assim que a plataforma receber a confirmação do Mercado Pago, o status será atualizado e começará o prazo de entrega.",
   },
 ];
 export const serviceDetails: Record<

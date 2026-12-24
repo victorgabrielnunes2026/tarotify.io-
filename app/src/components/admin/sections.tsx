@@ -15,7 +15,7 @@ import {
   AdminCalendar,
   type CalendarAppointment,
 } from "@/components/admin-calendar";
-import { ManualBooking } from "./manual-booking";
+
 import { FinancialExport } from "@/components/admin/financial-export";
 import { ExportReport } from "@/components/export-report";
 import Dashboard from "@/app/admin/page";
@@ -376,6 +376,7 @@ export async function AdvancedAdminSection({
           "id,number,name,service_name,requested_start,duration_minutes,is_emergency",
         )
         .eq("status", "paid")
+        .not("requested_start", "is", null)
         .order("requested_start", { ascending: true, nullsFirst: false })
         .limit(500),
       client.from("agenda_destination").select("phone").maybeSingle(),
@@ -385,6 +386,13 @@ export async function AdvancedAdminSection({
     return (
       <>
         <h1>Agenda de consultas</h1>
+        <p className="info-box">
+          As novas leituras são entregues em até 48 horas após a confirmação do
+          pagamento.{" "}
+          <Link href="/admin/pedidos?status=paid" className="text-link">
+            Ver pedidos pagos para entrega
+          </Link>
+        </p>
         <section className="request-panel" aria-label="Horários solicitados">
           <h2>
             Solicitações pagas ·{" "}
@@ -499,7 +507,7 @@ export async function AdvancedAdminSection({
           Até 1.000 registros no período carregado. Ajuste as datas acima para
           consultar outros meses. Horários de São Paulo.
         </p>
-        <ManualBooking orders={orders.data.filter((o) => !o.requested_start)} />
+
         <Link className="text-link" href="/admin/disponibilidade">
           Configurar disponibilidade e bloqueios
         </Link>

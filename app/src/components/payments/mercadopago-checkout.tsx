@@ -53,7 +53,8 @@ export function MercadoPagoCheckout({
       </details>
       <p>
         Informe os dados do cartão somente no Mercado Pago. Acompanhe a
-        confirmação do pagamento e do horário neste pedido.
+        confirmação do pagamento neste pedido. Você receberá a foto e o áudio em
+        até 48 horas após a confirmação.
       </p>
       <p>
         Se você já pagou, aguarde a confirmação e atualize a situação antes de

@@ -5,7 +5,12 @@ import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
 import { ServiceEditor } from "@/components/admin-forms";
 import { ActionButton } from "@/components/platform-ui";
-import { orderStatus, localDate, type Order } from "@/lib/platform";
+import {
+  orderStatus,
+  localDate,
+  deliveryDeadline,
+  type Order,
+} from "@/lib/platform";
 import { money } from "@/lib/utils";
 import type { Service } from "@/lib/types";
 export default async function AdminSection({
@@ -94,7 +99,7 @@ export default async function AdminSection({
   if (section === "pedidos") {
     let query = client
       .from("orders")
-      .select("*", { count: "exact" })
+      .select("*,payments(reviewed_at)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(page * 30, page * 30 + 29);
     if (
@@ -126,7 +131,9 @@ export default async function AdminSection({
           <button className="button button-outline">Filtrar</button>
         </form>
         <p>{count} pedidos encontrados</p>
-        {(data as Order[]).map((o) => (
+        {(
+          data as (Order & { payments: { reviewed_at?: string } | null })[]
+        ).map((o) => (
           <Link
             className="order-row"
             key={o.id}
@@ -138,6 +145,14 @@ export default async function AdminSection({
               </small>
               <h2>{o.service_name}</h2>
               <span className="status-pill">{orderStatus[o.status]}</span>
+              {o.status === "paid" &&
+                !o.requested_start &&
+                o.payments?.reviewed_at && (
+                  <p>
+                    Entregar até {deliveryDeadline(o.payments.reviewed_at)}{" "}
+                    (Brasília)
+                  </p>
+                )}
               {o.receipt_notified_at && o.status === "pending" && (
                 <p>Cliente informou envio de comprovante.</p>
               )}

@@ -7,7 +7,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-type Source = { service: string; emergency?: boolean } | { order: string };
+type Source = { order: string };
 type Week = {
   first: string;
   last: string;
@@ -33,10 +33,7 @@ export function AvailabilityPreview({
 }) {
   const [open, setOpen] = useState(false);
   const uid = useId();
-  const scope =
-    "order" in source
-      ? { order: source.order }
-      : { service: source.service, emergency: !!source.emergency };
+  const scope = { order: source.order };
   const body = JSON.stringify(scope);
   return (
     <div className="slot-preview">

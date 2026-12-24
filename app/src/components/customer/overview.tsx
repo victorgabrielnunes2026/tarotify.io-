@@ -26,8 +26,12 @@ export async function CustomerOverview() {
   return (
     <>
       <section className="platform-form">
-        <h2>Próximos atendimentos</h2>
-        {!appointments.data.length && <p>Nenhuma consulta futura agendada.</p>}
+        <h2>Entrega das leituras</h2>
+        <p>
+          Em até 48 horas após a confirmação do pagamento, abra o pedido abaixo
+          para ver a foto e ouvir o áudio.
+        </p>
+        {appointments.data.length > 0 && <h3>Consultas já marcadas</h3>}
         {appointments.data.map((a) => (
           <Link
             className="order-row"
@@ -49,7 +53,11 @@ export async function CustomerOverview() {
         {!notices.data.length && <p>Nenhuma notificação.</p>}
         {notices.data.map((n) => (
           <div className="history-item" key={n.id}>
-            <p>{n.message}</p>
+            <p>
+              {n.event === "order_created"
+                ? "Pedido criado. O prazo de entrega de até 48 horas começa com a confirmação do pagamento."
+                : n.message}
+            </p>
             <small>{localDate(n.created_at)}</small>
             <div className="detail-actions">
               {n.order_id && (

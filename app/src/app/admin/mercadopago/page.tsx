@@ -33,9 +33,10 @@ export default async function MercadoPagoAdmin() {
       </p>
       <p>
         Pix, crédito à vista e débito dependem das opções oferecidas pelo
-        Mercado Pago. O banco calcula o preço e o adicional de emergência.
-        Somente a aprovação verificada libera a agenda. Se cancelar um pedido
-        pago, faça o reembolso no Mercado Pago e acompanhe a conciliação.
+        Mercado Pago. O banco calcula o preço e o adicional de emergência. A
+        aprovação verificada inicia o prazo de entrega de 48 horas. Se cancelar
+        um pedido pago, faça o reembolso no Mercado Pago e acompanhe a
+        conciliação.
       </p>
       <ManageForm
         title="Contratações pelo Checkout Pro"
@@ -48,7 +49,7 @@ export default async function MercadoPagoAdmin() {
             value: open === true,
           },
         ]}
-        description="Ative após configurar o Mercado Pago e a agenda. Pausar novas vendas preserva a conciliação dos pagamentos anteriores."
+        description="Ative após configurar o Mercado Pago. Pausar novas vendas preserva a conciliação dos pagamentos anteriores."
       />
       <Link href="/admin/pix#emergencias">
         Autorizar emergência para um cliente

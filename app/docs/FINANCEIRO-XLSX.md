@@ -15,5 +15,6 @@ Aplicar a migration 012 depois da 011 antes de publicar o código. Ela não apli
 
 O navegador monta o arquivo XLSX com as partes do modelo original, sem bibliotecas externas ou upload. A estrutura está em src/lib/financial/layout.json. O arquivo baixado não é armazenado no servidor. A exportação suporta até 10.000 leituras e 3.660 dias por seleção. Se ultrapassar o limite, divida o período. Nenhuma linha excedente é descartada silenciosamente.
 
-## Horário
-O cliente pode selecionar o horário na página da consulta. O link de contratação leva o horário ao formulário e preserva a escolha na entrada com conta existente. A página confere a disponibilidade novamente antes de preencher o carrinho. A escolha continua obrigatória por leitura e pode ser trocada antes da compra. A confirmação definitiva continua no painel após a aprovação do pagamento.
+## Entrega em até 48 horas
+
+A partir da migration 013, a compra dispensa agendamento. A confirmação do pagamento registrada pela plataforma inicia o prazo de 48 horas corridas, inclusive fins de semana e feriados. No painel, abra **Pedidos**, filtre por **Pagamento aprovado** e confira o prazo em Brasília. Em cada pedido, envie a foto e o áudio e use **Concluir e liberar entrega**. A leitura fica disponível em **Minhas consultas**. O prazo informado não publica arquivos automaticamente. A agenda continua disponível para atendimentos do fluxo anterior.

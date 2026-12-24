@@ -704,4 +704,136 @@ export async function testMercadoPago({
   assert.equal((await mark("accepted")).rows[0].ok, true);
   assert.equal((await mark("sending")).rows[0].ok, false);
   pass("comprovante privado e proteção contra reenvio");
+  await owner.query(
+    await readFile(
+      "supabase/migrations/202612240013_delivery_checkout.sql",
+      "utf8",
+    ),
+  );
+  await owner.query("delete from rate_limits");
+  const delivery = (items, key = randomUUID(), urgent = false) =>
+    user(
+      alice,
+      "select place_delivery_checkout($1,'Teste','teste@example.invalid',$2,true,$3) as id",
+      [JSON.stringify(items), key, urgent],
+    );
+  const line = { service, questions: [], context: "" };
+  await reject("checkout de horários desativado", () =>
+    create(alice, [slots[0]]),
+  );
+  await reject("nova compra recusa horário", () =>
+    delivery([{ ...line, start: slots[0] }]),
+  );
+  await reject("entrega não aceita preço enviado pelo cliente", () =>
+    delivery([{ ...line, price: 0 }]),
+  );
+  await reject("emergência continua exigindo autorização", () =>
+    delivery([line], randomUUID(), true),
+  );
+  const pair = (await delivery([line, line])).rows[0].id;
+  assert.equal(
+    (
+      await owner.query(
+        "select count(*)::int n from orders where cart_id=$1 and requested_start is null",
+        [pair],
+      )
+    ).rows[0].n,
+    2,
+  );
+  pass("carrinho sem horário em todas as leituras");
+  const deliveryKey = randomUUID();
+  const did = (await delivery([line], deliveryKey)).rows[0].id;
+  assert.equal((await delivery([line], deliveryKey)).rows[0].id, did);
+  pass("compra individual sem horário e sem duplicar pedido");
+  const finish = (who) => user(who, "select complete_order($1)", [did]);
+  await reject("não libera entrega antes do pagamento", () => finish(admin));
+  const dclaim = randomUUID();
+  await backend("select claim_mp_checkout($1,$2,$3,'456',true)", [
+    did,
+    alice,
+    dclaim,
+  ]);
+  await backend(
+    "select save_mp_checkout($1,$2,'d-test','https://www.mercadopago.com.br/checkout?pref_id=d-test')",
+    [did, dclaim],
+  );
+  const dAmount = (
+    await owner.query("select amount_cents from orders where id=$1", [did])
+  ).rows[0].amount_cents;
+  await backend(verified.replace("97777", "98888"), [
+    did,
+    dAmount,
+    new Date().toISOString(),
+  ]);
+  assert.match(
+    (
+      await user(
+        alice,
+        "select message from notifications where order_id=$1 and event='order_paid'",
+        [did],
+      )
+    ).rows[0].message,
+    /48 horas/,
+  );
+  pass("aviso após pagamento confirmado informa 48 horas");
+  await reject("entrega não aceita link de agendamento", () =>
+    user(alice, "select customer_booking_link($1,repeat('e',64))", [did]),
+  );
+  await reject("sem foto e áudio a entrega não é liberada", () =>
+    finish(admin),
+  );
+  const addFile = (kind, mime) =>
+    user(admin, "select add_consultation_file($1,$2,$3,$3,$4,100)", [
+      did,
+      did + "/" + kind,
+      kind,
+      mime,
+    ]);
+  await addFile("photo", "image/jpeg");
+  await reject("apenas foto não libera entrega", () => finish(admin));
+  await addFile("audio", "audio/mpeg");
+  await reject("cliente não conclui entrega", () => finish(alice));
+  const visible = async (who) =>
+    (
+      await user(who, "select id from consultation_files where order_id=$1", [
+        did,
+      ])
+    ).rowCount;
+  assert.equal(await visible(alice), 0);
+  const delivered = async () =>
+    Number(
+      (
+        await user(
+          admin,
+          "select commercial_metrics(now()-interval '1 day',now()+interval '1 day',$1)->>'completed' as n",
+          [service],
+        )
+      ).rows[0].n,
+    );
+  const beforeDelivery = await delivered();
+  await finish(admin);
+  assert.equal(await delivered(), beforeDelivery + 1);
+  pass("painel contabiliza uma entrega sem horário");
+  assert.equal(await visible(alice), 2);
+  assert.equal(await visible(bob), 0);
+  assert.equal(
+    (await owner.query("select id from appointments where order_id=$1", [did]))
+      .rowCount,
+    0,
+  );
+  assert.equal(
+    (
+      await owner.query(
+        "select id from appointments where id=$1 and status='scheduled'",
+        [ap],
+      )
+    ).rowCount,
+    1,
+  );
+  pass(
+    "entrega privada concluída sem agendamento e reservas antigas preservadas",
+  );
+  await reject("entrega não pode ser concluída duas vezes", () =>
+    finish(admin),
+  );
 }

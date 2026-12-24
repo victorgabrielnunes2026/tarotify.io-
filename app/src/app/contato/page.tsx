@@ -85,12 +85,13 @@ export default async function Contact() {
         <h2>Antes de enviar sua mensagem</h2>
         <p>
           Informe o serviço desejado ou o número do pedido para tirar dúvidas
-          sobre pagamento, agendamento ou entrega. Não envie documentos ou dados
-          sensíveis desnecessários.
+          sobre pagamento ou entrega. Não envie documentos ou dados sensíveis
+          desnecessários.
         </p>
         <p>
-          As consultas não acontecem por vídeo ou chamada ao vivo: você recebe
-          áudio e foto. O horário reservado organiza a produção da sua leitura.
+          Você recebe a foto e o áudio na sua conta em até 48 horas após a
+          confirmação do pagamento. Não é preciso estar online durante a
+          leitura.
         </p>
         <p>
           Para questões de privacidade, escreva para {contacts.contact_email} ou

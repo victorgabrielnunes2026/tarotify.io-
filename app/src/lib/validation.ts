@@ -8,7 +8,6 @@ const timestamp = z.iso.datetime({ offset: true });
 export const actionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("order"),
-    start: chosenTime,
     service: uuid,
     name: short,
     contact: short,
@@ -26,7 +25,6 @@ export const actionSchema = z.discriminatedUnion("action", [
       .array(
         z.strictObject({
           service: uuid,
-          start: chosenTime,
           questions: z.array(z.string().trim().min(1).max(2000)).max(20),
           context: z.string().max(6000),
         }),
