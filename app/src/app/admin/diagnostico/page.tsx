@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { admin } from "@/lib/supabase/server";
 import { getContacts } from "@/lib/data";
-import { mercadoPagoReady } from "@/lib/mercadopago";
+
 type ServiceCheck = {
   id: string;
   name: string;
@@ -51,11 +51,9 @@ export default async function Diagnostics() {
     <>
       <h1>Diagnóstico e pendências operacionais</h1>
       <p className="info-box">
-        Checkout Pro:{" "}
-        {mercadoPagoReady()
-          ? "configurado; confira a homologação"
-          : "desativado ou aguardando credenciais"}
-        . <Link href="/admin/mercadopago">Ver conciliação do Mercado Pago</Link>
+        <Link href="/admin/mercadopago">
+          Vendas pelo WhatsApp e histórico de pagamentos
+        </Link>{" "}
         . Os indicadores Pix abaixo se referem somente ao fluxo antigo.
       </p>
       <p>
@@ -195,11 +193,9 @@ export default async function Diagnostics() {
           {contacts.whatsapp ? "configurado" : "oculto"}.
         </p>
         <p>
-          Antes de abrir: teste cadastro e recuperação via SMTP, homologue o
-          Checkout Pro e suas notificações, revise disponibilidade/durações e
-          conclua o roteiro de homologação com duas contas autorizadas.
-          Configure identificação legal e retenção. Esta tela não certifica
-          esses testes.
+          Confira a configuração do WhatsApp, o cadastro e a recuperação de
+          senha. Configure identificação legal e retenção. Esta tela não
+          certifica esses testes.
         </p>
         <Link href="/admin/comercial">Editar contatos e catálogo</Link>
       </section>

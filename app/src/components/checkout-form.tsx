@@ -268,8 +268,7 @@ export function CheckoutForm({
         )}
         <PaymentOptions />
         <p>
-          Pague uma só vez pelo Mercado Pago. Você recebe cada leitura por foto
-          e áudio na sua conta em{" "}
+          Você recebe cada leitura por foto e áudio na sua conta em{" "}
           <strong>até 48 horas após a confirmação do pagamento</strong>.
         </p>
       </div>
@@ -350,8 +349,8 @@ export function CheckoutForm({
       )}
       {!enabled && (
         <p role="status" className="info-box">
-          O Checkout Pro está em configuração. As contratações serão liberadas
-          após a ativação do Mercado Pago. Fale por e-mail ou redes sociais.
+          Novos pedidos estão temporariamente indisponíveis. Fale com a Tarotify
+          pelo canal de contato.
         </p>
       )}
       <Button
@@ -361,7 +360,7 @@ export function CheckoutForm({
           ? "Criando seu pedido…"
           : waiting
             ? "Aguardando autorização de emergência"
-            : "Criar pedido para pagamento"}
+            : "Criar pedido para pagar pelo WhatsApp"}
       </Button>
     </form>
   );

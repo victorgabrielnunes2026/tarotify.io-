@@ -80,6 +80,11 @@ export default async function AdminOrder({
           Emergência: valor normal +50%, total {money(o.amount_cents)}.
         </p>
       )}
+      {o.payment_provider === "whatsapp" && (
+        <p className="info-box">
+          WhatsApp · Conferência manual pelo extrato bancário.
+        </p>
+      )}
       {o.payment_provider === "mercadopago" && (
         <p className="info-box">
           Mercado Pago · {payment?.provider_status || "Aguardando pagamento"}. A

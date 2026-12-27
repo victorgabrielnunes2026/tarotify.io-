@@ -209,7 +209,7 @@ function instructions(q: Filters, data: Sale[]) {
     ["Status", states[q.status as keyof typeof states] || "Todos os status"],
     [
       "Origem",
-      "Supabase e Mercado Pago. Taxas proporcionais por leitura. Estornos no mês do pagamento original.",
+      "WhatsApp com conferência manual e histórico do Mercado Pago. Taxas da plataforma por leitura.",
     ],
     [
       "Valores indisponíveis",
@@ -232,7 +232,7 @@ function instructions(q: Filters, data: Sale[]) {
           data.length +
           " leituras · Valores em BRL e horários de Brasília.",
       };
-    if (n === 13) values = { E: "Método verificado pelo Mercado Pago." };
+    if (n === 13) values = { E: "Canal de pagamento ou método verificado." };
     if (n === 14) values = { E: "Situação do pagamento desta leitura." };
     if (n === 17) values = { E: "Em branco se a taxa não foi informada." };
     if (n === 19) values = { E: "Recebido menos taxas e estornos." };

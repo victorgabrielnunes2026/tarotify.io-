@@ -10,7 +10,7 @@ export const faqs = [
   {
     question: "Como funcionam os atendimentos de emergência?",
     answer:
-      "Atendimentos de emergência têm acréscimo de 50% sobre o valor normal e dependem de confirmação prévia de disponibilidade. Após a autorização, selecione a opção de emergência no carrinho e pague pelo Mercado Pago.",
+      "Atendimentos de emergência têm acréscimo de 50% sobre o valor normal e dependem de confirmação prévia de disponibilidade. Após a autorização, selecione a opção de emergência no carrinho e combine o pagamento pelo WhatsApp.",
   },
   {
     question: "Como escolho a leitura ideal para mim?",
@@ -20,7 +20,7 @@ export const faqs = [
   {
     question: "Como funciona o atendimento online?",
     answer:
-      "Escolha a leitura, envie suas perguntas e pague pelo Mercado Pago. Você recebe a foto e o áudio na área Minhas consultas, sem precisar participar de uma chamada.",
+      "Escolha a leitura, envie suas perguntas e combine o pagamento pelo WhatsApp. Você recebe a foto e o áudio na área Minhas consultas, sem precisar participar de uma chamada.",
   },
   {
     question: "O Tarot prevê o futuro com certeza?",
@@ -45,12 +45,12 @@ export const faqs = [
   {
     question: "Quais formas de pagamento posso usar?",
     answer:
-      "No Mercado Pago, escolha Pix, cartão de crédito à vista ou cartão de débito entre as opções disponíveis para sua compra. Se o débito não aparecer, escolha outra forma disponível. Digite os dados do cartão somente no Mercado Pago.",
+      "Após criar seu pedido, toque em “Combinar pagamento pelo WhatsApp”. Envie a mensagem para receber as instruções da Tarotify. Nunca envie dados de cartão ou senhas.",
   },
   {
     question: "Como acompanho meu pagamento?",
     answer:
-      "Abra o pedido em Minhas consultas. Assim que a plataforma receber a confirmação do Mercado Pago, o status será atualizado e começará o prazo de entrega.",
+      "Abra o pedido em Minhas consultas. Assim que a Tarotify conferir o crédito no banco, o status será atualizado e começará o prazo de entrega.",
   },
 ];
 export const serviceDetails: Record<

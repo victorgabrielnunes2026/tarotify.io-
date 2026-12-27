@@ -1,7 +1,7 @@
 import { ManageForm } from "@/components/ui/manage-form";
 import Link from "next/link";
 import { admin } from "@/lib/supabase/server";
-import { mercadoPagoReady } from "@/lib/mercadopago";
+
 import { localDate } from "@/lib/platform";
 import { MercadoPagoReconcile } from "@/components/admin/mercadopago-reconcile";
 export default async function MercadoPagoAdmin() {
@@ -25,21 +25,18 @@ export default async function MercadoPagoAdmin() {
   ]);
   return (
     <>
-      <h1>Mercado Pago · Checkout Pro</h1>
+      <h1>Vendas pelo WhatsApp</h1>
       <p className="info-box">
-        {mercadoPagoReady()
-          ? "Credenciais presentes. A homologação real ainda deve ser conferida antes das vendas."
-          : "Checkout desativado ou com configuração incompleta. Cadastre os segredos no Cloudflare e conclua a homologação."}
+        Os pedidos ficam pendentes até você conferir o valor no banco. Abra{" "}
+        <Link href="/admin/pedidos?status=pending">Pedidos pendentes</Link> para
+        aprovar ou recusar o pagamento. A confirmação inicia o prazo de 48 horas
+        para entrega.
       </p>
-      <p>
-        Pix, crédito à vista e débito dependem das opções oferecidas pelo
-        Mercado Pago. O banco calcula o preço e o adicional de emergência. A
-        aprovação verificada inicia o prazo de entrega de 48 horas. Se cancelar
-        um pedido pago, faça o reembolso no Mercado Pago e acompanhe a
-        conciliação.
-      </p>
+      <Link className="text-link" href="/admin/comercial">
+        Configurar o WhatsApp da Tarotify
+      </Link>
       <ManageForm
-        title="Contratações pelo Checkout Pro"
+        title="Novas contratações"
         op="checkout_enabled"
         fields={[
           {
@@ -49,43 +46,47 @@ export default async function MercadoPagoAdmin() {
             value: open === true,
           },
         ]}
-        description="Ative após configurar o Mercado Pago. Pausar novas vendas preserva a conciliação dos pagamentos anteriores."
+        description="Pausar novas vendas mantém o acesso aos pedidos existentes."
       />
       <Link href="/admin/pix#emergencias">
         Autorizar emergência para um cliente
       </Link>
-      <MercadoPagoReconcile />
-      <h2>Conciliações recentes</h2>
-      {error ? (
-        <p role="alert">Não foi possível carregar. Confira a migration 008.</p>
-      ) : (
-        !events?.length && <p>Nenhuma notificação conciliada.</p>
-      )}
-      {events?.map((e) => (
-        <div className="info-box" key={e.id}>
-          <Link href={`/admin/pedidos/${e.order_id}`}>Abrir pedido</Link> ·{" "}
-          {e.status} · {localDate(e.created_at)}
-          <p>
-            Resultado: {e.outcome} · pagamento {e.payment_id}
+      <details className="admin-disclosure">
+        <summary>Histórico do Mercado Pago · pedidos antigos</summary>
+        <MercadoPagoReconcile />
+        <h2>Conciliações recentes</h2>
+        {error ? (
+          <p role="alert">
+            Não foi possível carregar. Confira a migration 008.
           </p>
-        </div>
-      ))}
-      <h2>Checkouts que precisam de conferência</h2>
-      <p>
-        Uma falha de rede ao criar o checkout deixa o pedido em conferência para
-        evitar duplicação. Consulte o procedimento de recuperação no guia
-        MERCADO-PAGO.md.
-      </p>
-      {checkouts
-        ?.filter((c) => !c.preference_id || Date.parse(c.expires_at) < now)
-        .map((c) => (
-          <div className="info-box" key={c.order_id}>
-            <Link href={`/admin/pedidos/${c.order_id}`}>Abrir pedido</Link> ·{" "}
-            {c.preference_id
-              ? "Prazo do checkout encerrado"
-              : "Criação em conferência"}
+        ) : (
+          !events?.length && <p>Nenhuma notificação conciliada.</p>
+        )}
+        {events?.map((e) => (
+          <div className="info-box" key={e.id}>
+            <Link href={`/admin/pedidos/${e.order_id}`}>Abrir pedido</Link> ·{" "}
+            {e.status} · {localDate(e.created_at)}
+            <p>
+              Resultado: {e.outcome} · pagamento {e.payment_id}
+            </p>
           </div>
         ))}
+        <h2>Pedidos anteriores</h2>
+        <p>
+          Os links antigos não podem ser renovados. Confira se houve recebimento
+          antes de orientar o cliente.
+        </p>
+        {checkouts
+          ?.filter((c) => !c.preference_id || Date.parse(c.expires_at) < now)
+          .map((c) => (
+            <div className="info-box" key={c.order_id}>
+              <Link href={`/admin/pedidos/${c.order_id}`}>Abrir pedido</Link> ·{" "}
+              {c.preference_id
+                ? "Prazo do checkout encerrado"
+                : "Criação em conferência"}
+            </div>
+          ))}
+      </details>
     </>
   );
 }

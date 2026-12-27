@@ -20,8 +20,7 @@ import {
 } from "@/lib/platform";
 import { money } from "@/lib/utils";
 import { getContacts } from "@/lib/data";
-import { MercadoPagoCheckout } from "@/components/payments/mercadopago-checkout";
-import { mercadoPagoReady } from "@/lib/mercadopago";
+import { WhatsAppPayment } from "@/components/payments/whatsapp-payment";
 export const metadata = {
   title: "Acompanhar consulta",
   robots: { index: false, follow: false },
@@ -111,10 +110,14 @@ export default async function OrderPage({
       {o.cart_id && <CartOrders order={o} client={s.client} />}
       {!o.cart_id &&
         o.status === "pending" &&
-        o.payment_provider === "mercadopago" && (
-          <MercadoPagoCheckout orderId={id} enabled={mercadoPagoReady()} />
+        o.payment_provider !== "manual_pix" && (
+          <WhatsAppPayment
+            phone={contacts.whatsapp}
+            readings={[o]}
+            legacy={o.payment_provider !== "whatsapp"}
+          />
         )}
-      {o.status === "pending" && o.payment_provider !== "mercadopago" && (
+      {o.status === "pending" && o.payment_provider === "manual_pix" && (
         <section className="platform-form">
           <h2>Pagamento Pix</h2>
           <p>
@@ -175,7 +178,7 @@ export default async function OrderPage({
           )}
         </section>
       )}
-      {o.status === "pending" && o.payment_provider !== "mercadopago" && (
+      {o.status === "pending" && o.payment_provider === "manual_pix" && (
         <PaymentFileUpload kind="receipt" id={id} />
       )}
       {o.payment_provider !== "mercadopago" && <PaymentHistory orderId={id} />}

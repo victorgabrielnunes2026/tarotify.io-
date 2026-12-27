@@ -5,7 +5,7 @@ import { session, admin } from "@/lib/supabase/server";
 import { actionSchema } from "@/lib/validation";
 import { checkOrigin, hashToken, newToken } from "@/lib/security";
 import { revalidatePath } from "next/cache";
-import { mercadoPagoReady } from "@/lib/mercadopago";
+
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
@@ -35,11 +35,7 @@ export async function POST(request: Request) {
     switch (a.action) {
       case "cart":
       case "order":
-        if (!mercadoPagoReady())
-          throw new Error(
-            "O checkout está em configuração. Fale por e-mail ou redes sociais.",
-          );
-        rpc = "place_delivery_checkout";
+        rpc = "place_whatsapp_checkout";
         args = {
           p_items:
             a.action === "cart"

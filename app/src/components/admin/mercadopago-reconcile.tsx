@@ -19,7 +19,7 @@ export function MercadoPagoReconcile() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              action: fields.get("action"),
+              action: "payment",
               id: String(fields.get("id")).trim(),
             }),
           });
@@ -40,21 +40,8 @@ export function MercadoPagoReconcile() {
     >
       <h2>Consultar novamente no Mercado Pago</h2>
       <p>
-        Recupera notificações perdidas ou a preferência de um checkout
-        interrompido. Não aprova pagamentos manualmente nem efetua cobranças ou
-        devoluções.
+        Confira somente pagamentos anteriores. Esta consulta não gera cobranças.
       </p>
-      <label>
-        Operação
-        <select name="action">
-          <option value="payment">
-            Consultar pagamento pelo ID do Mercado Pago
-          </option>
-          <option value="checkout">
-            Recuperar checkout pelo UUID do pedido Tarotify
-          </option>
-        </select>
-      </label>
       <label>
         Identificador
         <input name="id" required maxLength={50} />

@@ -120,7 +120,7 @@ export default async function Commercial() {
         ))}
         <p>
           Avaliações, descontos e fidelidade aguardam implementação após a
-          homologação do fluxo principal e a compatibilidade dos valores Pix.
+          homologação do fluxo principal de compra pelo WhatsApp.
         </p>
       </section>
     </>

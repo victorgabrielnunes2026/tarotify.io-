@@ -170,8 +170,8 @@ export function ServiceEditor({
           />
         </label>
         <p>
-          O Checkout Pro dispensa QR manual. Pedidos antigos preservam o código
-          e o preço originais.
+          Novos pedidos usam o WhatsApp. Pedidos antigos preservam o código e o
+          preço originais.
         </p>
       </details>
     </AdminForm>
@@ -198,11 +198,19 @@ export function PaymentReview({ order }: { order: Order }) {
         });
       }}
     >
-      <h3>Conferência manual do Pix</h3>
+      <h3>Conferência manual do pagamento</h3>
       <p>
-        Somente aprove após conferir o crédito no Nubank. Um comprovante, por si
+        Somente aprove após conferir o crédito no banco. Um comprovante, por si
         só, não confirma o pagamento.
       </p>
+      {order.cart_id && (
+        <p>
+          <strong>
+            A decisão vale para todas as leituras deste carrinho. Confira o
+            total da compra antes de aprovar.
+          </strong>
+        </p>
+      )}
       <label>
         Decisão
         <select name="decision">
@@ -211,7 +219,7 @@ export function PaymentReview({ order }: { order: Order }) {
         </select>
       </label>
       <label>
-        Identificador da transferência (EndToEndId)
+        Identificador da transação no extrato
         <input name="reference" maxLength={150} />
       </label>
       <label>

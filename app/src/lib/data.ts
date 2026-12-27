@@ -19,7 +19,7 @@ export function publicClient() {
 }
 // Per-render deduplication of public data; never shares sessions or customer data.
 export const getServices = cache(async (): Promise<Service[]> => {
-  if (!configured()) return catalog;
+  if (!configured()) return catalog.filter((s) => s.active);
   const client = publicClient();
   const { data, error } = await client
     .from("services")

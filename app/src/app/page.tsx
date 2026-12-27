@@ -9,7 +9,7 @@ import {
   Sparkles,
   Moon,
   Instagram,
-  CreditCard,
+  MessageCircle,
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -141,9 +141,9 @@ export default async function Home() {
                   text: "Explore as consultas e escolha a que mais se conecta com o seu momento.",
                 },
                 {
-                  icon: CreditCard,
+                  icon: MessageCircle,
                   title: "Envie suas perguntas",
-                  text: "Inclua suas perguntas e o contexto no pedido. Depois, pague pelo Mercado Pago.",
+                  text: "Inclua suas perguntas e o contexto no pedido. Depois, combine o pagamento pelo WhatsApp.",
                 },
                 {
                   icon: Moon,

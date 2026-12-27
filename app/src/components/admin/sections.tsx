@@ -60,12 +60,12 @@ export async function AdvancedAdminSection({
           <p>
             Cadastre códigos reais gerados no seu banco, com valor exato e
             favorecido conferido. Esta configuração é legada. Novas contratações
-            usam o Checkout Pro do Mercado Pago.
+            usam somente o WhatsApp.
           </p>
           <ManageForm
             title="Chave e disponibilidade do Pix"
             op="payment_settings"
-            description="A chave fica restrita à administração. O cliente recebe o código Copia e Cola do pedido. Este controle antigo não altera o Checkout Pro."
+            description="A chave fica restrita à administração. O cliente recebe o código Copia e Cola do pedido. Este controle antigo não altera o pagamento via WhatsApp."
             fields={[
               {
                 name: "p_key",
@@ -521,8 +521,8 @@ export async function AdvancedAdminSection({
         <section className="platform-form">
           <h2>Atendimento Tarotify</h2>
           <p>
-            Consultas somente por foto + áudio. Horário solicitado na compra e
-            confirmado pela administração após pagamento verificado. Emergências
+            Consultas somente por foto + áudio. Entrega em até 48 horas após a
+            confirmação manual do pagamento combinado pelo WhatsApp. Emergências
             têm acréscimo de 50%.
           </p>
           <p>Contato: tarotify7@gmail.com · redes sociais: @tarotify__</p>

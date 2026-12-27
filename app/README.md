@@ -1,8 +1,10 @@
-# Tarotify — consultas, Pix e agenda
+# Tarotify — leituras por foto e áudio
 
-Aplicação Next.js + Supabase, adaptada para **Cloudflare Workers com OpenNext**. Preserve o diretório `app/` no repositório e o domínio `tarotify.site`. Atendimento exclusivamente por **foto + áudio**, com agendamento na plataforma após confirmação verificada do Mercado Pago. Emergências custam **50% a mais** e exigem autorização prévia de disponibilidade.
+Aplicação Next.js e Supabase hospedada na Cloudflare Workers com OpenNext. A partir da migration 014, as compras são combinadas exclusivamente pelo WhatsApp. A Tarotify confere o crédito no banco antes de aprovar o pedido. O prazo de entrega é de até 48 horas corridas após a confirmação. Emergências exigem autorização prévia e têm acréscimo de 50%.
 
-Atualização de 13/12/2026: Checkout Pro publicado e configurado. Vendas fechadas durante a homologação. [Estado da publicação](docs/PUBLICACAO-2026-12-13.md) · [Ativar Mercado Pago](docs/MERCADO-PAGO.md).
+**[Guia atual de vendas pelo WhatsApp](docs/WHATSAPP.md)** · [Relatórios financeiros](docs/FINANCEIRO-XLSX.md)
+
+Os documentos anteriores sobre o Checkout Pro, QR Pix e agendamento descrevem fluxos históricos.
 
 ## Comece aqui
 

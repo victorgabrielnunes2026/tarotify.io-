@@ -2,9 +2,8 @@ import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { localDate, orderStatus, type Order } from "@/lib/platform";
 import { money } from "@/lib/utils";
-import { MercadoPagoCheckout } from "@/components/payments/mercadopago-checkout";
-import { mercadoPagoReady } from "@/lib/mercadopago";
-
+import { WhatsAppPayment } from "@/components/payments/whatsapp-payment";
+import { getContacts } from "@/lib/data";
 export async function CartOrders({
   order,
   client,
@@ -68,12 +67,10 @@ export async function CartOrders({
         )}
       </section>
       {pending && !administrative && (
-        <MercadoPagoCheckout
-          orderId={order.cart_id}
-          enabled={
-            mercadoPagoReady() &&
-            (await client.rpc("checkout_open")).data === true
-          }
+        <WhatsAppPayment
+          phone={(await getContacts()).whatsapp}
+          readings={data}
+          legacy={order.payment_provider !== "whatsapp"}
         />
       )}
     </>

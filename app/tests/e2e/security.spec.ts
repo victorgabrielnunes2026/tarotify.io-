@@ -52,6 +52,12 @@ test("endereços HTML antigos redirecionam para as páginas correspondentes", as
   await expect(page.locator("h1")).toHaveText("Mandala Anual");
 });
 
+test("o antigo checkout está encerrado", async ({ request }) => {
+  const response = await request.post("/api/payments/mercadopago/checkout");
+  expect(response.status()).toBe(410);
+  expect(await response.json()).not.toHaveProperty("url");
+});
+
 test("prévia exige a origem correta, controla o escopo e não expõe pedidos", async ({
   request,
 }) => {

@@ -14,7 +14,7 @@ export const paymentStatus: Record<string, string> = {
 export type Order = {
   requested_start?: string | null;
   cart_id?: string | null;
-  payment_provider?: "manual_pix" | "mercadopago";
+  payment_provider?: "manual_pix" | "mercadopago" | "whatsapp";
   id: string;
   number: number;
   customer_id: string;

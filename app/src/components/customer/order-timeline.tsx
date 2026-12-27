@@ -41,9 +41,11 @@ export function OrderTimeline({
   const labels = [
     "Pedido realizado",
     "Aguardando pagamento",
-    order.payment_provider === "mercadopago"
-      ? "Validação pelo Mercado Pago"
-      : "Comprovante recebido",
+    order.payment_provider === "whatsapp"
+      ? "Conferência pela Tarotify"
+      : order.payment_provider === "mercadopago"
+        ? "Verificação do pagamento"
+        : "Comprovante recebido",
     "Pagamento confirmado",
     ...(scheduled
       ? [
@@ -67,7 +69,7 @@ export function OrderTimeline({
             <span>{label}</span>
             <small>
               {i === 2 &&
-              order.payment_provider !== "mercadopago" &&
+              order.payment_provider === "manual_pix" &&
               !order.receipt_notified_at &&
               stage > 2
                 ? "Envio não registrado na plataforma"

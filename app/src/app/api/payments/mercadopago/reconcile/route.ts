@@ -1,7 +1,7 @@
 import { admin } from "@/lib/supabase/server";
 import { checkOrigin } from "@/lib/security";
 import { readJson } from "@/lib/request-body";
-import { reconcilePayment, recoverCheckout } from "@/lib/mercadopago";
+import { reconcilePayment } from "@/lib/mercadopago";
 import { z } from "zod";
 export async function POST(request: Request) {
   try {
@@ -15,11 +15,9 @@ export async function POST(request: Request) {
           action: z.literal("payment"),
           id: z.string().regex(/^\d{1,30}$/),
         }),
-        z.object({ action: z.literal("checkout"), id: z.string().uuid() }),
       ])
       .parse(await readJson(request, 1024));
-    if (input.action === "payment") await reconcilePayment(input.id);
-    else await recoverCheckout(input.id);
+    await reconcilePayment(input.id);
     return Response.json({ ok: true });
   } catch {
     return Response.json(

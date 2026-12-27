@@ -1,4 +1,5 @@
 export const methods = {
+  whatsapp: "WhatsApp",
   pix: "Pix",
   credit: "Crédito",
   debit: "Débito",

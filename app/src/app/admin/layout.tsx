@@ -32,7 +32,7 @@ export default async function AdminLayout({
           ["agenda", "Agenda"],
           ["pedidos", "Pedidos"],
           ["pagamentos", "Pagamentos"],
-          ["mercadopago", "Mercado Pago"],
+          ["mercadopago", "Vendas e WhatsApp"],
           ["clientes", "Clientes"],
           ["servicos", "Serviços"],
           ["pix", "Emergências e Pix anterior"],

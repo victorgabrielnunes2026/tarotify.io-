@@ -32,7 +32,7 @@ export async function OrderManagement({ order }: { order: Order }) {
           <ManageForm
             title="Reembolso"
             op="refund"
-            description="Primeiro faça a devolução no Nubank. Este formulário registra uma transferência já realizada e não movimenta dinheiro. O reembolso integral cancela a reserva ativa."
+            description="Primeiro faça a devolução no banco. Este formulário registra uma transferência já realizada e não movimenta dinheiro. O reembolso integral cancela o pedido ainda não concluído."
             fixed={{ p_order: order.id }}
             confirm="Você conferiu a devolução efetiva no banco? Registrar este reembolso?"
             fields={[

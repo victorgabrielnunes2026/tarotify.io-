@@ -44,8 +44,8 @@ export default async function AdminSection({
       <>
         <h1>Serviços</h1>
         <p>
-          O Checkout Pro usa o preço cadastrado para cada leitura. A entrega de
-          todas as consultas é somente por áudio e foto.
+          O pedido usa o preço cadastrado para cada leitura. A entrega de todas
+          as consultas é somente por áudio e foto.
         </p>
         {(services as Service[]).map((s) => {
           const pix = instructions?.find((p) => p.service_id === s.id);

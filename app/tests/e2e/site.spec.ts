@@ -15,7 +15,7 @@ test("home apresenta serviços e contato por e-mail ou redes sociais", async ({
   ).toHaveAttribute("href", "/contato");
   await expect(
     page.locator(
-      'a[href*="checkout"],a[href*="pagamento"],a[href*="wa.me"],a[href*="carta-do-dia"]',
+      'a[href*="checkout"],a[href*="pagamento"],a[href*="carta-do-dia"]',
     ),
   ).toHaveCount(0);
   expect(
@@ -29,7 +29,7 @@ test("filtra e busca consultas, incluindo estado vazio", async ({ page }) => {
   await page
     .getByRole("button", { name: "Perguntas avulsas", exact: true })
     .click();
-  await expect(page.locator(".service-card")).toHaveCount(3);
+  await expect(page.locator(".service-card")).toHaveCount(1);
   await page
     .getByRole("button", { name: "Consultas especiais", exact: true })
     .click();
@@ -41,14 +41,14 @@ test("filtra e busca consultas, incluindo estado vazio", async ({ page }) => {
     .fill("inexistente");
   await expect(page.getByText("Nenhuma leitura encontrada")).toBeVisible();
   await page.getByRole("button", { name: "Limpar filtros" }).click();
-  await expect(page.locator(".service-card")).toHaveCount(14);
+  await expect(page.locator(".service-card")).toHaveCount(12);
 });
 test("detalhes mostram preço, prazo e contratação", async ({ page }) => {
   await page.goto("/consultas/templo-de-afrodite");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Templo de Afrodite",
   );
-  await expect(page.locator(".detail-price")).toContainText("75,00");
+  await expect(page.locator(".detail-price")).toContainText("70,00");
   await expect(
     page.getByRole("button", { name: "Copiar mensagem" }),
   ).toBeVisible();
@@ -111,10 +111,15 @@ test("leituras têm prazo de entrega e contratação sem horário", async ({
   page,
 }) => {
   await page.goto("/consultas");
-  await expect(page.locator(".service-format")).toHaveCount(14);
+  await expect(page.locator(".service-format")).toHaveCount(12);
   for (const text of await page.locator(".service-format").allTextContents())
     expect(text).toContain("até 48 horas");
+  await expect(page.locator("body")).not.toContainText(
+    /Mercado Pago|Checkout Pro|[23] perguntas/i,
+  );
   await page.goto("/consultas/uma-pergunta");
+  await expect(page.locator(".detail-price")).toContainText("34,90");
+  await expect(page.locator(".payment-options")).toContainText("WhatsApp");
   await expect(page.locator(".detail-price")).toContainText("até 48 horas");
   await expect(page.locator(".slot-preview")).toHaveCount(0);
   await expect(

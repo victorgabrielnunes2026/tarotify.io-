@@ -12,7 +12,7 @@ const pages: Record<
     sections: [
       {
         title: "Sobre este site",
-        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento pelo Checkout Pro do Mercado Pago. A leitura fica disponível na conta do cliente em até 48 horas corridas após a confirmação do pagamento. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
+        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento combinado exclusivamente pelo WhatsApp oficial da Tarotify. A leitura fica disponível na conta do cliente em até 48 horas corridas após a confirmação do pagamento. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
       },
       {
         title: "Natureza das leituras",
@@ -34,11 +34,11 @@ const pages: Record<
     sections: [
       {
         title: "Navegação no catálogo",
-        text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do pagamento e arquivos da consulta. Informe apenas dados necessários. Os dados de cartão são informados diretamente ao Mercado Pago; a Tarotify não os recebe nem armazena. O sistema não usa ferramentas de análise de audiência.",
+        text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do pagamento e arquivos da consulta. Informe apenas dados necessários. Nunca envie dados de cartão, senhas ou códigos de acesso pelo WhatsApp. O sistema não usa ferramentas de análise de audiência.",
       },
       {
         title: "Dados técnicos",
-        text: "Supabase fornece autenticação, banco de dados e armazenamento privado. Mercado Pago processa o pagamento e recebe identificador do pedido, serviço e valor; as perguntas e o contexto privado da leitura não são enviados ao provedor de pagamento. A hospedagem pode processar endereço IP e registros técnicos para funcionamento e segurança. Cookies de sessão são utilizados para manter a autenticação. Acesso a pedidos e arquivos é restrito ao cliente titular e aos administradores autorizados.",
+        text: "Supabase fornece autenticação, banco de dados e armazenamento privado. Ao abrir o WhatsApp, o link inclui o número do pedido, as leituras e o valor. Suas perguntas e o contexto privado ficam na plataforma. A hospedagem pode processar endereço IP e registros técnicos para funcionamento e segurança. Cookies de sessão são utilizados para manter a autenticação. Acesso a pedidos e arquivos é restrito ao cliente titular e aos administradores autorizados.",
       },
       {
         title: "Contato e links externos",
@@ -56,7 +56,7 @@ const pages: Record<
     sections: [
       {
         title: "Pagamento da leitura",
-        text: "O pagamento é realizado no Checkout Pro do Mercado Pago, com Pix, cartão de crédito à vista ou cartão de débito, conforme a disponibilidade para a compra. A confirmação é verificada pela plataforma. Devoluções são realizadas pela administração no Mercado Pago e conciliadas no pedido. O cancelamento do pedido não executa um reembolso automático. Pedidos antigos por Pix direto mantêm a conferência manual.",
+        text: "Após criar o pedido, use o botão de WhatsApp para solicitar as instruções de pagamento. A Tarotify confirma o recebimento após conferir o crédito no banco. Abrir a conversa ou enviar um comprovante não confirma o pagamento. O cancelamento do pedido não executa um reembolso automático.",
       },
       {
         title: "Como solicitar atendimento",

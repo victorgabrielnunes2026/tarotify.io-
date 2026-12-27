@@ -7,7 +7,7 @@ import {
   AdminCalendar,
   type CalendarAppointment,
 } from "../../src/components/admin-calendar";
-import { MercadoPagoCheckout } from "../../src/components/payments/mercadopago-checkout";
+import { WhatsAppPayment } from "../../src/components/payments/whatsapp-payment";
 import { OrderTimeline } from "../../src/components/customer/order-timeline";
 import { CheckoutForm } from "../../src/components/checkout-form";
 import { BookingCalendar } from "../../src/components/booking-calendar";
@@ -78,12 +78,15 @@ createRoot(document.getElementById("root")!).render(
       />
     ) : view === "delivery" ? (
       <OrderTimeline
-        order={{ ...order, status: "paid", payment_provider: "mercadopago" }}
+        order={{ ...order, status: "paid", payment_provider: "whatsapp" }}
         payment="approved"
         now={Date.now()}
       />
     ) : view === "payment" ? (
-      <MercadoPagoCheckout orderId={id} enabled={true} />
+      <WhatsAppPayment
+        phone="550000000000"
+        readings={[order, { ...order, number: 2 }]}
+      />
     ) : view === "booking" ? (
       <BookingCalendar order={id} authenticated today="2026-12-10" />
     ) : view === "auth" ? (

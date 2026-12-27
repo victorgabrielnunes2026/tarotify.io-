@@ -42,9 +42,9 @@ test("contratação mostra emergência +50% e envia modalidade sem preço", asyn
   await page.goto("/?view=checkout");
   await expect(
     page.getByRole("list", { name: /Formas de pagamento/ }),
-  ).toContainText("Cartão de débito");
+  ).toContainText("Pagamento somente pelo WhatsApp");
   await page.getByLabel(/Atendimento de emergência/).check();
-  await expect(page.locator(".order-summary")).toContainText("120,00");
+  await expect(page.locator(".order-summary")).toContainText("375,00");
   await expect(page.locator(".slot-preview")).toHaveCount(0);
   await page.getByLabel("Seu nome", { exact: true }).fill("Cliente teste");
   await page
@@ -52,7 +52,7 @@ test("contratação mostra emergência +50% e envia modalidade sem preço", asyn
     .fill("teste@example.invalid");
   await page.getByRole("checkbox").last().check();
   await page
-    .getByRole("button", { name: "Criar pedido para pagamento" })
+    .getByRole("button", { name: "Criar pedido para pagar pelo WhatsApp" })
     .click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-navigation",
@@ -181,9 +181,7 @@ test("aprovação solicita conferência e rejeição envia motivo", async ({
   await expect.poll(() => decisions.length).toBe(1);
   expect(decisions[0]).toBe(false);
   await page.getByLabel("Decisão").selectOption("approve");
-  await page
-    .getByLabel(/Identificador da transferência/)
-    .fill("TEST-REFERENCE");
+  await page.getByLabel(/Identificador da transação/).fill("TEST-REFERENCE");
   page.once("dialog", async (dialog) => {
     expect(dialog.message()).toContain("crédito real");
     await dialog.accept();
@@ -193,30 +191,22 @@ test("aprovação solicita conferência e rejeição envia motivo", async ({
   expect(decisions[1]).toBe(true);
 });
 
-test("pagamento só envia o identificador e mantém os dados do cartão fora do site", async ({
+test("WhatsApp recebe somente os números dos pedidos, leituras e valor", async ({
   page,
 }) => {
-  await page.route("**/api/payments/mercadopago/checkout", async (route) => {
-    expect(route.request().postDataJSON()).toEqual({
-      order: "10000000-0000-4000-8000-000000000001",
-    });
-    await route.fulfill({
-      status: 503,
-      json: { error: "Checkout indisponível" },
-    });
-  });
   await page.goto("/?view=payment");
-  const options = page.getByRole("list", { name: /Formas de pagamento/ });
-  await expect(options.getByRole("listitem")).toHaveText([
-    "Pix",
-    "Cartão de crédito à vista",
-    "Cartão de débito",
-  ]);
-  await expect(page.locator("input, iframe")).toHaveCount(0);
-  await page.getByRole("button", { name: "Pagar com Mercado Pago" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Checkout indisponível");
+  const link = page.getByRole("link", {
+    name: "Combinar pagamento pelo WhatsApp",
+  });
+  const url = new URL((await link.getAttribute("href"))!);
+  expect(url.origin + url.pathname).toBe("https://wa.me/550000000000");
+  const message = url.searchParams.get("text")!;
+  expect(message).toContain("#1");
+  expect(message).toContain("#2");
+  expect(message).toContain("160,00");
+  expect(message).not.toMatch(/@|Cliente teste|10000000-/);
+  await expect(page.locator("body")).toContainText("pendente");
 });
-
 test("recuperação orienta a verificar spam sem revelar se a conta existe", async ({
   page,
 }) => {
@@ -249,14 +239,14 @@ test("carrinho soma unidades e preserva perguntas ao remover uma leitura", async
   await page
     .getByRole("button", { name: "Aumentar quantidade de Consulta completa" })
     .click();
-  await expect(page.locator(".cart-total")).toContainText("160,00");
+  await expect(page.locator(".cart-total")).toContainText("500,00");
   await page.getByLabel("Adicionar outra leitura").selectOption({ index: 1 });
   await page.getByRole("button", { name: "Adicionar", exact: true }).click();
-  await expect(page.locator(".cart-total")).toContainText("167,00");
+  await expect(page.locator(".cart-total")).toContainText("534,90");
   await page.getByLabel("Pergunta 1").fill("Pergunta privada");
   await page.getByLabel("Contexto adicional").nth(1).fill("Segunda leitura");
   await page.getByRole("button", { name: "Remover leitura 1" }).click();
-  await expect(page.locator(".cart-total")).toContainText("87,00");
+  await expect(page.locator(".cart-total")).toContainText("284,90");
   await expect(page.getByLabel("Pergunta 1")).toHaveValue("Pergunta privada");
   await expect(page.getByLabel("Contexto adicional").first()).toHaveValue(
     "Segunda leitura",
@@ -273,7 +263,7 @@ test("carrinho soma unidades e preserva perguntas ao remover uma leitura", async
     .fill("teste@example.invalid");
   await page.getByRole("checkbox").last().check();
   await page
-    .getByRole("button", { name: "Criar pedido para pagamento" })
+    .getByRole("button", { name: "Criar pedido para pagar pelo WhatsApp" })
     .click();
   await expect(page.locator(".slot-preview")).toHaveCount(0);
   await expect(page.locator(".order-summary")).toContainText(
@@ -305,7 +295,7 @@ test("emergência selecionável calcula acréscimo e aguarda autorização antes
   const urgency = page.getByLabel(/Atendimento de emergência/);
   await expect(urgency).toBeEnabled();
   await urgency.check();
-  await expect(page.locator(".cart-total")).toContainText("120,00");
+  await expect(page.locator(".cart-total")).toContainText("375,00");
   await expect(
     page.getByRole("button", { name: "Aguardando autorização de emergência" }),
   ).toBeDisabled();
@@ -322,29 +312,25 @@ test("emergência selecionável calcula acréscimo e aguarda autorização antes
     page.getByText("Ainda não há autorização para esta leitura."),
   ).toBeVisible();
   await urgency.uncheck();
-  await expect(page.locator(".cart-total")).toContainText("80,00");
+  await expect(page.locator(".cart-total")).toContainText("250,00");
   await expect(
-    page.getByRole("button", { name: "Criar pedido para pagamento" }),
+    page.getByRole("button", { name: "Criar pedido para pagar pelo WhatsApp" }),
   ).toBeEnabled();
 });
-test("atalho de crédito abre o mesmo checkout sem receber dados do cartão", async ({
+test("pedido não cria preferência nem abre cobrança automática", async ({
   page,
 }) => {
-  await page.goto("/?view=payment");
-  await page.route("**/api/payments/mercadopago/checkout", async (route) => {
-    expect(route.request().postDataJSON()).toEqual({
-      order: "10000000-0000-4000-8000-000000000001",
-    });
-    await route.fulfill({ status: 503, json: { error: "Indisponível" } });
+  let calls = 0;
+  page.on("request", (r) => {
+    if (r.url().includes("mercadopago")) calls++;
   });
-  await page.getByText("Como pagar com cartão de crédito?").click();
-  await page
-    .getByRole("button", { name: "Continuar para escolher crédito" })
-    .click();
-  await expect(page.getByRole("alert")).toHaveText("Indisponível");
-  await expect(page.locator("iframe,input")).toHaveCount(0);
+  await page.goto("/?view=payment");
+  await expect(page.getByRole("link", { name: /WhatsApp/ })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(
+    /mercado pago|checkout pro/i,
+  );
+  expect(calls).toBe(0);
 });
-
 test("compra comum dispensa agenda e segue para entrega após aprovação", async ({
   page,
 }) => {

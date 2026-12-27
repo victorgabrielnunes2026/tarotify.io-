@@ -7,7 +7,7 @@ import { checkOrigin } from "@/lib/security";
 const id = z.uuid(),
   text = z.string().trim(),
   date = z.iso.datetime({ offset: true });
-import { mercadoPagoReady } from "@/lib/mercadopago";
+
 const schema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("checkout_enabled"), p_enabled: z.boolean() }),
   z.object({
@@ -104,14 +104,6 @@ export async function POST(request: Request) {
     const { client } = await (["profile", "read_notification"].includes(op)
       ? session()
       : admin());
-    if (
-      op === "checkout_enabled" &&
-      result.data.p_enabled &&
-      !mercadoPagoReady()
-    )
-      throw new Error(
-        "Configure primeiro as credenciais do Mercado Pago no servidor.",
-      );
     const { error } = await client.rpc(rpcs[op], args);
     if (error)
       throw new Error(

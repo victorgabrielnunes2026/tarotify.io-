@@ -4,7 +4,7 @@ import { actionSchema } from "../../src/lib/validation";
 describe("Catálogo ampliado e emergência", () => {
   it("preserva os preços das sete novas tiragens", () => {
     expect(catalog.slice(7).map((s) => s.price_cents)).toEqual([
-      3500, 4000, 3500, 4500, 5000, 4000, 5500,
+      8500, 4000, 5500, 9800, 13500, 4000, 5500,
     ]);
     expect(catalog.slice(7).every((s) => s.duration_minutes === 30)).toBe(true);
   });

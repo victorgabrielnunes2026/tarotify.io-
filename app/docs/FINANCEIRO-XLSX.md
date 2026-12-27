@@ -1,5 +1,9 @@
 # Relatório financeiro em Excel
 
+## Pagamentos pelo WhatsApp
+
+A migration 014 inclui o filtro **WhatsApp**. O canal de contratação é registrado sem presumir qual meio de transferência o cliente utilizou. Apenas créditos conferidos pelo administrador entram no faturamento. A taxa de checkout da plataforma é zero nas vendas diretas. Eventuais custos bancários externos não são importados. Em compras com várias leituras, cada linha registra seu próprio valor e o ticket médio considera o carrinho uma única vez. O histórico anterior do Mercado Pago é preservado.
+
 ## Exportar
 No painel, abra **Financeiro** ou **Relatórios**. Confira os filtros da seção **Relatório financeiro em Excel** e clique em **Exportar relatório financeiro**. O botão CSV anterior continua independente.
 

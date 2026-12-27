@@ -836,4 +836,110 @@ export async function testMercadoPago({
   await reject("entrega não pode ser concluída duas vezes", () =>
     finish(admin),
   );
+  await owner.query(
+    await readFile("supabase/migrations/202612270014_whatsapp.sql", "utf8"),
+  );
+  await owner.query(
+    "delete from rate_limits;update site_settings set whatsapp='550000000000'",
+  );
+  const waPlace = (lines, key = randomUUID(), urgent = false) =>
+    user(
+      alice,
+      "select place_whatsapp_checkout($1,'Teste','contato@example.invalid',$2,true,$3) id",
+      [JSON.stringify(lines), key, urgent],
+    );
+  const waReview = (who, id, ref, approve = true) =>
+    user(who, "select review_payment($1,$2,$3,$4)", [
+      id,
+      approve,
+      ref,
+      approve ? "" : "Crédito não localizado",
+    ]);
+  const active = (
+    await owner.query("select slug,price_cents,id from services where active")
+  ).rows;
+  assert.equal(active.length, 12);
+  assert.equal(active.find((s) => s.slug === "uma-pergunta").price_cents, 3490);
+  assert.equal(
+    active.some((s) => ["duas-perguntas", "tres-perguntas"].includes(s.slug)),
+    false,
+  );
+  pass("doze serviços, preço de uma pergunta e pacotes ocultos");
+  await reject("pacote oculto não pode ser comprado", () =>
+    waPlace([
+      {
+        service: "00000000-0000-4000-8000-000000000002",
+        context: "",
+        questions: ["um", "dois"],
+      },
+    ]),
+  );
+  await reject("rota de checkout anterior desativada", () => delivery([line]));
+  await reject("sem preferência do Mercado Pago mesmo pelo backend", () =>
+    backend("select claim_mp_checkout($1,$2,$3,'456',true)", [
+      did,
+      alice,
+      randomUUID(),
+    ]),
+  );
+  const wk = randomUUID();
+  const wa = (await waPlace([line, line], wk)).rows[0].id;
+  assert.equal((await waPlace([line, line], wk)).rows[0].id, wa);
+  const waRows = (
+    await owner.query(
+      "select id,amount_cents,payment_provider,status from orders where cart_id=$1 order by number",
+      [wa],
+    )
+  ).rows;
+  assert.equal(waRows.length, 2);
+  assert.ok(
+    waRows.every(
+      (x) =>
+        x.payment_provider === "whatsapp" &&
+        x.status === "pending" &&
+        x.amount_cents === 25000,
+    ),
+  );
+  pass(
+    "WhatsApp cria um único carrinho com o preço do banco e aguarda conferência",
+  );
+  const ref = "TEST-ONLY-WHATSAPP";
+  await reject("cliente não pode aprovar o próprio pagamento", () =>
+    waReview(alice, wa, ref),
+  );
+  await reject("sem referência de extrato não aprova", () =>
+    waReview(admin, wa, ""),
+  );
+  await waReview(admin, wa, "", false);
+  const waReport = async (status) =>
+    (await user(admin, report, [service, "whatsapp", status])).rows[0].v;
+  assert.equal((await waReport("rejected")).length, 2);
+  assert.equal((await waReport("paid")).length, 0);
+  pass("rejeição não gera receita");
+  const both = await Promise.allSettled(
+    waRows.map((r) => waReview(admin, r.id, ref)),
+  );
+  if (both.every((r) => r.status === "rejected")) throw both[0].reason;
+  assert.equal(both.filter((r) => r.status === "fulfilled").length, 1);
+  const wr = await waReport("paid");
+  assert.equal(wr.length, 2);
+  assert.ok(
+    wr.every(
+      (r) => r.fee === 0 && r.received === 25000 && r.basket === wr[0].basket,
+    ),
+  );
+  pass("uma aprovação libera o carrinho inteiro e entra uma vez no relatório");
+  const singleWa = (await waPlace([line])).rows[0].id;
+  await reject("mesma referência não paga outro pedido", () =>
+    waReview(admin, singleWa, ref),
+  );
+  await user(
+    admin,
+    "select record_refund($1,500,'TEST-WA-REFUND','Estorno parcial')",
+    [wa],
+  );
+  assert.equal((await waReport("partial"))[0].refund, 500);
+  pass("estorno de venda via WhatsApp entra no relatório");
+  await owner.query("update site_settings set whatsapp=''");
+  await reject("não cria pedido com WhatsApp ausente", () => waPlace([line]));
 }
