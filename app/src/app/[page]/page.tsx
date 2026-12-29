@@ -12,7 +12,7 @@ const pages: Record<
     sections: [
       {
         title: "Sobre este site",
-        text: "A Tarotify oferece consultas entregues somente por áudio e foto. A contratação exige uma conta, criação do pedido e pagamento combinado exclusivamente pelo WhatsApp oficial da Tarotify. A leitura fica disponível na conta do cliente em até 48 horas corridas após a confirmação do pagamento. Emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
+        text: "A Tarotify entrega as leituras por áudio e foto. Na Pergunta Express, a contratação é feita pelo WhatsApp, sem conta, somente por Pix. A entrega ocorre na conversa em até 24 horas após a confirmação manual do pagamento. Nas demais leituras, crie uma conta e um pedido, combine o pagamento pelo WhatsApp oficial e receba a leitura na conta em até 48 horas corridas após a confirmação. Nessas consultas, emergências têm acréscimo de 50% e dependem de autorização prévia de disponibilidade. O envio de comprovante não confirma o pagamento.",
       },
       {
         title: "Natureza das leituras",
@@ -20,7 +20,7 @@ const pages: Record<
       },
       {
         title: "Valores e atendimento",
-        text: "O preço registrado na contratação vale para todo o pedido. A entrega é feita por foto e áudio na área Minhas consultas. Não há atendimento por chamada de vídeo.",
+        text: "O preço informado na contratação vale para todo o pedido. Não há atendimento por chamada de vídeo.",
       },
       {
         title: "Uso responsável",
@@ -37,8 +37,12 @@ const pages: Record<
         text: "Para executar o atendimento, são tratados nome, e-mail, contato, perguntas, contexto, histórico do pedido, referência do pagamento e arquivos da consulta. Informe apenas dados necessários. Nunca envie dados de cartão, senhas ou códigos de acesso pelo WhatsApp. O sistema não usa ferramentas de análise de audiência.",
       },
       {
+        title: "Pergunta Express",
+        text: "O site não salva os dados deste formulário. Ao continuar, o link do WhatsApp inclui o nome, o baralho, a pergunta, o contexto que você informar e o valor. O link pode aparecer no histórico do navegador. A conversa e o comprovante ficam sujeitos às regras de privacidade do WhatsApp.",
+      },
+      {
         title: "Dados técnicos",
-        text: "Supabase fornece autenticação, banco de dados e armazenamento privado. Ao abrir o WhatsApp, o link inclui o número do pedido, as leituras e o valor. Suas perguntas e o contexto privado ficam na plataforma. A hospedagem pode processar endereço IP e registros técnicos para funcionamento e segurança. Cookies de sessão são utilizados para manter a autenticação. Acesso a pedidos e arquivos é restrito ao cliente titular e aos administradores autorizados.",
+        text: "Supabase fornece autenticação, banco de dados e armazenamento privado. Nos pedidos feitos pela conta, o link do WhatsApp inclui o número do pedido, as leituras e o valor. Suas perguntas e o contexto privado ficam na plataforma. A hospedagem pode processar endereço IP e registros técnicos para funcionamento e segurança. Cookies de sessão são utilizados para manter a autenticação. Acesso a pedidos e arquivos é restrito ao cliente titular e aos administradores autorizados.",
       },
       {
         title: "Contato e links externos",
@@ -56,11 +60,11 @@ const pages: Record<
     sections: [
       {
         title: "Pagamento da leitura",
-        text: "Após criar o pedido, use o botão de WhatsApp para solicitar as instruções de pagamento. A Tarotify confirma o recebimento após conferir o crédito no banco. Abrir a conversa ou enviar um comprovante não confirma o pagamento. O cancelamento do pedido não executa um reembolso automático.",
+        text: "Na Pergunta Express, solicite a chave Pix e anexe o comprovante pelo WhatsApp. Para os outros serviços, use o botão do WhatsApp após criar o pedido. A Tarotify confirma o recebimento após conferir o crédito no banco. Abrir a conversa ou enviar um comprovante não confirma o pagamento. O cancelamento do pedido não executa um reembolso automático.",
       },
       {
         title: "Como solicitar atendimento",
-        text: "Para solicitar cancelamento ou esclarecer dúvidas sobre a entrega, envie o número do pedido para tarotify7@gmail.com, fale pelas redes sociais ou registre uma solicitação na área do cliente.",
+        text: "Na Pergunta Express, fale conosco na mesma conversa do WhatsApp. Para os demais pedidos, envie o número do pedido para tarotify7@gmail.com, fale pelas redes sociais ou registre uma solicitação na área do cliente.",
       },
       {
         title: "Condições a definir",

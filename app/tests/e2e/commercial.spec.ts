@@ -25,7 +25,7 @@ test("novo posicionamento e recomendação acessível", async ({ page }) => {
     .getByRole("button", { name: "Todas as leituras", exact: true })
     .focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".service-card")).toHaveCount(12);
+  await expect(page.locator(".service-card")).toHaveCount(13);
 });
 test("endpoint público expõe somente contatos e mantém alterações protegidas", async ({
   request,

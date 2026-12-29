@@ -1,6 +1,14 @@
 # Vendas pelo WhatsApp
 
-## Experiência do cliente
+## Pergunta Express sem cadastro
+
+No catálogo, o cliente seleciona **Contratar consulta** no cartão Pergunta Express. O valor é R$ 19,90 por uma pergunta objetiva, com 1 a 3 cartas de Tarô ou Baralho Cigano. O botão abre o WhatsApp oficial com nome, baralho, pergunta, contexto opcional e valor. O cliente revisa e envia a mensagem. O site limpa o formulário ao fechar e não envia esses dados ao servidor da Tarotify. O link pode aparecer no histórico do navegador.
+
+Envie a chave Pix oficial na conversa. Peça que o cliente anexe o comprovante. Confira o crédito no extrato antes de confirmar o pagamento e entregue a resposta breve por foto e áudio no próprio WhatsApp em até 24 horas após a confirmação.
+
+A Express fica fora do carrinho, da área do cliente, do painel e dos relatórios automáticos. Não há registro no Supabase. O número de destino e o preço ficam em `src/components/express-reading.tsx`. Em caso de mudança do número oficial, atualize também esse arquivo e o teste `tests/e2e/express.spec.ts`.
+
+## Demais consultas com conta
 
 O cliente entra na conta, escolhe os serviços e preenche o pedido. O botão **Combinar pagamento pelo WhatsApp** abre uma conversa com a Tarotify. A mensagem inclui os números dos pedidos, o nome comercial das leituras e os valores. O cliente decide se quer enviá-la. Nenhuma mensagem é disparada automaticamente. Perguntas, contexto, dados cadastrais e credenciais ficam fora do link.
 

@@ -1,0 +1,135 @@
+.art :global(.service-badge) {
+  z-index: 2;
+  text-transform: uppercase;
+  background: #1b1322f5;
+}
+.card :global(.service-bottom) {
+  flex-wrap: wrap;
+}
+.card :global(.service-bottom .button) {
+  white-space: normal;
+}
+.modal {
+  width: min(570px, calc(100% - 24px));
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid #b99b6370;
+  border-radius: 14px;
+  box-shadow: 0 26px 90px #06010ea8;
+  overscroll-behavior: contain;
+  scrollbar-color: #725583 #1c1425;
+  scrollbar-width: thin;
+}
+.modal::backdrop {
+  background: #08030fcb;
+  backdrop-filter: blur(5px);
+}
+:global(html):has(.modal[open]) {
+  overflow: hidden;
+}
+.modal .form {
+  background:
+    radial-gradient(ellipse at 85% 0%, #42265470, transparent 50%),
+    var(--surface);
+  border: 0;
+  margin: 0;
+  padding: clamp(17px, 4vw, 28px);
+  gap: 14px;
+  line-height: 1.45;
+  grid-template-columns: minmax(0, 1fr);
+}
+.form header {
+  position: relative;
+}
+.form header :global(.eyebrow) {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  margin-right: 37px;
+}
+.form h2 {
+  font-size: clamp(1.35rem, 5vw, 1.85rem);
+  margin: 5px 0 7px;
+}
+.form .close {
+  position: absolute;
+  right: -8px;
+  top: -9px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #e5d1ae;
+  border-radius: 50%;
+}
+.close:hover {
+  background: #ffffff12;
+}
+.form textarea,
+.form input:not([type="radio"]) {
+  font-size: 1rem;
+  min-height: 0;
+  padding: 10px 12px;
+}
+.form :is(textarea, input):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.form legend {
+  color: #d6cbe1;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+.decks {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 9px;
+}
+.decks label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #b996df45;
+  cursor: pointer;
+}
+.decks label:has(:checked) {
+  color: #f3dbac;
+  background: #c6a36c15;
+  border-color: var(--gold);
+}
+.decks input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  padding: 0;
+  accent-color: var(--gold);
+}
+.payment {
+  background: #c6a36c0b;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 15px;
+}
+.payment > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: #e6c889;
+  margin-bottom: 4px;
+}
+.payment strong {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.form .payment p {
+  font-size: 0.88rem;
+}
+.form :global(.button) {
+  width: 100%;
+}

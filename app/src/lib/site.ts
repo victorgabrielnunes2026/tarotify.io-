@@ -20,7 +20,7 @@ export const faqs = [
   {
     question: "Como funciona o atendimento online?",
     answer:
-      "Escolha a leitura, envie suas perguntas e combine o pagamento pelo WhatsApp. Você recebe a foto e o áudio na área Minhas consultas, sem precisar participar de uma chamada.",
+      "Escolha a leitura e combine o pagamento pelo WhatsApp. Na Pergunta Express, você envia a pergunta e recebe a resposta na conversa, sem cadastro. Nas outras leituras, a foto e o áudio ficam na área Minhas consultas.",
   },
   {
     question: "O Tarot prevê o futuro com certeza?",
@@ -40,17 +40,17 @@ export const faqs = [
   {
     question: "Qual é o prazo para receber a consulta?",
     answer:
-      "Você recebe a foto e o áudio em até 48 horas corridas após a confirmação do pagamento. Esse prazo inclui fins de semana e feriados. Acesse Minhas consultas para abrir a leitura.",
+      "Após a confirmação do pagamento, a Pergunta Express chega pelo WhatsApp em até 24 horas. Nas demais consultas, a foto e o áudio ficam disponíveis em Minhas consultas em até 48 horas corridas, incluindo fins de semana e feriados.",
   },
   {
     question: "Quais formas de pagamento posso usar?",
     answer:
-      "Após criar seu pedido, toque em “Combinar pagamento pelo WhatsApp”. Envie a mensagem para receber as instruções da Tarotify. Nunca envie dados de cartão ou senhas.",
+      "A Pergunta Express aceita somente Pix. Solicite a chave pelo WhatsApp e anexe o comprovante na conversa. Para as demais leituras, crie seu pedido e toque em “Combinar pagamento pelo WhatsApp”. Nunca envie dados de cartão ou senhas.",
   },
   {
     question: "Como acompanho meu pagamento?",
     answer:
-      "Abra o pedido em Minhas consultas. Assim que a Tarotify conferir o crédito no banco, o status será atualizado e começará o prazo de entrega.",
+      "Na Pergunta Express, aguarde a confirmação da Tarotify pelo WhatsApp. Para as demais consultas, acompanhe o pedido em Minhas consultas. O prazo começa quando a Tarotify confirma o crédito no banco.",
   },
 ];
 export const serviceDetails: Record<

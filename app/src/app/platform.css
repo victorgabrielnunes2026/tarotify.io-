@@ -467,6 +467,24 @@ th {
   color: var(--gold);
   font-size: 0.8rem;
 }
+.catalog-page .service-card,
+.catalog-page .service-content {
+  display: flex;
+  flex-direction: column;
+}
+.catalog-page .service-content {
+  flex: 1;
+}
+.catalog-page .service-content > .service-category {
+  min-height: 0;
+  margin-bottom: 10px;
+}
+.catalog-page .service-content > .service-format {
+  margin-bottom: 20px;
+}
+.catalog-page .service-bottom {
+  margin-top: auto;
+}
 .commercial-themes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

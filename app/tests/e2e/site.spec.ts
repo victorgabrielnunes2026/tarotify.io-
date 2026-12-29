@@ -29,7 +29,7 @@ test("filtra e busca consultas, incluindo estado vazio", async ({ page }) => {
   await page
     .getByRole("button", { name: "Perguntas avulsas", exact: true })
     .click();
-  await expect(page.locator(".service-card")).toHaveCount(1);
+  await expect(page.locator(".service-card")).toHaveCount(2);
   await page
     .getByRole("button", { name: "Consultas especiais", exact: true })
     .click();
@@ -41,7 +41,7 @@ test("filtra e busca consultas, incluindo estado vazio", async ({ page }) => {
     .fill("inexistente");
   await expect(page.getByText("Nenhuma leitura encontrada")).toBeVisible();
   await page.getByRole("button", { name: "Limpar filtros" }).click();
-  await expect(page.locator(".service-card")).toHaveCount(12);
+  await expect(page.locator(".service-card")).toHaveCount(13);
 });
 test("detalhes mostram preço, prazo e contratação", async ({ page }) => {
   await page.goto("/consultas/templo-de-afrodite");
@@ -111,8 +111,9 @@ test("leituras têm prazo de entrega e contratação sem horário", async ({
   page,
 }) => {
   await page.goto("/consultas");
-  await expect(page.locator(".service-format")).toHaveCount(12);
-  for (const text of await page.locator(".service-format").allTextContents())
+  const regular = page.locator(".service-card:has(h3 a) .service-format");
+  await expect(regular).toHaveCount(12);
+  for (const text of await regular.allTextContents())
     expect(text).toContain("até 48 horas");
   await expect(page.locator("body")).not.toContainText(
     /Mercado Pago|Checkout Pro|[23] perguntas/i,

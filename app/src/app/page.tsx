@@ -143,12 +143,12 @@ export default async function Home() {
                 {
                   icon: MessageCircle,
                   title: "Envie suas perguntas",
-                  text: "Inclua suas perguntas e o contexto no pedido. Depois, combine o pagamento pelo WhatsApp.",
+                  text: "Combine o pagamento pelo WhatsApp após criar seu pedido. Na Pergunta Express, envie a dúvida direto pelo WhatsApp, sem cadastro.",
                 },
                 {
                   icon: Moon,
                   title: "Receba sua leitura",
-                  text: "Em até 48 horas após a confirmação do pagamento, a foto e o áudio estarão disponíveis na sua conta.",
+                  text: "Após a confirmação do pagamento, receba a foto e o áudio em até 48 horas na sua conta ou, na Express, em até 24 horas pelo WhatsApp.",
                 },
               ].map((s, i) => (
                 <div className="step" key={s.title}>
