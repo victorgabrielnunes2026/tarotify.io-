@@ -116,8 +116,11 @@ test("leituras têm prazo de entrega e contratação sem horário", async ({
   for (const text of await regular.allTextContents())
     expect(text).toContain("até 48 horas");
   await expect(page.locator("body")).not.toContainText(
-    /Mercado Pago|Checkout Pro|[23] perguntas/i,
+    /Mercado Pago|Checkout Pro/i,
   );
+  await expect(
+    page.locator(".service-card h3 a").filter({ hasText: /[23] perguntas/i }),
+  ).toHaveCount(0);
   await page.goto("/consultas/uma-pergunta");
   await expect(page.locator(".detail-price")).toContainText("34,90");
   await expect(page.locator(".payment-options")).toContainText("WhatsApp");

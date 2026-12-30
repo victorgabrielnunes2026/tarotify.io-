@@ -143,7 +143,7 @@ export default async function Home() {
                 {
                   icon: MessageCircle,
                   title: "Envie suas perguntas",
-                  text: "Combine o pagamento pelo WhatsApp após criar seu pedido. Na Pergunta Express, envie a dúvida direto pelo WhatsApp, sem cadastro.",
+                  text: "Combine o pagamento pelo WhatsApp após criar seu pedido. Na Pergunta Express, envie até três perguntas direto pelo WhatsApp, sem cadastro.",
                 },
                 {
                   icon: Moon,

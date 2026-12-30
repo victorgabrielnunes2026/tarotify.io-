@@ -4,10 +4,30 @@
   background: #1b1322f5;
 }
 .card :global(.service-bottom) {
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+}
+.rates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  line-height: 1.5;
+}
+.rates div + div {
+  border-left: 1px solid var(--line);
+}
+.rates dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.rates dd {
+  color: var(--gold);
+  font-size: 1.02rem;
+  font-weight: 500;
 }
 .card :global(.service-bottom .button) {
   white-space: normal;
+  min-height: 44px;
 }
 .modal {
   width: min(570px, calc(100% - 24px));
@@ -68,12 +88,13 @@
   background: #ffffff12;
 }
 .form textarea,
+.form select,
 .form input:not([type="radio"]) {
   font-size: 1rem;
   min-height: 0;
   padding: 10px 12px;
 }
-.form :is(textarea, input):focus-visible {
+.form :is(textarea, input, select):focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }

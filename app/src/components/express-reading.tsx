@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, Sparkles, X } from "lucide-react";
 import { money } from "@/lib/utils";
 import { CelestialSymbol } from "./tarot-art";
@@ -9,30 +9,43 @@ import styles from "./express-reading.module.css";
 
 // Public contact for this standalone flow. No account or catalog API required.
 const phone = "554831976814";
-const price = money(1990);
-export const expressDescription =
-  "Uma leitura rápida e objetiva para quem deseja orientação sobre uma dúvida específica, sem precisar contratar uma consulta aprofundada.";
+const options = [700, 1300, 2000].map((cents, index) => ({
+  count: index + 1,
+  label: index === 0 ? "1 pergunta" : `${index + 1} perguntas`,
+  price: money(cents),
+}));
+const expressDescription =
+  "Escolha de uma a três perguntas objetivas e receba uma resposta breve e direcionada para cada dúvida.";
+export const expressSearch = [
+  expressDescription,
+  ...options.map((option) => option.label),
+].join(" ");
 
-function openWhatsApp(event: FormEvent<HTMLFormElement>) {
+function openWhatsApp(
+  event: FormEvent<HTMLFormElement>,
+  option: (typeof options)[number],
+) {
   event.preventDefault();
   const form = event.currentTarget;
   const fields = new FormData(form);
   const field = (name: string) => String(fields.get(name) ?? "").trim();
   const context = field("context");
-  const question = form.querySelector<HTMLTextAreaElement>(
-    "textarea[name=question]",
-  )!;
-  if (!field("question")) {
-    question.setCustomValidity("Escreva sua pergunta.");
-    question.reportValidity();
-    return;
+  const questions = Array.from(
+    form.querySelectorAll<HTMLTextAreaElement>("textarea[name=question]"),
+  );
+  for (const question of questions) {
+    if (!question.value.trim()) {
+      question.setCustomValidity("Escreva sua pergunta.");
+      question.reportValidity();
+      return;
+    }
   }
   const message = [
-    "Olá, Tarotify! Quero contratar a Pergunta Express por " + price + ".",
+    `Olá, Tarotify! Quero contratar a Pergunta Express com ${option.label} por ${option.price} no total.`,
     "",
     "Nome: " + field("customer"),
     "Baralho: " + field("deck"),
-    "Pergunta: " + field("question"),
+    ...questions.map((q, index) => `Pergunta ${index + 1}: ${q.value.trim()}`),
     ...(context ? ["Contexto: " + context] : []),
     "",
     "Pode me enviar a chave Pix? Vou anexar o comprovante aqui na conversa.",
@@ -45,6 +58,7 @@ function openWhatsApp(event: FormEvent<HTMLFormElement>) {
 }
 
 export function ExpressReading() {
+  const [option, setOption] = useState(options[0]);
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -97,21 +111,24 @@ export function ExpressReading() {
         </span>
       </div>
       <div className="service-content">
-        <span className="eyebrow">UMA PERGUNTA OBJETIVA</span>
+        <span className="eyebrow">PERGUNTAS OBJETIVAS</span>
         <h3 id="express-name">Pergunta Express</h3>
         <p className="service-category">
           Tarô ou Baralho Cigano · 1 a 3 cartas
         </p>
         <p>{expressDescription}</p>
         <p className="service-format">
-          Resposta breve e direcionada em até 24 horas após a confirmação do
-          Pix.
+          Somente Pix · Entrega em até 24 horas após a confirmação do pagamento.
         </p>
         <div className="service-bottom">
-          <div>
-            <small>Somente Pix</small>
-            <strong>{price}</strong>
-          </div>
+          <dl className={styles.rates} aria-label="Valores por quantidade">
+            {options.map((item) => (
+              <div key={item.count}>
+                <dt>{item.label}</dt>
+                <dd>{item.price}</dd>
+              </div>
+            ))}
+          </dl>
           <Button
             type="button"
             variant="outline"
@@ -135,10 +152,13 @@ export function ExpressReading() {
           autoComplete="off"
           method="dialog"
           ref={form}
-          onSubmit={openWhatsApp}
-          onReset={(event) =>
-            event.currentTarget.querySelector("textarea")?.setCustomValidity("")
-          }
+          onSubmit={(event) => openWhatsApp(event, option)}
+          onReset={(event) => {
+            setOption(options[0]);
+            event.currentTarget
+              .querySelectorAll("textarea")
+              .forEach((q) => q.setCustomValidity(""));
+          }}
         >
           <header>
             <span className="eyebrow">
@@ -155,10 +175,25 @@ export function ExpressReading() {
               <X size={21} />
             </button>
             <p id="express-intro">
-              Uma pergunta objetiva, de 1 a 3 cartas e uma resposta breve e
-              direcionada por foto e áudio no WhatsApp.
+              Tiragem de 1 a 3 cartas. Receba respostas breves por foto e áudio
+              no WhatsApp.
             </p>
           </header>
+          <label>
+            Quantidade de perguntas
+            <select
+              value={option.count}
+              onChange={(event) =>
+                setOption(options[event.currentTarget.selectedIndex])
+              }
+            >
+              {options.map((item) => (
+                <option key={item.count} value={item.count}>
+                  {item.label} · {item.price}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             Seu nome
             <input
@@ -180,17 +215,19 @@ export function ExpressReading() {
               ))}
             </div>
           </fieldset>
-          <label>
-            Sua pergunta
-            <textarea
-              name="question"
-              required
-              maxLength={280}
-              rows={2}
-              placeholder="Qual é a sua dúvida?"
-              onInput={(event) => event.currentTarget.setCustomValidity("")}
-            />
-          </label>
+          {Array.from({ length: option.count }, (_, index) => (
+            <label key={index}>
+              {option.count === 1 ? "Sua pergunta" : `Pergunta ${index + 1}`}
+              <textarea
+                name="question"
+                required
+                maxLength={280}
+                rows={2}
+                placeholder="Qual é a sua dúvida?"
+                onInput={(event) => event.currentTarget.setCustomValidity("")}
+              />
+            </label>
+          ))}
           <label>
             Contexto adicional (opcional)
             <textarea
@@ -201,9 +238,9 @@ export function ExpressReading() {
             />
           </label>
           <div className={styles.payment}>
-            <div>
-              <span>Somente Pix</span>
-              <strong>{price}</strong>
+            <div aria-live="polite" aria-atomic="true">
+              <span>Total · Somente Pix</span>
+              <strong>{option.price}</strong>
             </div>
             <p>
               Peça a chave pelo WhatsApp e anexe o comprovante na conversa. Você

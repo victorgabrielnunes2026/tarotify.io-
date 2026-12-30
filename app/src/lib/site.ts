@@ -20,7 +20,7 @@ export const faqs = [
   {
     question: "Como funciona o atendimento online?",
     answer:
-      "Escolha a leitura e combine o pagamento pelo WhatsApp. Na Pergunta Express, você envia a pergunta e recebe a resposta na conversa, sem cadastro. Nas outras leituras, a foto e o áudio ficam na área Minhas consultas.",
+      "Escolha a leitura e combine o pagamento pelo WhatsApp. Na Pergunta Express, você envia de uma a três perguntas e recebe as respostas na conversa, sem cadastro. Nas outras leituras, a foto e o áudio ficam na área Minhas consultas.",
   },
   {
     question: "O Tarot prevê o futuro com certeza?",

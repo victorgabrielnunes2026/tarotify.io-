@@ -9,7 +9,7 @@ import { money } from "@/lib/utils";
 import { serviceDetails } from "@/lib/site";
 import { CelestialSymbol } from "./tarot-art";
 import { Button } from "./ui/button";
-import { ExpressReading, expressDescription } from "./express-reading";
+import { ExpressReading, expressSearch } from "./express-reading";
 export function ServiceCatalog({
   compact = false,
   items,
@@ -54,7 +54,7 @@ export function ServiceCatalog({
     ) &&
     normalized(
       "Pergunta Express Atendimento Express Tarô Baralho Cigano Pix 1 a 3 cartas resposta breve e direcionada " +
-        expressDescription,
+        expressSearch,
     ).includes(normalized(query));
   const cards = services.map((s) => <ServiceCard key={s.id} service={s} />);
   if (showExpress) {

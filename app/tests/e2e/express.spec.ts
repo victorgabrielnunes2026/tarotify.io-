@@ -40,7 +40,16 @@ test("Express vem antes de 1 pergunta e participa da busca sem virar uma página
   const card = page.locator(".service-card");
   await expect(card).toHaveCount(1);
   await expect(card).toContainText("Atendimento Express");
-  await expect(card).toContainText("R$ 19,90");
+  await expect(card.locator("dt")).toHaveText([
+    "1 pergunta",
+    "2 perguntas",
+    "3 perguntas",
+  ]);
+  await expect(card.locator("dd")).toHaveText([
+    "R$ 7,00",
+    "R$ 13,00",
+    "R$ 20,00",
+  ]);
   await expect(card).toContainText("até 24 horas");
   await expect(card.locator("a")).toHaveCount(0);
   await expect(page.getByText("Nenhuma leitura encontrada")).toHaveCount(0);
@@ -79,7 +88,9 @@ test("Express funciona sem login, valida, abre só o WhatsApp e limpa o formulá
   const dialog = page.getByRole("dialog", { name: "Pergunta Express" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("Somente Pix");
-  await expect(dialog).toContainText("R$ 19,90");
+  const total = dialog.locator("strong");
+  const count = dialog.getByLabel("Quantidade de perguntas");
+  await expect(total).toHaveText("R$ 7,00");
   await expect(dialog).toContainText("confirmação manual");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
@@ -104,7 +115,7 @@ test("Express funciona sem login, valida, abre só o WhatsApp e limpa o formulá
   const text = url.searchParams.get("text")!.replace(/\u00a0/g, " ");
   for (const value of [
     "Pergunta Express",
-    "R$ 19,90",
+    "1 pergunta por R$ 7,00 no total",
     "TesteExpress & Cia",
     "Baralho: Tarô",
     "Como lidar com A & B? #1",
@@ -115,15 +126,51 @@ test("Express funciona sem login, valida, abre só o WhatsApp e limpa o formulá
   expect(text).not.toContain("Contexto:");
   await context.fill("Orientação + decisão\nÉ importante.");
   await dialog.getByLabel("Baralho Cigano").check();
+  await count.selectOption("2");
+  await expect(total).toHaveText("R$ 13,00");
+  await expect(dialog.getByLabel("Pergunta 1")).toHaveValue(
+    "Como lidar com A & B? #1",
+  );
+  await send.click();
+  await expect(dialog.getByLabel("Pergunta 2")).toBeFocused();
+  await dialog.getByLabel("Pergunta 2").fill("Por onde começar?");
   await send.click();
   await expect.poll(() => opened.length).toBe(2);
-  const second = new URL(opened[1]).searchParams.get("text");
+  const second = new URL(opened[1]).searchParams
+    .get("text")!
+    .replace(/\u00a0/g, " ");
+  expect(second).toContain("2 perguntas por R$ 13,00 no total");
+  expect(second).toContain("Pergunta 2: Por onde começar?");
   expect(second).toContain("Baralho: Baralho Cigano");
   expect(second).toContain("Contexto: Orientação + decisão\nÉ importante.");
+  await count.selectOption("3");
+  await expect(total).toHaveText("R$ 20,00");
+  await dialog.getByLabel("Pergunta 3").fill("  ");
+  await send.click();
+  await expect(dialog.getByLabel("Pergunta 3")).toBeFocused();
+  await dialog.getByLabel("Pergunta 3").fill("O que devo observar?");
+  await send.click();
+  await expect.poll(() => opened.length).toBe(3);
+  const third = new URL(opened[2]).searchParams
+    .get("text")!
+    .replace(/\u00a0/g, " ");
+  expect(third).toContain("3 perguntas por R$ 20,00 no total");
+  expect(third).toContain("Pergunta 1: Como lidar com A & B? #1");
+  expect(third).toContain("Pergunta 2: Por onde começar?");
+  expect(third).toContain("Pergunta 3: O que devo observar?");
+  await count.selectOption("1");
+  await send.click();
+  await expect.poll(() => opened.length).toBe(4);
+  expect(new URL(opened[3]).searchParams.get("text")).not.toMatch(
+    /Pergunta [23]:/,
+  );
+  await count.selectOption("3");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
   await trigger.click();
+  await expect(count).toHaveValue("1");
+  await expect(total).toHaveText("R$ 7,00");
   await expect(name).toHaveValue("");
   await expect(question).toHaveValue("");
   await expect(context).toHaveValue("");

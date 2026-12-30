@@ -38,7 +38,7 @@ const pages: Record<
       },
       {
         title: "Pergunta Express",
-        text: "O site não salva os dados deste formulário. Ao continuar, o link do WhatsApp inclui o nome, o baralho, a pergunta, o contexto que você informar e o valor. O link pode aparecer no histórico do navegador. A conversa e o comprovante ficam sujeitos às regras de privacidade do WhatsApp.",
+        text: "O site não salva os dados deste formulário. Ao continuar, o link do WhatsApp inclui o nome, o baralho, as perguntas, o contexto que você informar e o valor total. O link pode aparecer no histórico do navegador. A conversa e o comprovante ficam sujeitos às regras de privacidade do WhatsApp.",
       },
       {
         title: "Dados técnicos",
